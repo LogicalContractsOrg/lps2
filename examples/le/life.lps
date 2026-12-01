@@ -16,10 +16,10 @@ adjacent(X-Y, L) :-
 countLivingNeighbors(0, []) at _.
 
 countLivingNeighbors(N, [X-Y|Cells]) at T if
-	X-Y at T, countLivingNeighbors(N1, Cells) at T, N is N1 + 1.
+	alive(X-Y) at T, countLivingNeighbors(N1, Cells) at T, N is N1 + 1.
 
 countLivingNeighbors(N, [X-Y|Cells]) at T if
-	not (X-Y) at T, countLivingNeighbors(N, Cells) at T.
+	not alive(X-Y) at T, countLivingNeighbors(N, Cells) at T.
 
 %  The picture: the ten-by-ten grid, and a filled square for each living cell.
 %  Prolog, like the rest of this file: a drawing is a property list of shapes
