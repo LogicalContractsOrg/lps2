@@ -308,7 +308,7 @@ that it found before it stopped.
 | Observe this (live session) | Sends the term at the cursor as an event to a running session. |
 | Show definition | Goes to the first clause with that name. On a Logical English `includes these resources:` or `includes these scenarios:` line, it opens the file at the cursor. A local document opens in its own tab. A URL opens in a new window. |
 | Go back | Goes back to the previous location. |
-| Show occurrences | Shows each use of the name, in a list. You can click each item of the list. |
+| Show occurrences | Shows each use of the name, in a list. You can click each item of the list. In a Logical English document, the list shows each use of the sentence under the cursor: its declaration, the facts and the rules that conclude it, and each condition that uses it. The list does not show other sentences that have the same words. |
 | Fold / unfold all clauses for this predicate | |
 | Copy URL | Copies a link that contains the program. |
 

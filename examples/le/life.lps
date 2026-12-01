@@ -1,32 +1,11 @@
-% Companion file to life.le (docs/user/reference/le-for-lps.md §7): the grid, the
-% neighbour offsets and the list recursion that counts living neighbours.
-% findall/3 over a list of offsets, and a three-clause recursion over a list,
-% are not English and gain nothing from being written as if they were.
-
-cell(X-Y) :-
-	Range = [1,2,3,4,5,6,7,8,9,10],
-	member(X, Range), member(Y, Range).
-
-adjacent(X-Y, L) :-
-	findall(Ax-Ay,
-		( member(Dx, [-1,0,1]), member(Dy, [-1,0,1]), \+ (Dx =:= 0, Dy =:= 0),
-		  Ax is X + Dx, Ay is Y + Dy ),
-		L).
-
-countLivingNeighbors(0, []) at _.
-
-countLivingNeighbors(N, [X-Y|Cells]) at T if
-	alive(X-Y) at T, countLivingNeighbors(N1, Cells) at T, N is N1 + 1.
-
-countLivingNeighbors(N, [X-Y|Cells]) at T if
-	not alive(X-Y) at T, countLivingNeighbors(N, Cells) at T.
-
-%  The picture: the ten-by-ten grid, and a filled square for each living cell.
-%  Prolog, like the rest of this file: a drawing is a property list of shapes
-%  and coordinates, and reads no better in English.
-display(alive(X-Y), [type:rectangle, from:[PX, PY], to:[PX2, PY2], fillColor:'#2f855a']) :-
+% Companion file to life.le (docs/user/reference/le-for-lps.md §7): the picture
+% only. All the rules of the game are in life.le, in English.
+%
+% The ten-by-ten grid, and a filled square for each living cell. A drawing is
+% a property list of shapes and coordinates, and reads no better in English.
+display(alive(X, Y), [type:rectangle, from:[PX, PY], to:[PX2, PY2], fillColor:'#2f855a']) :-
 	PX is X * 22, PY is Y * 22, PX2 is PX + 20, PY2 is PY + 20.
 display(timeless, Cells) :-
 	findall([type:rectangle, from:[PX, PY], to:[PX2, PY2], strokeColor:'#d0d0d0'],
-		( cell(X-Y), PX is X * 22, PY is Y * 22, PX2 is PX + 20, PY2 is PY + 20 ),
+		( line(X), line(Y), PX is X * 22, PY is Y * 22, PX2 is PX + 20, PY2 is PY + 20 ),
 		Cells).

@@ -1171,7 +1171,7 @@ The system compares the two, term by term, with `variant/2`.
 | `loan_agreement.le` | real time, dates, a legal text as its source |
 | `escrow.le` | more than two parties, obligations |
 | `delivery_delay.le` | deadlines and the time since an event |
-| `life.le` | intensional fluents on a grid, the most difficult case |
+| `life.le` | intensional fluents on a grid, the most difficult case. All the rules are in English: the neighbours of a cell are timeless rules, and a count (§3.6) gives the number of them that live. The companion has only the picture |
 | `token.le` | `; 0 by default`, a named constant, no written times, a law with a label, an airdrop to a list |
 | `fee_token.le` | `extends token`, and a law that replaces the law of the base |
 

@@ -44,6 +44,7 @@
 	%  The companion-file rule (docs/user/reference/le-for-lps.md §7), for buffers
 	lps_le_program_terms/7,  % +Text, +Name, +Prov, +Companion, +CName, -Terms, -Diags
 	lps_le_templates/3,      % +Source, +Name, -Templates   (in-process only)
+	lps_le_occurrences/4,    % +Source, +Name, +Offset, -Dict (in-process only)
 	lps2_root/1,             % -Dir   the repository root
 	lps_le_companion_terms/4,% +Source, +Name, -Terms, -Diags
 	lps_le_companion_name/2, % +LEName, -CompanionName
@@ -506,6 +507,18 @@ lps_le_templates(Source, Name, Templates) :-
 	    maplist(known_as_functor(KB), Ts0, Templates)
 	;   Templates = []
 	).
+
+%!	lps_le_occurrences(+Source, +Name, +Offset, -Dict) is semidet.
+%
+%	The predicate of the sentence at the character Offset of a Logical
+%	English document, and each place of the document that uses it: LE2's
+%	le_lps_occurrences/4. In-process only. Fails when no sentence of a
+%	declared template is at Offset.
+lps_le_occurrences(Source, Name, Offset, Dict) :-
+	lps_le_available(lib(_)),
+	( include_base(Name, Source, Base) -> Opts = [base(Base)] ; Opts = [] ),
+	lps_le_call(le_service:le_kb_of_text(Source, Opts, KB)),
+	lps_le_call(le_service:le_lps_occurrences(KB, Source, Offset, Dict)).
 
 known_as_functor(KB, le_template(F0/A, R, S, Sl, P, Fl), le_template(F/A, R, S, Sl, P, Fl)) :-
 	(   catch(KB:le_lps_functor(F0/A, F1), _, fail)

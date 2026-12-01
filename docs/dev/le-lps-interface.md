@@ -108,6 +108,7 @@ le_service:le_lps_text(+LEText, -InternalText, -Provenance, -Issues)
 le_service:le_lps_dict(+Text, +Provenance, +Issues, -Dict)   % the §2 object
 le_service:le_service_version(-Version)                      % '1.1'
 le_service:le_lps_with_scenario(+Name, :Goal)                % which scenario is the run
+le_service:le_lps_occurrences(+KB, +LEText, +Offset, -Dict)  % the predicate of the sentence at a character, and where the document uses it
 ```
 
 A document's `observe/2` terms come from **one** scenario: the only one, the

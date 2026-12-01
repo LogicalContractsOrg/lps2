@@ -861,7 +861,41 @@ function sayConversion(title, messages) {
  *  `narrow`, `borrow` and the word inside a comment about arrows. Monaco's
  *  findMatches takes a regular expression, so ask for the identifier: the name
  *  bounded by something that cannot be part of one. */
-function showOccurrences(ed) {
+/*  In a Logical English document the name is a sentence, and its words are
+ *  in every line: `the`, `cell`. The server reads the document as the
+ *  translator does and gives the places that use the predicate of the
+ *  sentence under the cursor (`le_occurrences`). When the server has no
+ *  answer (the document does not parse, the cursor is on a comment), the
+ *  search for the word is what is left. */
+const OCCURRENCE_KINDS = {
+  template: 'declaration', fact: 'fact', head: 'conclusion of a rule', condition: 'condition',
+  conclusion: 'conclusion', initially: 'initial state', scenario: 'scenario',
+};
+async function showLeOccurrences(ed) {
+  const model = ed.getModel();
+  let r;
+  try {
+    r = await api.api({ operation: 'le_occurrences', source: model.getValue(),
+      name: state.fileName, offset: model.getOffsetAt(ed.getPosition()) });
+  } catch { return false; }
+  if (!r?.found || ed.getModel() !== model) return false;
+  const rows = r.occurrences.map((o) => {
+    const p = model.getPositionAt(o.start);
+    return el('div', {
+      class: 'row', onclick: () => {
+        ed.setPosition(p);
+        ed.revealLineInCenter(p.lineNumber);
+        closeDialog();
+      },
+    }, `${p.lineNumber}: ${model.getLineContent(p.lineNumber).trim()}`,
+    el('span', { class: 'muted', text: `   ${OCCURRENCE_KINDS[o.kind] || o.kind}` }));
+  });
+  openDialog(`Occurrences of “${r.le}” (${rows.length})`, el('div', { class: 'list' }, ...rows));
+  return true;
+}
+
+async function showOccurrences(ed) {
+  if (tabs.syntaxOf(state.fileName) === 'le' && await showLeOccurrences(ed)) return;
   const w = ed.getModel().getWordAtPosition(ed.getPosition());
   if (!w) return;
   const pat = `(?<![A-Za-z0-9_])${w.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z0-9_])`;

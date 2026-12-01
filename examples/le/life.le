@@ -4,55 +4,93 @@ the target language is: lps.
 % cycle. The stress case.
 % Source: legacy_lps1/examples/CLOUT_workshop/life.pl
 %
-% The grid, the neighbour offsets and the list recursion that counts living
-% neighbours are Prolog, and live in the companion file life.lps
-% (docs/user/reference/le-for-lps.md §7). What stays in English is the part that is about
-% Life rather than about lists: when a cell dies, and when one comes alive.
+% All the rules of the game are in English: the grid, which cells are
+% neighbours, how many neighbours of a cell live, when a cell dies and when one
+% comes alive. The companion file life.lps has only the picture
+% (docs/user/reference/le-for-lps.md §7).
 
 the maximum time is 8.
 
 the actions are:
-    *a cell* dies; known as die.
-    *a cell* comes alive; known as live.
+    the cell at *a row* and *a column* dies; known as die.
+    the cell at *a row* and *a column* comes alive; known as live.
 
 the fluents are:
-    *a cell* lives; known as alive.
-    *a cell* has *a number* living neighbours; known as aliveNeighbors.
-    *a number* of *a list* live; known as countLivingNeighbors.
+    the cell at *a row* and *a column* lives; known as alive.
+    the cell at *a row* and *a column* has *a number* living neighbours; known as aliveNeighbors.
 
 the templates are:
-    *a cell* is on the grid; known as cell.
-    the neighbours of *a cell* are *a list*; known as adjacent.
+    *a number* is a line of the grid; known as line.
+    *a number* is beside *a number*; known as beside.
+    the cell at *a row* and *a column* is next to the cell at *a row* and *a column*; known as adjacent.
 
 the knowledge base life includes:
 
-initially 2-3 lives
-    and 3-3 lives
-    and 4-3 lives.
+% The grid has ten rows and ten columns.
 
-% The one genuinely temporal definition: how many of a cell's neighbours are
-% alive right now. The counting itself is countLivingNeighbors/2 in life.lps.
+1 is a line of the grid.
+2 is a line of the grid.
+3 is a line of the grid.
+4 is a line of the grid.
+5 is a line of the grid.
+6 is a line of the grid.
+7 is a line of the grid.
+8 is a line of the grid.
+9 is a line of the grid.
+10 is a line of the grid.
 
-a cell has a number living neighbours at a time if
-    the neighbours of the cell are a list
-    and the number of the list live at the time.
+% Two lines are beside each other when they are the same line or one line apart.
 
-if a cell lives at a first time
-    and the cell has a number living neighbours at the first time
+a number is beside a second number if
+    the number is a line of the grid
+    and the second number is a line of the grid
+    and the number - the second number =< 1
+    and the second number - the number =< 1.
+
+% A cell has eight neighbours: the cells one step away, in a different row or
+% in the same row and a different column.
+
+the cell at a row and a column is next to the cell at a second row and a second column if
+    the row is beside the second row
+    and the column is beside the second column
+    and the row is different from the second row.
+
+the cell at a row and a column is next to the cell at a second row and a second column if
+    the second row is the row
+    and the column is beside the second column
+    and the column is different from the second column.
+
+initially the cell at 2 and 3 lives
+    and the cell at 3 and 3 lives
+    and the cell at 4 and 3 lives.
+
+% The one definition that reads the state: how many neighbours of a cell live
+% now.
+
+the cell at a row and a column has a number N living neighbours at a time if
+    the row is a line of the grid
+    and the column is a line of the grid
+    and N is the count of each R such that
+        the cell at R and a second column lives at the time
+        and the cell at the row and the column is next to the cell at R and the second column.
+
+if the cell at a row and a column lives at a first time
+    and the cell at the row and the column has a number living neighbours at the first time
     and the number < 2
-then the cell dies from the first time to a second time.
+then the cell at the row and the column dies from the first time to a second time.
 
-if a cell lives at a first time
-    and the cell has a number living neighbours at the first time
+if the cell at a row and a column lives at a first time
+    and the cell at the row and the column has a number living neighbours at the first time
     and the number > 3
-then the cell dies from the first time to a second time.
+then the cell at the row and the column dies from the first time to a second time.
 
-if a cell is on the grid
-    and the cell has 3 living neighbours at a first time
-then the cell comes alive from the first time to a second time.
+if a row is a line of the grid
+    and a column is a line of the grid
+    and the cell at the row and the column has 3 living neighbours at a first time
+then the cell at the row and the column comes alive from the first time to a second time.
 
-when a cell comes alive
-then the cell lives.
+when the cell at a row and a column comes alive
+then the cell at the row and the column lives.
 
-when a cell dies
-then it is not the case that the cell lives.
+when the cell at a row and a column dies
+then it is not the case that the cell at the row and the column lives.

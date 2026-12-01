@@ -1489,6 +1489,24 @@ operation("le_lexicon", Dict, Reply) :- !,
 	->  Reply = Lex.put(ok, true)
 	;   le_unavailable(Reply)
 	).
+/*  "Show occurrences" in a Logical English document: the predicate of the
+    sentence at a character of the text, and each place of the document that
+    uses that predicate (le_lps:le_lps_occurrences/4). The editor used to
+    search for the word under the cursor, and in English that word is `the`
+    or `cell`, which every line has. `found` is false when no sentence of a
+    declared template is at the character; the editor then searches for the
+    word, as before.  */
+operation("le_occurrences", Dict, Reply) :- !,
+	get_dict(source, Dict, Source),
+	get_dict(offset, Dict, Offset),
+	( get_dict(name, Dict, N) -> atom_string(Name, N) ; Name = 'buffer.le' ),
+	(   \+ lps_le_available(lib(_))
+	->  le_unavailable(Reply)
+	;   integer(Offset),
+	    catch(lps_le_occurrences(Source, Name, Offset, Occs), _, fail)
+	->  Reply = Occs.put(_{ok: true, found: true})
+	;   Reply = _{ok: true, found: false}
+	).
 /*  English in, Logical English out — LE2's `nl_to_le`, which asks a model for
     a fragment and then *verifies* it against the program before handing it
     over, refining up to twice against the issues its own splice introduced.
