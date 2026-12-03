@@ -2342,12 +2342,11 @@ solidity_export(Dict, Reply) :-
 	    predsort(by_problem_line, Problems0, Problems),
 	    length(Problems, NP),
 	    format(string(Error), '~w cannot express everything in this program, so nothing was written: ~w problem(s) to change first.', [Title, NP]),
-	    Reply0 = _{ok: (false), error: Error, exporter: Title, problems: Problems},
-	    (   get_dict(partial, Dict, true)
-	    ->  Reply = Reply0.put(partial_impossible,
-		    "A partial export is not available for Solidity: a contract with part of its state left out would not be the same contract.")
-	    ;   Reply = Reply0
-	    )
+	    %  Said with the first refusal, not only when asked for: the IDE then
+	    %  offers no "Write anyway" button that could only be refused again
+	    %  (found by LE2's live smoke test, 3 December 2026).
+	    Reply = _{ok: (false), error: Error, exporter: Title, problems: Problems,
+		      partial_impossible: "A partial export is not available for Solidity: a contract with part of its state left out would not be the same contract."}
 	;   get_dict(error, R, E)
 	->  Reply = _{ok: (false), error: E}
 	;   Reply = _{ok: (false), error: "the Solidity writer failed"}

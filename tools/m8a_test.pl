@@ -69,6 +69,7 @@ test('a lamp draws a fluent that is simply true or false', t_layout_lamp).
 test('Prolog offered for the English is refused', t_edit_refused).
 test('English with no LPS reading is refused, at its line', t_not_lps).
 test('an export the target cannot write is refused, with its lines', t_export_refused).
+test('a Solidity refusal says at once that no partial export is possible', t_solidity_no_partial).
 test('the toolbar maxTime overrides a .le document\'s own', t_le_max_time).
 
 %	The program: a fluent, an intensional fluent, and an `achieve` that the
@@ -489,4 +490,16 @@ t_export_refused :-
 	->  R.ok == (false),
 	    Ps = [P|_], P.line =:= 10
 	;   true                                      % no such exporter here
+	).
+
+%	Solidity never writes a contract in part: its first refusal says so, so
+%	the IDE offers no "Write anyway" button that could only be refused again.
+%	(Skipped without the Solidity exporter.)
+t_solidity_no_partial :-
+	Doc = "the target language is: lps.\n\nthe maximum time is 5.\n\nthe fluents are:\n    *a light* is on.\n\nthe actions are:\n    *an agent* switches *a light*.\n\nthe knowledge base t includes:\n\ninitially lamp is on.\n\nif lamp is on\nthen bob switches lamp.\n",
+	lps_api:operation("export", _{source: Doc, name: "t.le", exporter: "solidity"}, R),
+	(   get_dict(problems, R, _)
+	->  R.ok == (false),
+	    get_dict(partial_impossible, R, _)
+	;   true
 	).

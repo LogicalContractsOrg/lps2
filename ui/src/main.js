@@ -3473,8 +3473,15 @@ async function boot() {
       closeDialog();
       setStatus(`writing ${f.title}${partial ? ', with residues' : ''}…`);
       let r;
+      //  A refusal comes back as ok:false, which api() throws as an ApiError
+      //  carrying the reply: it is an answer to show (its problems, and
+      //  "Write anyway"), not a failure. Before 3 December 2026 it was shown
+      //  as one line in the status bar, with neither.
       try { r = await api.api({ operation: 'export', source, name: state.fileName, exporter: f.id, ...(partial ? { partial: true } : {}) }); }
-      catch (e) { setStatus(`Export: ${e.message}`, 'has-errors'); return; }
+      catch (e) {
+        if (e.reply && Array.isArray(e.reply.problems)) r = e.reply;
+        else { setStatus(`Export: ${e.message}`, 'has-errors'); return; }
+      }
       if (!r.ok && Array.isArray(r.problems)) {
         //  Refused: the program uses something the target cannot say, and
         //  nothing was written. Each problem links to its line.
