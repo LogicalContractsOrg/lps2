@@ -68,6 +68,8 @@
 :- use_module('../syntax/lps_surface_write').
 :- use_module(lps_telemetry).
 
+:- dynamic convert_running/2.	% ConvertId, WorkerThread (operation convert)
+:- dynamic convert_result/2.	% ConvertId, Reply
 :- dynamic registered_program/2.   % Id, Program
 :- dynamic program_name/2.         % ProgramModule, Name: the editor's file name
 :- dynamic program_wording/2.      % ProgramModule, Wording: its document's templates (lps_wording.pl)
@@ -2126,6 +2128,49 @@ operation("export", Dict, Reply) :- !,
 	    ;   Reply = R0.put(ok, true)
 	    )
 	;   Reply = _{ok: (false), error: "the exporter failed"}
+	).
+%	With `convertId`, the conversion runs in a thread of its own, which
+%	`cancel_convert` with the same id stops: the IDE's Cancel during a
+%	conversion that takes long (a large spreadsheet, a Rune file). The
+%	thread carries the request's visitor (lps_plus.pl), so the translators
+%	that need a sign-in still see it.
+operation("convert", Dict, Reply) :-
+	get_dict(convertId, Dict, Id0), Id0 \== null, Id0 \== "",
+	current_prolog_flag(threads, true), !,
+	atom_string(Id, Id0),
+	del_dict(convertId, Dict, _, Dict1),
+	(   catch(lps_plus:request_visitor(E, C), _, fail)
+	->  Visitor = visitor(E, C)
+	;   Visitor = none
+	),
+	Goal = ( ( Visitor = visitor(E1, C1) -> catch(lps_plus:lps_plus_set_visitor(E1, C1), _, true) ; true ),
+		 ( operation("convert", Dict1, R) -> assertz(convert_result(Id, R)) ; true ) ),
+	setup_call_cleanup(
+	    ( thread_create(Goal, Worker, []),
+	      with_mutex(lps_convert_running, assertz(convert_running(Id, Worker))) ),
+	    thread_join(Worker, Status),
+	    ( with_mutex(lps_convert_running, retractall(convert_running(Id, _))),
+	      (   var(Status)
+	      ->  catch(thread_signal(Worker, abort), _, true),
+		  catch(thread_join(Worker, _), _, true)
+	      ;   true
+	      ) )),
+	(   retract(convert_result(Id, Reply0))
+	->  Reply = Reply0
+	;   Status = exception(unwind(abort))
+	->  Reply = _{ok: false, cancelled: true, error: "the conversion was cancelled"}
+	;   Status = exception(Ex)
+	->  print_message(error, Ex), term_string(Ex, ES),
+	    Reply = _{ok: false, error: ES}
+	;   Reply = _{ok: false, error: "the conversion failed"}
+	).
+operation("cancel_convert", Dict, Reply) :- !,
+	(   get_dict(convertId, Dict, Id0), Id0 \== null,
+	    atom_string(Id, Id0),
+	    with_mutex(lps_convert_running, convert_running(Id, Worker)),
+	    catch(thread_signal(Worker, abort), _, fail)
+	->  Reply = _{ok: true, cancelled: true}
+	;   Reply = _{ok: true, cancelled: false}
 	).
 %	With `files` (every file File ▸ Open was given), `programs` has one reply
 %	per program they make (convert_groups/2).

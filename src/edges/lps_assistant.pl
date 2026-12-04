@@ -33,7 +33,8 @@
 	%  the live panel's translator and Logical English's English→LE.
 	assistant_default_model/2, % +Keys, -Model
 	assistant_key_for/3,       % +Model, +Keys, -Key
-	llm_payer/3                % +RequestDict, -Cost, -Payer  semidet
+	llm_payer/3,               % +RequestDict, -Cost, -Payer  semidet
+	llm_model_not_served/2     % +RequestDict, -Model         semidet
 	]).
 
 :- use_module(library(lists)).
@@ -140,6 +141,23 @@ llm_payer(Dict, Cost, Payer) :-
 	),
 	model_provider(Model, Provider),
 	( user_key(Provider, Keys, _) -> Payer = user ; Payer = server ).
+
+%!	llm_model_not_served(+Dict, -Model) is semidet.
+%
+%	The operation's model would use the server's key (the browser sent
+%	none for its provider), but the server's keys do not serve it
+%	(LE_SERVER_LLM_MODELS, lps_llm:server_key_allows/1).
+llm_model_not_served(Dict, Model) :-
+	get_dict(operation, Dict, Op0), atom_string(Op, Op0),
+	llm_operation(Op, _, _),
+	( get_dict(api_keys, Dict, Keys), is_dict(Keys) -> true ; Keys = _{} ),
+	(   get_dict(model, Dict, M), M \== null, M \== ""
+	->  Model = M
+	;   catch(default_model(Keys, Model), _, fail)
+	),
+	model_provider(Model, Provider),
+	\+ user_key(Provider, Keys, _),
+	\+ lps_llm:server_key_allows(Model).
 
 llm_operation(assistant_command, 'LE_ASSISTANT_COST', 10).
 llm_operation(play_start,        'LE_ASSISTANT_COST', 10).

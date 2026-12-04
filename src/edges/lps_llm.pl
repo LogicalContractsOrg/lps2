@@ -58,6 +58,8 @@
       llm_list_models/1,    % -Rows
       llm_print_models/0,   % pretty-print registry
       api_key/2,            % +Provider, -Key
+      server_key_allows/1,  % +Model
+      server_key_models/1,  % -Items
       llm_register_model/4  % +Short, +Provider, +APIModel, +BaseURL
     ]).
 
@@ -172,7 +174,13 @@ llm_request(Model, Query, Answer, Options) :-
     normalise_messages(Query, Messages),
     (   option(api_key(Key), Options)
     ->  true
-    ;   api_key(Provider, Key)
+    ;   server_key_allows(Model)
+    ->  api_key(Provider, Key)
+    ;   server_key_models(Items),
+        atomic_list_concat(Items, ', ', Allowed),
+        format(atom(Msg), "The server's keys serve only these models: ~w. Model '~w' needs your own key.",
+               [Allowed, Model]),
+        throw(error(llm_model_not_allowed(Model), context(lps_llm, Msg)))
     ),
     request_fields(Provider, APIModel, Options, CleanOptions, Timeout),
     build_body(Provider, APIModel, Messages, CleanOptions, BodyPairs),
@@ -527,6 +535,41 @@ api_key(Provider, _) :-
         "No API key for provider '~w'. Set env var or set_prolog_flag(llm_~w_key, 'KEY').",
         [Provider, Provider]),
     throw(error(llm_no_api_key(Provider), context(lps_llm, Msg))).
+
+%% server_key_allows(+Model) is semidet.
+%
+%  As in LogicalEnglish2's llm/llm_client.pl: the server's own keys serve
+%  every model, unless LE_SERVER_LLM_MODELS lists the models they serve
+%  (separated by commas: "gpt-6-luna", "openai/gpt-6-luna", or a whole
+%  provider, "groq" or "groq/*"). A key that the user sends is not limited.
+server_key_allows(Model) :-
+    (   server_key_models(Items)
+    ->  atom_string(Model, M),
+        (   catch(resolve_model(Model, P, API0, _), _, fail)
+        ->  atom_string(API0, API)
+        ;   P = '', API = M
+        ),
+        member(I, Items),
+        allowed_item(I, M, P, API), !
+    ;   true
+    ).
+
+%% server_key_models(-Items) is semidet.
+server_key_models(Items) :-
+    getenv('LE_SERVER_LLM_MODELS', V),
+    split_string(V, ",", " \t", Is0),
+    exclude(==(""), Is0, Items),
+    Items \== [].
+
+allowed_item(I, M, _, _)   :- I == M, !.
+allowed_item(I, _, _, API) :- I == API, !.
+allowed_item(I, _, P, _)   :- atom_string(P, I), !.
+allowed_item(I, M, P, API) :-
+    once(sub_string(I, B, 1, A, "/")),
+    sub_string(I, 0, B, _, PI),
+    sub_string(I, _, A, 0, MI),
+    atom_string(P, PI),
+    ( MI == "*" ; MI == M ; MI == API ), !.
 
 key_from_flag_or_env(Flag, EnvVar, Key) :-
     ( (current_prolog_flag(Flag, Key), Key \= '') -> true; getenv(EnvVar, Key)).

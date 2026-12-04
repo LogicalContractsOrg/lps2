@@ -1179,7 +1179,16 @@ run_operation(story_what_if).
     there is no limit. A refusal is an ordinary reply with `error`, which
     the IDE shows. */
 llm_budget(Request, Dict, Verdict) :-
-	(   catch(lps_assistant:llm_payer(Dict, Cost, server), _, fail)
+	(   catch(lps_assistant:llm_model_not_served(Dict, Model), _, fail)
+	->  /* the server's keys serve only the models of LE_SERVER_LLM_MODELS */
+	    lps_llm:server_key_models(Items),
+	    atomic_list_concat(Items, ', ', Allowed),
+	    (   catch(le_i18n:le_msg(llm_model_not_served, [models-Allowed, model-Model], M), _, fail)
+	    ->  Message = M
+	    ;   format(string(Message), "On this server, the assistants can use the server's keys only with these models: ~w. Select one of them in the assistant's settings, or enter your own key there for the provider of ~w.", [Allowed, Model])
+	    ),
+	    Verdict = refuse(0, Message)
+	;   catch(lps_assistant:llm_payer(Dict, Cost, server), _, fail)
 	->  lps_throttle_identity(Request, Identity0),
 	    (   get_dict(session, Identity0, none),
 		member(F, [session_id, session, live]),

@@ -2303,6 +2303,39 @@ const KNOWN_FOREIGN = {
   blawx: 'a Blawx project', epilog: 'an Epilog rule base', zip: 'a zipped project', xlsx: 'a spreadsheet', docx: 'a Word document',
 };
 
+const SLOW_CONVERT = 4;
+function estimateConvertSeconds(f) {
+  const ext = extOf(f.name);
+  const secs = (importFormats || [])
+    .filter((x) => (x.extensions || []).map((e) => e.toLowerCase()).includes(ext) && typeof x.fixedSeconds === 'number')
+    .map((x) => x.fixedSeconds + (x.secondsPerKB || 0) * f.size / 1024);
+  return secs.length ? Math.max(...secs) : 0;
+}
+const durationText = (secs) => secs < 90 ? `${Math.max(1, Math.round(secs))} seconds` : `${Math.round(secs / 60)} minutes`;
+function showConvertProgress(names, estimate, onCancel) {
+  document.getElementById('convert-progress')?.remove();
+  const elapsed = el('div', { class: 'muted' });
+  const button = el('button', { id: 'convert-progress-cancel', text: 'Cancel' });
+  const box = el('div', { id: 'convert-progress', class: 'convert-progress' },
+    el('div', { text: estimate
+      ? `Converting ${names}: this takes about ${durationText(estimate)}. You can cancel it.`
+      : `Converting ${names} takes longer than expected. You can cancel it.` }),
+    elapsed, button);
+  box.style.cssText = 'position:fixed;top:60px;right:16px;max-width:460px;z-index:3001;background:var(--bg-2,#252526);'
+    + 'color:inherit;border:1px solid #888;border-radius:6px;padding:10px 12px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+  button.style.marginTop = '8px';
+  button.addEventListener('click', () => { onCancel(); box.remove(); });
+  document.body.appendChild(box);
+  const started = Date.now();
+  const tick = () => {
+    if (!box.isConnected) return;
+    elapsed.textContent = `Time so far: ${durationText((Date.now() - started) / 1000 + (estimate ? 0 : SLOW_CONVERT))}`;
+    setTimeout(tick, 1000);
+  };
+  tick();
+  return box;
+}
+
 async function openLocalFiles(files) {
   await foreignReady;
   const opened = new Map();
@@ -2327,17 +2360,40 @@ async function openLocalFiles(files) {
   setStatus(`converting ${names}…`);
   let r;
   const texts = new Map();
+  //  A conversion expected to take more than SLOW_CONVERT seconds shows its
+  //  estimate at once, with Cancel; a quicker one shows the box only if it
+  //  is still running after SLOW_CONVERT seconds. The estimate is the rates
+  //  that import_formats gives (LE2's le_import_time.pl): the slowest
+  //  translator for each file's extension.
+  const convertId = `cv${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const controller = new AbortController();
+  let cancelled = false;
+  const estimate = foreign.reduce((sum, f) => sum + estimateConvertSeconds(f), 0);
+  const cancel = () => {
+    cancelled = true;
+    controller.abort();
+    api.api({ operation: 'cancel_convert', convertId }).catch(() => {});
+    setStatus(`the conversion of ${names} was cancelled`);
+  };
+  let box = null;
+  const timer = estimate > SLOW_CONVERT
+    ? (box = showConvertProgress(names, estimate, cancel), null)
+    : setTimeout(() => { box = showConvertProgress(names, null, cancel); }, SLOW_CONVERT * 1000);
   try {
     const payload = [];
     for (const f of foreign) {
       if (isBinaryUpload(f.name)) payload.push({ name: f.name, base64: toBase64(await f.arrayBuffer()) });
       else { const text = await f.text(); texts.set(f.name, text); payload.push({ name: f.name, source: text }); }
     }
-    r = await api.api({ operation: 'convert', files: payload });
+    r = await api.api({ operation: 'convert', files: payload, convertId }, { signal: controller.signal });
   } catch (e) {
-    setStatus(`could not convert ${names}: ${e.message}`, 'has-errors');
+    if (!cancelled) setStatus(`could not convert ${names}: ${e.message}`, 'has-errors');
     return opened;
+  } finally {
+    if (timer) clearTimeout(timer);
+    box?.remove();
   }
+  if (cancelled) return opened;
   const said = [];
   for (const p of r.programs || []) {
     if (!p.ok) {

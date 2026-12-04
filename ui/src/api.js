@@ -128,12 +128,13 @@ export function serverStatus() {
 const BUSY_RETRY_MS = 2000;
 const BUSY_TEXT = 'the server is busy with other requests. Please try again in a moment';
 
-export async function api(body) {
+export async function api(body, { signal } = {}) {
   const payload = token ? { ...body, token } : body;
   const post = () => fetch(BASE, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
+    signal,
   });
   let r;
   try {
