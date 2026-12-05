@@ -1048,7 +1048,8 @@ function sentenceLines(model, from) {
  *  (a comment line's stop does not count), at most twelve lines. The file is
  *  the tab the clause came from — `buffer` is the active one. */
 function clauseText(file, line) {
-  const t = (file && file !== 'buffer' && tabs.tabNamed(file)) || tabs.activeTab();
+  const base = file ? String(file).split('/').pop() : '';
+  const t = (file && file !== 'buffer' && (tabs.tabNamed(file) || tabs.tabNamed(base))) || tabs.activeTab();
   const model = t?.model;
   if (!model || !(line > 0) || line > model.getLineCount()) return '';
   const out = [];
@@ -1878,8 +1879,17 @@ function nearestChangedCycles(from) {
   return { prev, next };
 }
 
-export function goToLine(line) {
+export function goToLine(line, file) {
+  //  A line of another open file (the companion `.lps` of a Logical English
+  //  document): show that tab first. A file that is not open, or `buffer`,
+  //  means the program in front of the reader.
+  if (file && file !== 'buffer' && file !== 'user') {
+    const base = String(file).split('/').pop();
+    const t = tabs.tabNamed(file) || tabs.tabNamed(base);
+    if (t && t !== tabs.activeTab()) tabs.setActive(t.id);
+  }
   const ed = state.editor;
+  if (!(line >= 1 && line <= ed.getModel().getLineCount())) return;
   ed.revealLineInCenter(line);
   //  Select the whole clause, not just the line: a causal law is often three
   //  lines and the reader wants to see which one they landed in.
@@ -1887,6 +1897,10 @@ export function goToLine(line) {
   let end = line;
   while (end < model.getLineCount() && !/\.\s*(%.*)?$/.test(model.getLineContent(end))) end++;
   ed.setSelection({ startLineNumber: line, startColumn: 1, endLineNumber: end, endColumn: model.getLineMaxColumn(end) });
+  //  The selection ends at the end of the clause's last line, and Monaco
+  //  scrolls to show it: a long `initially` line left the reader looking at
+  //  the right half of the program, the clause's start out of sight.
+  ed.setScrollLeft(0);
   ed.focus();
 }
 

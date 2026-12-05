@@ -208,10 +208,13 @@ answer(why(happened(A), T), P, Trace, Verdict, Tree) :- !,
 	->  Verdict = happened,
 	    Cycle is T - 1,
 	    format(atom(L), '~q occurred from cycle ~w to ~w', [Actual, Cycle, T]),
-	    ancestry_nodes(P, Trace, Cycle, Actual, Kids),
+	    ancestry_nodes(P, Trace, Cycle, Actual, Kids0),
 	    (   observed(P, Actual, T)
-	    ->  D = 'observed: an event from outside the program (its scenario), which no integrity constraint refused'
-	    ;   D = 'committed while resolving goals in the previous cycle'
+	    ->  observe_src_nodes(P, Actual, T, ObsNodes),
+		append(ObsNodes, Kids0, Kids),
+		D = 'observed: an event from outside the program (its scenario), which no integrity constraint refused'
+	    ;   Kids = Kids0,
+		D = 'committed while resolving goals in the previous cycle'
 	    ),
 	    Tree = node(L, D, Kids)
 	;   Verdict = did_not_happen,
@@ -666,12 +669,15 @@ ancestry_nodes(P, Trace, Cycle, A, Nodes) :-
 	uniq(As0, As),
 	findall(node(L, D, []),
 		( member(anc(E, T1, T2), As),
-		  format(atom(L), 'while resolving the composite event ~q', [E]),
+		  (   composite_src(P, E, Src)
+		  ->  format(atom(L), 'while resolving the composite event ~q at ~w', [E, Src])
+		  ;   format(atom(L), 'while resolving the composite event ~q', [E])
+		  ),
 		  format(atom(D), 'from ~w to ~w', [T1, T2]) ),
 		AncNodes),
 	findall(E, member(anc(E, _, _), As), Chain),
 	rule_nodes(P, Trace, Cycle, A, Chain, RuleNodes),
-	plan_nodes(Trace, Cycle, A, PlanNodes),
+	plan_nodes(P, Trace, Cycle, A, PlanNodes),
 	append([AncNodes, RuleNodes, PlanNodes], Nodes).
 
 /* A rule's consequent usually names a *composite event*, not the basic action
@@ -702,11 +708,14 @@ rule_nodes(P, Trace, Cycle, A, Chain, Nodes) :-
 
 %	Under planning mode the plan is the provenance: no rule fired, no
 %	composite event was reduced, the planner simply scheduled it.
-plan_nodes(Trace, Cycle, A, Nodes) :-
+plan_nodes(P, Trace, Cycle, A, Nodes) :-
 	findall(node(L, D, []),
 		( member(plan_step(Cycle, I, Set, Achieve), Trace),
 		  member(X, Set), \+ X \= A,
-		  format(atom(L), 'scheduled by the planner as step ~w of the plan', [I]),
+		  (   achieve_src(P, Src)
+		  ->  format(atom(L), 'scheduled by the planner as step ~w of the plan for the goal at ~w', [I, Src])
+		  ;   format(atom(L), 'scheduled by the planner as step ~w of the plan', [I])
+		  ),
 		  qt(Achieve, QA), format(atom(D), 'for achieve ~w', [QA]) ),
 		Nodes0),
 	uniq(Nodes0, Nodes).
@@ -787,7 +796,11 @@ holds_because(P, Trace, F, T, Nodes) :-
 	    cause_nodes(P, Trace, C, Action, CauseKids),
 	    Nodes = [node(L, D, [LawNode|CauseKids])]
 	;   in_initial_state(P, F)
-	->  Nodes = [node('in the initial state', 'and nothing has terminated it', [])]
+	->  (   initial_src(P, F, Src)
+	    ->  format(atom(L), 'in the initial state at ~w', [Src])
+	    ;   L = 'in the initial state'
+	    ),
+	    Nodes = [node(L, 'and nothing has terminated it', [])]
 	;   intensional_nodes(P, F, Nodes)
 	).
 
@@ -811,6 +824,31 @@ intensional_nodes(P, F, Nodes) :-
 
 in_initial_state(P, F) :-
 	p_initial_state(P, L), member(X, L), \+ X \= F, !.
+
+/*  Where the things an explanation names were written, so that the IDE can
+    go there (the explanation pane turns `at src(File, Line, …)` into a link).
+    Each finds the first clause that matches; none of them guesses: a clause
+    that does not match leaves the node without a link. A program read from
+    another system (PDDL, Drools) links to lines of the translation, which is
+    the text in the editor, not to lines of the original file. */
+initial_src(P, F, Src) :-
+	p_clause_src(P, initial_state, _, L, Src),
+	is_list(L), member(X, L), \+ X \= F, !.
+
+observe_src_nodes(P, E, T, [node(L, '', [])]) :-
+	p_clause_src(P, observe, _, observe(Evs, T), Src),
+	is_list(Evs), member(X, Evs), \+ X \= E, !,
+	format(atom(L), 'the observation at ~w', [Src]).
+observe_src_nodes(_, _, _, []).
+
+composite_src(P, E, Src) :-
+	p_clause_src(P, l_events, _, l_events(happens(H, _, _), _), Src),
+	\+ H \= E, !.
+
+achieve_src(P, Src) :-
+	prog_provenance(P, Prov),
+	member(prov(_, _, Term, Src), Prov),
+	nonvar(Term), Term = achieve(_), !.
 
 /*  The most recent change at or before T that *started* or *stopped* F.
  *

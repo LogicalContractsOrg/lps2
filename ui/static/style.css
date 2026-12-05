@@ -497,6 +497,7 @@ pre.code {
 /* an explanation node that names a clause is a place to go */
 .explanation .node.has-source { cursor: pointer; border-radius: 4px; }
 .explanation .node.has-source:hover { background: var(--hover); }
+.explanation .node.has-source > .label { text-decoration: underline dotted; text-underline-offset: 3px; }
 .why-kind { flex: 0 0 auto; }
 
 /*  ---- LPS1's colours ------------------------------------------------------

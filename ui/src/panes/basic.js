@@ -460,7 +460,7 @@ export function renderExplanation(pane, expl, onSource, clauseText) {
     const d = el('div', {
       class: 'node' + (line ? ' has-source' : ''),
       style: `margin-left:${depth * 18}px`,
-      title: line ? `go to line ${line}${node.detail && source ? '\n' + node.detail : ''}` : '',
+      title: line ? `click: go to line ${line}${file && file !== 'buffer' && file !== 'user' ? ' of ' + file : ''}${node.detail && source ? '\n' + node.detail : ''}` : '',
     },
     el('span', { class: 'label', text: shownLabel }),
     source ? el('pre', { class: 'detail clause', text: source })
@@ -468,7 +468,9 @@ export function renderExplanation(pane, expl, onSource, clauseText) {
     //  A node that names a clause is a node you want to be looking at. The
     //  provenance is already in the text — `src(buffer,24,0,internal)` — so
     //  the only thing missing was making it a destination.
-    if (line && onSource) d.addEventListener('click', () => onSource(line));
+    //  The file too: a clause of the companion `.lps` of a Logical English
+    //  document is in another tab, and the line means nothing in this one.
+    if (line && onSource) d.addEventListener('click', () => onSource(line, file));
     box.appendChild(d);
     (node.children || []).forEach((c) => tree(c, depth + 1));
   };

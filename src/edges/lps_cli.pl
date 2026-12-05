@@ -563,8 +563,8 @@ le_terms(Text, Prov, Terms) :-
 	    close(In)).
 
 read_le_terms(In, N, Prov, Terms) :-
-	line_count(In, L0), L is L0 + 1,
-	read_term(In, T, [module(lps_cli)]),
+	read_term(In, T, [module(lps_cli), term_position(Pos)]),
+	stream_position_data(line_count, Pos, L),   % where the term starts
 	(   T == end_of_file
 	->  Terms = []
 	;   ( memberchk(prov(N, F, Line, Col, Kind), Prov)

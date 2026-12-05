@@ -70,10 +70,10 @@ export async function openWhy({ term, kind, cycle }) {
   const history = el('div', { class: 'why-history' });
   const qLine = el('code', { text: '' });
 
-  const goToLine = (line) => {
+  const goToLine = (line, file) => {
     //  The whole clause, not the line the caret lands on: a causal law is
     //  often three lines and the reader wants to see which one they are in.
-    deps.goToLine ? deps.goToLine(line) : deps.state.editor.revealLineInCenter(line);
+    deps.goToLine ? deps.goToLine(line, file) : deps.state.editor.revealLineInCenter(line);
     deps.closeDialog();
   };
 

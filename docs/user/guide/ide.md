@@ -639,8 +639,30 @@ answer that you read stays. **Copy** copies the question and its answer together
 The cycle box asks the same question at a different cycle, and the dialog stays
 open. *Why not earlier?* asks the question about the cycle before.
 
-Each part of the answer that gives the name of a clause is a link into the editor.
-The link selects all of the clause, not only the first line of the clause.
+Each part of the answer that gives a line, for example `denial, line 34`, is a
+link into the editor. The text of the link has a dotted underline. Click it: the
+dialog closes, and the editor selects all of the clause, not only the first line
+of the clause. These parts of an answer are links:
+
+- a rule, a causal law, a denial (a constraint), or an intensional clause;
+- `in the initial state, line 10`: the `initially` line;
+- `the observation, line 13`: the `observe` line of an event from outside the
+  program;
+- `while resolving the composite event …, line 14`: the definition of the
+  composite event;
+- `scheduled by the planner … for the goal, line 47`: the `achieve` line.
+
+A link to a line of a different file, for example the companion `.lps` file of a
+Logical English document, first selects the tab of that file, if it is open.
+
+There are two limits:
+
+- A program that LPS2 converted from a different system (PDDL, Drools) is in
+  the editor as its translation. The links go to lines of the translation, not to
+  lines of the original file. **View ▸ The original this was converted from**
+  shows the original.
+- When more than one clause can be the source, for example a composite event
+  with two definitions, the link goes to the first one.
 
 `why_not` has six different answers. Each answer has a different meaning:
 

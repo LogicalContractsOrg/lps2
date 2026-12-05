@@ -71,6 +71,10 @@ Then do these steps:
    cycle**, type the cycle. Click **Why not?**. If a precondition of that action
    did not hold, the answer names the precondition and its value, for example
    `holding(d) did not hold`.
+6. Click `denial, line 34` in the answer. The editor selects the denial in the
+   translation: `false stack(A,B) from T1 to T2, not holding(A) at T1.` A step of
+   the plan links in the same way to the `achieve` line, and a fluent of the
+   first state to the `initially` line.
 
 The planner looks for a plan. Then the usual cycle of LPS does the plan, one action
 in each cycle, from cycle 2. **View ▸ The original this was converted from** shows

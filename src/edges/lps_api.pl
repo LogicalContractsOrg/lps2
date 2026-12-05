@@ -2724,8 +2724,8 @@ provenance_apply([t(T, L0)|Ts], N, Pairs, [t(T, L)|Rest]) :-
 %	every program failed to read at its first operator, reported as a
 %	syntax error in the user's own file.
 read_terms_in(In, Terms) :-
-	line_count(In, L0), L is L0 + 1,
-	read_term(In, T, [module(lps_api)]),
+	read_term(In, T, [module(lps_api), term_position(Pos)]),
+	stream_position_data(line_count, Pos, L),   % where the term starts
 	(   T == end_of_file
 	->  Terms = []
 	;   Terms = [t(T, L)|More], read_terms_in(In, More)

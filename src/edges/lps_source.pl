@@ -127,13 +127,16 @@ scratch_module(M) :-
 	add_import_module(M, lps_ops, start).
 
 read_terms_stream(S, File, Included, Module, Terms) :-
-	line_count(S, Line0),
-	Line is Line0 + 1,
 	%  read_term/3 takes operators from the module named here, not from the
 	%  caller. Without it the LPS table (core/lps_ops.pl) is invisible and a
 	%  generated `_.P` file — which writes `actions [row(_,_)].` and
 	%  `holds(not loc(goat,_), T)` — does not parse.
-	read_term(S, T, [variable_names(_), module(Module)]),
+	%  The line is where the term itself starts, not where the reader stood:
+	%  that was the line after the previous term's full stop, so a clause
+	%  after a blank line or a comment was placed on the blank line or the
+	%  comment, and the explanation pane's "go to line" landed there.
+	read_term(S, T, [variable_names(_), module(Module), term_position(Pos)]),
+	stream_position_data(line_count, Pos, Line),
 	(   T == end_of_file
 	->  Terms = []
 	;   T = (:- include(Spec))
