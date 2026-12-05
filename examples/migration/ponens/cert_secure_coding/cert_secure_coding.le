@@ -1,6 +1,7 @@
 % The Ponens policies cert-secure-coding, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 11
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 11
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 2 Ponens traces as its scenarios.
 %
@@ -41,122 +42,122 @@ the fluents are:
 the knowledge base cert secure coding includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
 
 % cert_conformance_recorded (error): G(Release → P(conformance_summary))
 % SEI CERT conformance: a project records its conformance to the ruleset — the guidelines checked, the findings and their levels, and any deviations.
-step a step meets "an earlier step shows conformance summary" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "conformance summary" at the time.
+step S1 meets "an earlier step shows conformance summary" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "conformance summary" at the time.
 
-when step a step ends
-    and step the step was a Release
-    and it is not the case that step the step meets "an earlier step shows conformance summary"
-then the policy cert_conformance_recorded is broken at step the step.
+when step S1 ends
+    and step S1 was a Release
+    and it is not the case that step S1 meets "an earlier step shows conformance summary"
+then the policy cert_conformance_recorded is broken at step S1.
 
 % cert_deviation_documented (error): G(Deviation → rationale_recorded ∧ deviation_approved)
 % SEI CERT: a documented deviation records the rule, the rationale (e.g. a false positive or an acceptable risk), and the approval allowing the violation to remain.
-step a step meets "shows rationale recorded and shows deviation approved" at a time if
-    step the step has shown "rationale recorded" at the time
-    and step the step has shown "deviation approved" at the time.
+step S1 meets "shows rationale recorded and shows deviation approved" at a time if
+    step S1 has shown "rationale recorded" at the time
+    and step S1 has shown "deviation approved" at the time.
 
-when step a step ends
-    and step the step was a Deviation
-    and it is not the case that step the step meets "shows rationale recorded and shows deviation approved"
-then the policy cert_deviation_documented is broken at step the step.
+when step S1 ends
+    and step S1 was a Deviation
+    and it is not the case that step S1 meets "shows rationale recorded and shows deviation approved"
+then the policy cert_deviation_documented is broken at step S1.
 
 % cert_l1_remediated (error): G(level_l1 → remediated)
 % SEI CERT: L1 findings (high severity, likely, low remediation cost — Priority 12–27) are addressed first; they represent the most urgent risks.
-when step a step ends
-    and step the step has shown "level l1"
-    and it is not the case that step the step has shown "remediated"
-then the policy cert_l1_remediated is broken at step the step.
+when step S1 ends
+    and step S1 has shown "level l1"
+    and it is not the case that step S1 has shown "remediated"
+then the policy cert_l1_remediated is broken at step S1.
 
 % cert_l2_reviewed (warning): G(level_l2 → reviewed)
 % SEI CERT: L2 findings (Priority 6–9) are addressed after L1; they should be reviewed and dispositioned.
-when step a step ends
-    and step the step has shown "level l2"
-    and it is not the case that step the step has shown "reviewed"
-then the policy cert_l2_reviewed is broken at step the step.
+when step S1 ends
+    and step S1 has shown "level l2"
+    and it is not the case that step S1 has shown "reviewed"
+then the policy cert_l2_reviewed is broken at step S1.
 
 % cert_no_open_l1_at_release (error): G(Release → ¬open_l1)
 % SEI CERT prioritization: L1 risks are remediated before lower-priority work and must not ship; an open L1 at release is a critical security gap.
-when step a step ends
-    and step the step was a Release
-    and step the step has shown "open l1"
-then the policy cert_no_open_l1_at_release is broken at step the step.
+when step S1 ends
+    and step S1 was a Release
+    and step S1 has shown "open l1"
+then the policy cert_no_open_l1_at_release is broken at step S1.
 
 % cert_priority_assigned (error): G(Finding → priority_assigned)
 % SEI CERT: the three risk factors multiply to a Priority (1–27), which maps to a Level — L1 (Priority 12–27), L2 (6–9), L3 (1–4).
-when step a step ends
-    and step the step was a Finding
-    and it is not the case that step the step has shown "priority assigned"
-then the policy cert_priority_assigned is broken at step the step.
+when step S1 ends
+    and step S1 was a Finding
+    and it is not the case that step S1 has shown "priority assigned"
+then the policy cert_priority_assigned is broken at step S1.
 
 % cert_recommendation_departure_recorded (warning): G(Finding ∧ cert_recommendation_departure → recorded)
 % SEI CERT: Recommendations are advisory guidelines that improve security; departures are permissible but should be recorded.
-when step a step ends
-    and step the step was a Finding
-    and step the step has shown "cert recommendation departure"
-    and it is not the case that step the step has shown "recorded"
-then the policy cert_recommendation_departure_recorded is broken at step the step.
+when step S1 ends
+    and step S1 was a Finding
+    and step S1 has shown "cert recommendation departure"
+    and it is not the case that step S1 has shown "recorded"
+then the policy cert_recommendation_departure_recorded is broken at step S1.
 
 % cert_risk_assessed (error): G(Finding → severity_assessed ∧ likelihood_assessed ∧ remediation_assessed)
 % SEI CERT risk assessment: each guideline/finding is scored on Severity (low/medium/high), Likelihood (unlikely/probable/likely), and Remediation Cost (high/medium/low).
-step a step meets "shows severity assessed and shows likelihood assessed and shows remediation assessed" at a time if
-    step the step has shown "severity assessed" at the time
-    and step the step has shown "likelihood assessed" at the time
-    and step the step has shown "remediation assessed" at the time.
+step S1 meets "shows severity assessed and shows likelihood assessed and shows remediation assessed" at a time if
+    step S1 has shown "severity assessed" at the time
+    and step S1 has shown "likelihood assessed" at the time
+    and step S1 has shown "remediation assessed" at the time.
 
-when step a step ends
-    and step the step was a Finding
-    and it is not the case that step the step meets "shows severity assessed and shows likelihood assessed and shows remediation assessed"
-then the policy cert_risk_assessed is broken at step the step.
+when step S1 ends
+    and step S1 was a Finding
+    and it is not the case that step S1 meets "shows severity assessed and shows likelihood assessed and shows remediation assessed"
+then the policy cert_risk_assessed is broken at step S1.
 
 % cert_rule_violation_remediated (error): G(Finding ∧ cert_rule_violation → remediated ∨ deviation_approved)
 % SEI CERT: Rules are normative requirements — a violation is a defect that must be corrected; an exception is permissible only via a documented, approved deviation.
-step a step meets "shows remediated or shows deviation approved" at a time if
-    step the step has shown "remediated" at the time.
+step S1 meets "shows remediated or shows deviation approved" at a time if
+    step S1 has shown "remediated" at the time.
 
-step a step meets "shows remediated or shows deviation approved" at a time if
-    step the step has shown "deviation approved" at the time.
+step S1 meets "shows remediated or shows deviation approved" at a time if
+    step S1 has shown "deviation approved" at the time.
 
-when step a step ends
-    and step the step was a Finding
-    and step the step has shown "cert rule violation"
-    and it is not the case that step the step meets "shows remediated or shows deviation approved"
-then the policy cert_rule_violation_remediated is broken at step the step.
+when step S1 ends
+    and step S1 was a Finding
+    and step S1 has shown "cert rule violation"
+    and it is not the case that step S1 meets "shows remediated or shows deviation approved"
+then the policy cert_rule_violation_remediated is broken at step S1.
 
 % cert_static_analysis_before_commit (error): G(GitCommit → P(StaticAnalysis ∧ cert_ruleset))
 % SEI CERT conformance: an analyzer diagnoses rule violations; conformance is established by analysis (plus manual review for undecidable rules) before code is accepted.
-step a step meets "an earlier step is a StaticAnalysis and shows cert ruleset" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a StaticAnalysis at the time
-    and step the second step has shown "cert ruleset" at the time.
+step S1 meets "an earlier step is a StaticAnalysis and shows cert ruleset" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a StaticAnalysis at the time
+    and step S2 has shown "cert ruleset" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step is a StaticAnalysis and shows cert ruleset"
-then the policy cert_static_analysis_before_commit is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step is a StaticAnalysis and shows cert ruleset"
+then the policy cert_static_analysis_before_commit is broken at step S1.
 
 % cert_undecidable_manual_review (warning): G(undecidable_violation → manual_review)
 % SEI CERT: some rules are undecidable; a sound analyzer over-approximates, and remaining cases require manual review to confirm conformance.
-when step a step ends
-    and step the step has shown "undecidable violation"
-    and it is not the case that step the step has shown "manual review"
-then the policy cert_undecidable_manual_review is broken at step the step.
+when step S1 ends
+    and step S1 has shown "undecidable violation"
+    and it is not the case that step S1 has shown "manual review"
+then the policy cert_undecidable_manual_review is broken at step S1.
 
 scenario governed is:
     % Ponens: every policy of the pack passes on this trace.

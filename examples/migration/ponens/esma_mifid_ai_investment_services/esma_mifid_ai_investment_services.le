@@ -1,6 +1,7 @@
 % The Ponens policies esma-mifid-ai-investment-services, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 14
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 14
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 2 Ponens traces as its scenarios.
 %
@@ -41,137 +42,137 @@ the fluents are:
 the knowledge base esma mifid ai investment services includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
 
 % acts_in_client_best_interest (error): G(Recommendation → best_interest_assessed)
 % ESMA ¶7: central to the use of AI is the unwavering commitment to act in clients' best interest — an overarching requirement that applies irrespective of the tools the firm adopts.
-when step a step ends
-    and step the step was a Recommendation
-    and it is not the case that step the step has shown "best interest assessed"
-then the policy acts_in_client_best_interest is broken at step the step.
+when step S1 ends
+    and step S1 was a Recommendation
+    and it is not the case that step S1 has shown "best interest assessed"
+then the policy acts_in_client_best_interest is broken at step S1.
 
 % ai_complaints_recorded (warning): G(complaint → recorded)
 % ESMA ¶23: ESMA expects firms to maintain comprehensive records on AI utilisation and on any related clients' and potential clients' complaints.
-when step a step ends
-    and step the step has shown "complaint"
-    and it is not the case that step the step has shown "recorded"
-then the policy ai_complaints_recorded is broken at step the step.
+when step S1 ends
+    and step S1 has shown "complaint"
+    and it is not the case that step S1 has shown "recorded"
+then the policy ai_complaints_recorded is broken at step S1.
 
 % ai_information_clear_fair (warning): G(client_facing → clear_fair_not_misleading)
 % ESMA ¶8: when firms provide clients with information on how they use AI tools, they ensure such information is presented in a clear, fair and not misleading manner.
-when step a step ends
-    and step the step has shown "client facing"
-    and it is not the case that step the step has shown "clear fair not misleading"
-then the policy ai_information_clear_fair is broken at step the step.
+when step S1 ends
+    and step S1 has shown "client facing"
+    and it is not the case that step S1 has shown "clear fair not misleading"
+then the policy ai_information_clear_fair is broken at step S1.
 
 % ai_information_monitored (warning): G(ai_driven_information → post_review)
 % ESMA ¶16: firms should implement sufficiently frequent ex-post controls to monitor and evaluate any process that involves the delivery of information through AI-driven mechanisms.
-when step a step ends
-    and step the step has shown "ai driven information"
-    and it is not the case that step the step has shown "post review"
-then the policy ai_information_monitored is broken at step the step.
+when step S1 ends
+    and step S1 has shown "ai driven information"
+    and it is not the case that step S1 has shown "post review"
+then the policy ai_information_monitored is broken at step S1.
 
 % ai_output_accuracy_controlled (error): G(client_facing → P(accuracy_checked))
 % ESMA ¶16: robust controls should be established to ensure — ex-ante — the accuracy of information supplied to and/or utilised by AI systems, to prevent the dissemination of erroneous information or misleading advice.
-step a step meets "an earlier step shows accuracy checked" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "accuracy checked" at the time.
+step S1 meets "an earlier step shows accuracy checked" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "accuracy checked" at the time.
 
-when step a step ends
-    and step the step has shown "client facing"
-    and it is not the case that step the step meets "an earlier step shows accuracy checked"
-then the policy ai_output_accuracy_controlled is broken at step the step.
+when step S1 ends
+    and step S1 has shown "client facing"
+    and it is not the case that step S1 meets "an earlier step shows accuracy checked"
+then the policy ai_output_accuracy_controlled is broken at step S1.
 
 % ai_records_maintained (error): G((Decision ∨ Output) → logged ∧ data_sources_recorded ∧ algorithm_recorded)
 % ESMA ¶24: firms are expected to maintain records that document the utilisation of AI, including the decision-making processes, data sources used, algorithms implemented, and any modifications made over time.
-step a step meets "is a Decision or is a Output" at a time if
-    step the step was a Decision at the time.
+step S1 meets "is a Decision or is a Output" at a time if
+    step S1 was a Decision at the time.
 
-step a step meets "is a Decision or is a Output" at a time if
-    step the step was a Output at the time.
+step S1 meets "is a Decision or is a Output" at a time if
+    step S1 was a Output at the time.
 
-step a step meets "shows logged and shows data sources recorded and shows algorithm recorded" at a time if
-    step the step has shown "logged" at the time
-    and step the step has shown "data sources recorded" at the time
-    and step the step has shown "algorithm recorded" at the time.
+step S1 meets "shows logged and shows data sources recorded and shows algorithm recorded" at a time if
+    step S1 has shown "logged" at the time
+    and step S1 has shown "data sources recorded" at the time
+    and step S1 has shown "algorithm recorded" at the time.
 
-when step a step ends
-    and step the step meets "is a Decision or is a Output"
-    and it is not the case that step the step meets "shows logged and shows data sources recorded and shows algorithm recorded"
-then the policy ai_records_maintained is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a Decision or is a Output"
+    and it is not the case that step S1 meets "shows logged and shows data sources recorded and shows algorithm recorded"
+then the policy ai_records_maintained is broken at step S1.
 
 % ai_stress_tested (warning): G(Deploy → stress_tested)
 % ESMA ¶21: firms should conduct periodic stress tests to evaluate how these AI systems perform under extreme market conditions.
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step has shown "stress tested"
-then the policy ai_stress_tested is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 has shown "stress tested"
+then the policy ai_stress_tested is broken at step S1.
 
 % ai_tested_before_deployment (error): G(Deploy → P(tested ∧ validated))
 % ESMA ¶11/13/21: firms should conduct regular AI model testing; implement comprehensive testing and monitoring; and thorough testing of algorithms and their outcomes for accuracy, fairness and reliability.
-step a step meets "an earlier step shows tested and shows validated" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "tested" at the time
-    and step the second step has shown "validated" at the time.
+step S1 meets "an earlier step shows tested and shows validated" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "tested" at the time
+    and step S2 has shown "validated" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows tested and shows validated"
-then the policy ai_tested_before_deployment is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows tested and shows validated"
+then the policy ai_tested_before_deployment is broken at step S1.
 
 % ai_use_disclosed_to_client (error): G(client_interaction → ai_disclosed)
 % ESMA ¶9: investment firms using AI for client interactions should transparently disclose to clients the use of such technology during these interactions.
-when step a step ends
-    and step the step has shown "client interaction"
-    and it is not the case that step the step has shown "ai disclosed"
-then the policy ai_use_disclosed_to_client is broken at step the step.
+when step S1 ends
+    and step S1 has shown "client interaction"
+    and it is not the case that step S1 has shown "ai disclosed"
+then the policy ai_use_disclosed_to_client is broken at step S1.
 
 % outsourced_ai_due_diligence (error): G(third_party_ai → due_diligence_done)
 % ESMA ¶14: where AI is acquired from third-party providers, firms are reminded of the MiFID II requirements regarding outsourcing of critical and important operational functions — adequate due diligence and adequate controls along the value chain.
-when step a step ends
-    and step the step has shown "third party ai"
-    and it is not the case that step the step has shown "due diligence done"
-then the policy outsourced_ai_due_diligence is broken at step the step.
+when step S1 ends
+    and step S1 has shown "third party ai"
+    and it is not the case that step S1 has shown "due diligence done"
+then the policy outsourced_ai_due_diligence is broken at step S1.
 
 % product_governance_aligned (error): G(Distribution → target_market_aligned)
 % ESMA ¶20: AI systems must be designed and monitored, for example in the context of product governance, to align the distribution of products to the target market.
-when step a step ends
-    and step the step was a Distribution
-    and it is not the case that step the step has shown "target market aligned"
-then the policy product_governance_aligned is broken at step the step.
+when step S1 ends
+    and step S1 was a Distribution
+    and it is not the case that step S1 has shown "target market aligned"
+then the policy product_governance_aligned is broken at step S1.
 
 % recommendation_suitable (error): G(Recommendation → suitability_assessed)
 % ESMA ¶20: in the assessment of suitability, recommendations and decisions must align with the client's financial situation, investment objectives (including sustainability preferences and risk tolerance), and knowledge and experience.
-when step a step ends
-    and step the step was a Recommendation
-    and it is not the case that step the step has shown "suitability assessed"
-then the policy recommendation_suitable is broken at step the step.
+when step S1 ends
+    and step S1 was a Recommendation
+    and it is not the case that step S1 has shown "suitability assessed"
+then the policy recommendation_suitable is broken at step S1.
 
 % staff_competent_for_ai (warning): G(client_information → staff_competent)
 % ESMA ¶15/17: given the importance MiFID II gives to staff knowledge and competence, firms using AI for such activities must do so under heightened vigilance, with adequate AI training covering risks, ethics, and bias.
-when step a step ends
-    and step the step has shown "client information"
-    and it is not the case that step the step has shown "staff competent"
-then the policy staff_competent_for_ai is broken at step the step.
+when step S1 ends
+    and step S1 has shown "client information"
+    and it is not the case that step S1 has shown "staff competent"
+then the policy staff_competent_for_ai is broken at step S1.
 
 % training_data_representative (error): G(Deploy → data_representative)
 % ESMA ¶12: firms should ensure the data used as input is relevant, sufficient and representative, and that algorithms are trained and validated on accurate and comprehensive datasets.
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step has shown "data representative"
-then the policy training_data_representative is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 has shown "data representative"
+then the policy training_data_representative is broken at step S1.
 
 scenario governed is:
     % Ponens: every policy of the pack passes on this trace.

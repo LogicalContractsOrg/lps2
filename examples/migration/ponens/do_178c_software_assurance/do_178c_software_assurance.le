@@ -1,6 +1,7 @@
 % The Ponens policies do-178c-software-assurance, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 19
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 19
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 2 Ponens traces as its scenarios.
 %
@@ -53,38 +54,38 @@ the fluents are:
 the knowledge base do 178c software assurance includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step comes after step an other step in its chain
-then step the other step is in the chain of step the step.
+when step S1 comes after step S2 in its chain
+then step S2 is in the chain of step S1.
 
-when step a step comes after step an other step on its target
-then step the other step shares a target with step the step.
+when step S1 comes after step S2 on its target
+then step S2 shares a target with step S1.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
 
-when artifact an artifact is made by step a step
-then artifact the artifact was made by step the step.
+when artifact X is made by step S1
+then artifact X was made by step S1.
 
-when artifact an artifact is a a kind artifact
-then artifact the artifact was a the kind artifact.
+when artifact X is a K artifact
+then artifact X was a K artifact.
 
-when artifact an artifact derives from artifact an other artifact
-then artifact the artifact derived from artifact the other artifact.
+when artifact X derives from artifact Y
+then artifact X derived from artifact Y.
 
 % accomplishment_summary (error): F(AccomplishmentSummary)
 % DO-178C Table A-10 obj 3: the means of compliance and evidence are provided to the certification authority, summarised in the Software Accomplishment Summary.
 the trace meets "some step is a AccomplishmentSummary" at a time if
-    step a step has ended at the time
-    and step the step was a AccomplishmentSummary at the time.
+    step S1 has ended at the time
+    and step S1 was a AccomplishmentSummary at the time.
 
 when the session ends
     and it is not the case that the trace meets "some step is a AccomplishmentSummary"
@@ -92,259 +93,259 @@ then the policy accomplishment_summary is broken.
 
 % artifacts_baselined (error): G((HLR ∨ LLR ∨ SourceCode ∨ Test) → baselined)
 % DO-178C Table A-8: configuration items are identified, baselines established, and the integrity of the configuration is maintained throughout the life cycle.
-step a step meets "is a HLR or is a LLR" at a time if
-    step the step was a "HLR" at the time.
+step S1 meets "is a HLR or is a LLR" at a time if
+    step S1 was a "HLR" at the time.
 
-step a step meets "is a HLR or is a LLR" at a time if
-    step the step was a "LLR" at the time.
+step S1 meets "is a HLR or is a LLR" at a time if
+    step S1 was a "LLR" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode" at a time if
-    step the step meets "is a HLR or is a LLR" at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode" at a time if
+    step S1 meets "is a HLR or is a LLR" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode" at a time if
-    step the step was a SourceCode at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode" at a time if
+    step S1 was a SourceCode at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode or is a Test" at a time if
-    step the step meets "is a HLR or is a LLR or is a SourceCode" at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode or is a Test" at a time if
+    step S1 meets "is a HLR or is a LLR or is a SourceCode" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode or is a Test" at a time if
-    step the step was a Test at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode or is a Test" at a time if
+    step S1 was a Test at the time.
 
-when step a step ends
-    and step the step meets "is a HLR or is a LLR or is a SourceCode or is a Test"
-    and it is not the case that step the step has shown "baselined"
-then the policy artifacts_baselined is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a HLR or is a LLR or is a SourceCode or is a Test"
+    and it is not the case that step S1 has shown "baselined"
+then the policy artifacts_baselined is broken at step S1.
 
 % changes_controlled (error): G(Change → P(change_approved))
 % DO-178C Table A-8: problem reporting, change control, change review and configuration status accounting govern any modification to baselined data.
-step a step meets "an earlier step shows change approved" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "change approved" at the time.
+step S1 meets "an earlier step shows change approved" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "change approved" at the time.
 
-when step a step ends
-    and step the step was a Change
-    and it is not the case that step the step meets "an earlier step shows change approved"
-then the policy changes_controlled is broken at step the step.
+when step S1 ends
+    and step S1 was a Change
+    and it is not the case that step S1 meets "an earlier step shows change approved"
+then the policy changes_controlled is broken at step S1.
 
 % code_trace_to_llr (error): G(SourceCode → P_chain(LLR))
 % DO-178C Table A-2 obj 6 & A-5 obj 5: source code is developed from low-level requirements; traceability is established through the artifact lineage.
-step a step meets "an earlier step in its chain is a LLR" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a "LLR" at the time.
+step S1 meets "an earlier step in its chain is a LLR" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a "LLR" at the time.
 
-when step a step ends
-    and step the step was a SourceCode
-    and it is not the case that step the step meets "an earlier step in its chain is a LLR"
-then the policy code_trace_to_llr is broken at step the step.
+when step S1 ends
+    and step S1 was a SourceCode
+    and it is not the case that step S1 meets "an earlier step in its chain is a LLR"
+then the policy code_trace_to_llr is broken at step S1.
 
 % code_verified (error): G(SourceCode → reviewed ∨ analyzed)
 % DO-178C Table A-5: source code is verified for compliance, accuracy, and conformance to standards before integration. Not required at DAL D.
-step a step meets "shows reviewed or shows analyzed" at a time if
-    step the step has shown "reviewed" at the time.
+step S1 meets "shows reviewed or shows analyzed" at a time if
+    step S1 has shown "reviewed" at the time.
 
-step a step meets "shows reviewed or shows analyzed" at a time if
-    step the step has shown "analyzed" at the time.
+step S1 meets "shows reviewed or shows analyzed" at a time if
+    step S1 has shown "analyzed" at the time.
 
-when step a step ends
-    and step the step was a SourceCode
-    and it is not the case that step the step meets "shows reviewed or shows analyzed"
-then the policy code_verified is broken at step the step.
+when step S1 ends
+    and step S1 was a SourceCode
+    and it is not the case that step S1 meets "shows reviewed or shows analyzed"
+then the policy code_verified is broken at step S1.
 
 % derived_requirements_to_safety (error): G(DerivedRequirement → P(safety_assessed))
 % DO-178C §5.1.2 / Tables A-2: derived requirements are defined and provided to the system processes, including the system safety assessment, so their impact is evaluated.
-step a step meets "an earlier step shows safety assessed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "safety assessed" at the time.
+step S1 meets "an earlier step shows safety assessed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "safety assessed" at the time.
 
-when step a step ends
-    and step the step was a DerivedRequirement
-    and it is not the case that step the step meets "an earlier step shows safety assessed"
-then the policy derived_requirements_to_safety is broken at step the step.
+when step S1 ends
+    and step S1 was a DerivedRequirement
+    and it is not the case that step S1 meets "an earlier step shows safety assessed"
+then the policy derived_requirements_to_safety is broken at step S1.
 
 % hlr_trace_to_system (error): G(HLR → P_chain(SystemRequirement))
 % DO-178C Table A-2 obj 1 & A-3 obj 6: high-level requirements are developed from system requirements; traceability is established through the artifact lineage.
-step a step meets "an earlier step in its chain is a SystemRequirement" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a SystemRequirement at the time.
+step S1 meets "an earlier step in its chain is a SystemRequirement" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a SystemRequirement at the time.
 
-when step a step ends
-    and step the step was a "HLR"
-    and it is not the case that step the step meets "an earlier step in its chain is a SystemRequirement"
-then the policy hlr_trace_to_system is broken at step the step.
+when step S1 ends
+    and step S1 was a "HLR"
+    and it is not the case that step S1 meets "an earlier step in its chain is a SystemRequirement"
+then the policy hlr_trace_to_system is broken at step S1.
 
 % hlr_verified (error): G(HLR → reviewed ∧ requirements_accurate)
 % DO-178C Table A-3: HLR are verified for compliance with system requirements, accuracy, consistency, verifiability and conformance to standards.
-step a step meets "shows reviewed and shows requirements accurate" at a time if
-    step the step has shown "reviewed" at the time
-    and step the step has shown "requirements accurate" at the time.
+step S1 meets "shows reviewed and shows requirements accurate" at a time if
+    step S1 has shown "reviewed" at the time
+    and step S1 has shown "requirements accurate" at the time.
 
-when step a step ends
-    and step the step was a "HLR"
-    and it is not the case that step the step meets "shows reviewed and shows requirements accurate"
-then the policy hlr_verified is broken at step the step.
+when step S1 ends
+    and step S1 was a "HLR"
+    and it is not the case that step S1 meets "shows reviewed and shows requirements accurate"
+then the policy hlr_verified is broken at step S1.
 
 % llr_trace_to_hlr (error): G(LLR → P_chain(HLR))
 % DO-178C Table A-2 obj 4-5 & A-4 obj 6: low-level requirements and architecture are developed from high-level requirements, traceable through the lineage.
-step a step meets "an earlier step in its chain is a HLR" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a "HLR" at the time.
+step S1 meets "an earlier step in its chain is a HLR" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a "HLR" at the time.
 
-when step a step ends
-    and step the step was a "LLR"
-    and it is not the case that step the step meets "an earlier step in its chain is a HLR"
-then the policy llr_trace_to_hlr is broken at step the step.
+when step S1 ends
+    and step S1 was a "LLR"
+    and it is not the case that step S1 meets "an earlier step in its chain is a HLR"
+then the policy llr_trace_to_hlr is broken at step S1.
 
 % llr_verified (error): G(LLR → reviewed)
 % DO-178C Table A-4: low-level requirements and software architecture are verified for compliance, accuracy and consistency. Reviews of design are not required at DAL D.
-when step a step ends
-    and step the step was a "LLR"
-    and it is not the case that step the step has shown "reviewed"
-then the policy llr_verified is broken at step the step.
+when step S1 ends
+    and step S1 was a "LLR"
+    and it is not the case that step S1 has shown "reviewed"
+then the policy llr_verified is broken at step S1.
 
 % plans_before_development (error): G((HLR ∨ LLR ∨ SourceCode) → P(plans_approved))
 % DO-178C Table A-1: the software planning process produces the software plans and standards that govern development and verification; these must precede development.
-step a step meets "is a HLR or is a LLR (2)" at a time if
-    step the step was a "HLR" at the time.
+step S1 meets "is a HLR or is a LLR (2)" at a time if
+    step S1 was a "HLR" at the time.
 
-step a step meets "is a HLR or is a LLR (2)" at a time if
-    step the step was a "LLR" at the time.
+step S1 meets "is a HLR or is a LLR (2)" at a time if
+    step S1 was a "LLR" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (2)" at a time if
-    step the step meets "is a HLR or is a LLR (2)" at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (2)" at a time if
+    step S1 meets "is a HLR or is a LLR (2)" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (2)" at a time if
-    step the step was a SourceCode at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (2)" at a time if
+    step S1 was a SourceCode at the time.
 
-step a step meets "an earlier step shows plans approved" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "plans approved" at the time.
+step S1 meets "an earlier step shows plans approved" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "plans approved" at the time.
 
-when step a step ends
-    and step the step meets "is a HLR or is a LLR or is a SourceCode (2)"
-    and it is not the case that step the step meets "an earlier step shows plans approved"
-then the policy plans_before_development is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a HLR or is a LLR or is a SourceCode (2)"
+    and it is not the case that step S1 meets "an earlier step shows plans approved"
+then the policy plans_before_development is broken at step S1.
 
 % problem_reports_closed (warning): G(ProblemReport → F(resolved ∨ deferred_with_rationale))
 % DO-178C Table A-8 / §7.2.3: problem reporting records process non-compliances and product deficiencies, which are tracked to resolution or documented deferral.
-step a step meets "shows resolved or shows deferred with rationale" at a time if
-    step the step has shown "resolved" at the time.
+step S1 meets "shows resolved or shows deferred with rationale" at a time if
+    step S1 has shown "resolved" at the time.
 
-step a step meets "shows resolved or shows deferred with rationale" at a time if
-    step the step has shown "deferred with rationale" at the time.
+step S1 meets "shows resolved or shows deferred with rationale" at a time if
+    step S1 has shown "deferred with rationale" at the time.
 
-step a step meets "it or a later step shows resolved or shows deferred with rationale" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step meets "shows resolved or shows deferred with rationale" at the time.
+step S1 meets "it or a later step shows resolved or shows deferred with rationale" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 meets "shows resolved or shows deferred with rationale" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a ProblemReport
-    and it is not the case that step the step meets "it or a later step shows resolved or shows deferred with rationale"
-then the policy problem_reports_closed is broken at step the step.
+    and step S1 has ended
+    and step S1 was a ProblemReport
+    and it is not the case that step S1 meets "it or a later step shows resolved or shows deferred with rationale"
+then the policy problem_reports_closed is broken at step S1.
 
 % psac_agreed (error): G((HLR ∨ LLR ∨ SourceCode) → P(psac_agreed))
 % DO-178C Table A-10 obj 1: communication and understanding between the applicant and the certification authority is established via the PSAC. Table A-10 applies at Levels A-D.
-step a step meets "is a HLR or is a LLR (3)" at a time if
-    step the step was a "HLR" at the time.
+step S1 meets "is a HLR or is a LLR (3)" at a time if
+    step S1 was a "HLR" at the time.
 
-step a step meets "is a HLR or is a LLR (3)" at a time if
-    step the step was a "LLR" at the time.
+step S1 meets "is a HLR or is a LLR (3)" at a time if
+    step S1 was a "LLR" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (3)" at a time if
-    step the step meets "is a HLR or is a LLR (3)" at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (3)" at a time if
+    step S1 meets "is a HLR or is a LLR (3)" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (3)" at a time if
-    step the step was a SourceCode at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (3)" at a time if
+    step S1 was a SourceCode at the time.
 
-step a step meets "an earlier step shows psac agreed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "psac agreed" at the time.
+step S1 meets "an earlier step shows psac agreed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "psac agreed" at the time.
 
-when step a step ends
-    and step the step meets "is a HLR or is a LLR or is a SourceCode (3)"
-    and it is not the case that step the step meets "an earlier step shows psac agreed"
-then the policy psac_agreed is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a HLR or is a LLR or is a SourceCode (3)"
+    and it is not the case that step S1 meets "an earlier step shows psac agreed"
+then the policy psac_agreed is broken at step S1.
 
 % sqa_conformity (error): G((HLR ∨ LLR ∨ SourceCode) → sqa_reviewed)
 % DO-178C Table A-9: SQA obtains assurance that the software life-cycle processes comply with approved plans and standards, and conducts a software conformity review.
-step a step meets "is a HLR or is a LLR (4)" at a time if
-    step the step was a "HLR" at the time.
+step S1 meets "is a HLR or is a LLR (4)" at a time if
+    step S1 was a "HLR" at the time.
 
-step a step meets "is a HLR or is a LLR (4)" at a time if
-    step the step was a "LLR" at the time.
+step S1 meets "is a HLR or is a LLR (4)" at a time if
+    step S1 was a "LLR" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (4)" at a time if
-    step the step meets "is a HLR or is a LLR (4)" at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (4)" at a time if
+    step S1 meets "is a HLR or is a LLR (4)" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (4)" at a time if
-    step the step was a SourceCode at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (4)" at a time if
+    step S1 was a SourceCode at the time.
 
-when step a step ends
-    and step the step meets "is a HLR or is a LLR or is a SourceCode (4)"
-    and it is not the case that step the step has shown "sqa reviewed"
-then the policy sqa_conformity is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a HLR or is a LLR or is a SourceCode (4)"
+    and it is not the case that step S1 has shown "sqa reviewed"
+then the policy sqa_conformity is broken at step S1.
 
 % standards_defined (error): G(SourceCode → P(standards_defined))
 % DO-178C Table A-1 obj 6-7: requirements, design and code standards are defined so outputs can be checked for conformance. Not required at DAL D.
-step a step meets "an earlier step shows standards defined" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "standards defined" at the time.
+step S1 meets "an earlier step shows standards defined" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "standards defined" at the time.
 
-when step a step ends
-    and step the step was a SourceCode
-    and it is not the case that step the step meets "an earlier step shows standards defined"
-then the policy standards_defined is broken at step the step.
+when step S1 ends
+    and step S1 was a SourceCode
+    and it is not the case that step S1 meets "an earlier step shows standards defined"
+then the policy standards_defined is broken at step S1.
 
 % structural_coverage_achieved (error): G(CoverageAnalysis → coverage_achieved)
 % DO-178C Table A-7 obj 5-8: structural coverage is analysed — modified condition/decision coverage at DAL A, decision coverage at B, statement coverage at C. No structural coverage objective at DAL D.
-when step a step ends
-    and step the step was a CoverageAnalysis
-    and it is not the case that step the step has shown "coverage achieved"
-then the policy structural_coverage_achieved is broken at step the step.
+when step S1 ends
+    and step S1 was a CoverageAnalysis
+    and it is not the case that step S1 has shown "coverage achieved"
+then the policy structural_coverage_achieved is broken at step S1.
 
 % test_traces_to_requirement (error): G(Test → P_chain(HLR))
 % DO-178C Table A-7 obj 1-2: test cases trace to requirements and requirements trace to test cases, ensuring complete coverage of requirements by tests.
-step a step meets "an earlier step in its chain is a HLR (2)" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a "HLR" at the time.
+step S1 meets "an earlier step in its chain is a HLR (2)" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a "HLR" at the time.
 
-when step a step ends
-    and step the step was a Test
-    and it is not the case that step the step meets "an earlier step in its chain is a HLR (2)"
-then the policy test_traces_to_requirement is broken at step the step.
+when step S1 ends
+    and step S1 was a Test
+    and it is not the case that step S1 meets "an earlier step in its chain is a HLR (2)"
+then the policy test_traces_to_requirement is broken at step S1.
 
 % tests_requirements_based (error): G(Test → requirements_based)
 % DO-178C Table A-6: test cases and procedures are developed from the high- and low-level requirements; testing is requirements-based.
-when step a step ends
-    and step the step was a Test
-    and it is not the case that step the step has shown "requirements based"
-then the policy tests_requirements_based is broken at step the step.
+when step S1 ends
+    and step S1 was a Test
+    and it is not the case that step S1 has shown "requirements based"
+then the policy tests_requirements_based is broken at step S1.
 
 % verification_independent (warning): G((HLR ∨ LLR ∨ SourceCode) ∧ dal_a → independent_review)
 % DO-178C Annex A 'with independence' columns: a number of verification objectives must be satisfied with independence at Levels A and B.
-step a step meets "is a HLR or is a LLR (5)" at a time if
-    step the step was a "HLR" at the time.
+step S1 meets "is a HLR or is a LLR (5)" at a time if
+    step S1 was a "HLR" at the time.
 
-step a step meets "is a HLR or is a LLR (5)" at a time if
-    step the step was a "LLR" at the time.
+step S1 meets "is a HLR or is a LLR (5)" at a time if
+    step S1 was a "LLR" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (5)" at a time if
-    step the step meets "is a HLR or is a LLR (5)" at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (5)" at a time if
+    step S1 meets "is a HLR or is a LLR (5)" at the time.
 
-step a step meets "is a HLR or is a LLR or is a SourceCode (5)" at a time if
-    step the step was a SourceCode at the time.
+step S1 meets "is a HLR or is a LLR or is a SourceCode (5)" at a time if
+    step S1 was a SourceCode at the time.
 
-when step a step ends
-    and step the step meets "is a HLR or is a LLR or is a SourceCode (5)"
-    and step the step has shown "dal a"
-    and it is not the case that step the step has shown "independent review"
-then the policy verification_independent is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a HLR or is a LLR or is a SourceCode (5)"
+    and step S1 has shown "dal a"
+    and it is not the case that step S1 has shown "independent review"
+then the policy verification_independent is broken at step S1.
 
 scenario governed is:
     % Ponens: every policy of the pack passes on this trace.

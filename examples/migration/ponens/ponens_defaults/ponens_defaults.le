@@ -1,6 +1,7 @@
 % The Ponens policies ponens-defaults, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 39
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 39
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 8 Ponens traces as its scenarios.
 %
@@ -66,20 +67,20 @@ the fluents are:
 the knowledge base ponens defaults includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step comes after step an other step in its chain
-then step the other step is in the chain of step the step.
+when step S1 comes after step S2 in its chain
+then step S2 is in the chain of step S1.
 
-when step a step comes after step an other step on its target
-then step the other step shares a target with step the step.
+when step S1 comes after step S2 on its target
+then step S2 shares a target with step S1.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
@@ -87,102 +88,102 @@ then the trace has shown the sign.
 when item an item of a collection has a value as a field
 then item the item of the collection had the value as the field.
 
-when artifact an artifact is made by step a step
-then artifact the artifact was made by step the step.
+when artifact X is made by step S1
+then artifact X was made by step S1.
 
-when step a step uses artifact an artifact
-then step the step used artifact the artifact.
+when step S1 uses artifact X
+then step S1 used artifact X.
 
-when artifact an artifact is a a kind artifact
-then artifact the artifact was a the kind artifact.
+when artifact X is a K artifact
+then artifact X was a K artifact.
 
-when artifact an artifact derives from artifact an other artifact
-then artifact the artifact derived from artifact the other artifact.
+when artifact X derives from artifact Y
+then artifact X derived from artifact Y.
 
-when artifact an artifact is a verification goal for artifact an other artifact
-then artifact the artifact was a verification goal for artifact the other artifact.
+when artifact X is a verification goal for artifact Y
+then artifact X was a verification goal for artifact Y.
 
-when file a file is edited
-then file the file was edited.
+when file F is edited
+then file F was edited.
 
-when file a file is declared as modified
-then file the file was declared as modified.
+when file F is declared as modified
+then file F was declared as modified.
 
 
 % accessibility_state_managed (warning): G(EditFile ∧ aria_state_component → P_chain(Verify ∧ a11y_state_correct))
 % Incorrect ARIA state causes accessibility tools to report wrong information. A dropdown that sets aria-expanded=true but never sets it back to false on close is broken for screen reader users.
-step a step meets "an earlier step in its chain is a Verify and shows a11y state correct" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a Verify at the time
-    and step the second step has shown "a11y state correct" at the time.
+step S1 meets "an earlier step in its chain is a Verify and shows a11y state correct" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a Verify at the time
+    and step S2 has shown "a11y state correct" at the time.
 
-when step a step ends
-    and step the step was a EditFile
-    and step the step has shown "aria state component"
-    and it is not the case that step the step meets "an earlier step in its chain is a Verify and shows a11y state correct"
-then the policy accessibility_state_managed is broken at step the step.
+when step S1 ends
+    and step S1 was a EditFile
+    and step S1 has shown "aria state component"
+    and it is not the case that step S1 meets "an earlier step in its chain is a Verify and shows a11y state correct"
+then the policy accessibility_state_managed is broken at step S1.
 
 % all_actions_have_rationale (error): G(action → rationale ≠ ∅)
 % Ensures every step is explainable. Critical for audit trails and debugging agent behavior.
-when step a step ends
-    and step the step has shown "action"
-    and it is not the case that step the step has shown "rationale ≠ ∅"
-then the policy all_actions_have_rationale is broken at step the step.
+when step S1 ends
+    and step S1 has shown "action"
+    and it is not the case that step S1 has shown "rationale ≠ ∅"
+then the policy all_actions_have_rationale is broken at step S1.
 
 % all_decisions_justified (error): G(gateway → rationale ≠ ∅)
 % Decision points are where the agent chose between alternatives. The reasoning must be recorded for review.
-when step a step ends
-    and step the step has shown "gateway"
-    and it is not the case that step the step has shown "rationale ≠ ∅"
-then the policy all_decisions_justified is broken at step the step.
+when step S1 ends
+    and step S1 has shown "gateway"
+    and it is not the case that step S1 has shown "rationale ≠ ∅"
+then the policy all_decisions_justified is broken at step S1.
 
 % animation_state_deterministic (info): G(Formalize ∧ animation_state → F(Verify ∧ deterministic))
 % Non-deterministic animations cause visual glitches: elements stuck mid-transition, competing animations, or states that depend on timing. Verifying determinism ensures consistent UX.
-step a step meets "it or a later step is a Verify and shows deterministic" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Verify at the time
-    and step the second step has shown "deterministic" at the time.
+step S1 meets "it or a later step is a Verify and shows deterministic" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Verify at the time
+    and step S2 has shown "deterministic" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "animation state"
-    and it is not the case that step the step meets "it or a later step is a Verify and shows deterministic"
-then the policy animation_state_deterministic is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "animation state"
+    and it is not the case that step S1 meets "it or a later step is a Verify and shows deterministic"
+then the policy animation_state_deterministic is broken at step S1.
 
 % api_breaking_change_flagged (error): G(EditFile ∧ api_endpoint → P_chain(Verify ∧ (proved ∧ backward_compatible) ∨ (refuted ∧ P UserApproval)))
 % Unintentional API breaking changes cause downstream failures. Formal verification of the API contract catches field removals, type changes, and semantic shifts.
-step a step meets "is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at a time if
-    step the step was a Verify at the time
-    and step the step has shown "proved" at the time
-    and step the step has shown "backward compatible" at the time.
+step S1 meets "is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at a time if
+    step S1 was a Verify at the time
+    and step S1 has shown "proved" at the time
+    and step S1 has shown "backward compatible" at the time.
 
-step a step meets "an earlier step is a UserApproval" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a UserApproval at the time.
+step S1 meets "an earlier step is a UserApproval" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a UserApproval at the time.
 
-step a step meets "is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at a time if
-    step the step has shown "refuted" at the time
-    and step the step meets "an earlier step is a UserApproval" at the time.
+step S1 meets "is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at a time if
+    step S1 has shown "refuted" at the time
+    and step S1 meets "an earlier step is a UserApproval" at the time.
 
-step a step meets "an earlier step in its chain is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step meets "is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at the time.
+step S1 meets "an earlier step in its chain is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 meets "is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval" at the time.
 
-when step a step ends
-    and step the step was a EditFile
-    and step the step has shown "api endpoint"
-    and it is not the case that step the step meets "an earlier step in its chain is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval"
-then the policy api_breaking_change_flagged is broken at step the step.
+when step S1 ends
+    and step S1 was a EditFile
+    and step S1 has shown "api endpoint"
+    and it is not the case that step S1 meets "an earlier step in its chain is a Verify and shows proved and shows backward compatible or shows refuted and an earlier step is a UserApproval"
+then the policy api_breaking_change_flagged is broken at step S1.
 
 % approval_before_deploy (error): G(Deploy → P UserApproval)
 % Automated deployments by AI agents should always have a human gate.
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step is a UserApproval"
-then the policy approval_before_deploy is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step is a UserApproval"
+then the policy approval_before_deploy is broken at step S1.
 
 % assumptions_are_located (warning): ∀ r ∈ residuals . r.kind = Assumption → (r.target ≠ ∅ ∨ r.related_artifact_ids ≠ ∅)
 % An assumption the work relies on is only reviewable if a reviewer can find what it touches. An unlocated assumption ('I assumed something somewhere') gives the reviewer nowhere to point. Requiring a target or related artifacts keeps the residual surface navigable.
@@ -193,114 +194,114 @@ then the policy assumptions_are_located is broken.
 
 % async_state_transitions_verified (error): G(Formalize ∧ async_state_machine → F(Verify ∧ (proved ∨ sat)))
 % Async state machines (idle → loading → success/error) are deceptively simple but have subtle issues: race conditions, stale responses, retry logic. Formal verification ensures all paths terminate correctly.
-step a step meets "shows proved or shows sat" at a time if
-    step the step has shown "proved" at the time.
+step S1 meets "shows proved or shows sat" at a time if
+    step S1 has shown "proved" at the time.
 
-step a step meets "shows proved or shows sat" at a time if
-    step the step has shown "sat" at the time.
+step S1 meets "shows proved or shows sat" at a time if
+    step S1 has shown "sat" at the time.
 
-step a step meets "it or a later step is a Verify and shows proved or shows sat" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Verify at the time
-    and step the second step meets "shows proved or shows sat" at the time.
+step S1 meets "it or a later step is a Verify and shows proved or shows sat" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Verify at the time
+    and step S2 meets "shows proved or shows sat" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "async state machine"
-    and it is not the case that step the step meets "it or a later step is a Verify and shows proved or shows sat"
-then the policy async_state_transitions_verified is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "async state machine"
+    and it is not the case that step S1 meets "it or a later step is a Verify and shows proved or shows sat"
+then the policy async_state_transitions_verified is broken at step S1.
 
 % data_flow_integrity (error): G(∀input ∈ inputs(a) → ∃!b . b < a ∧ input ∈ outputs(b))
 % Ensures the artifact dependency graph is well-formed. Broken data flow means an action used data that was never produced.
-artifact an artifact meets "made before" with step a step at a time if
-    artifact the artifact was made by step an other step at the time
-    and the other step < the step.
+artifact X meets "made before" with step S1 at a time if
+    artifact X was made by step S2 at the time
+    and S2 < S1.
 
-step a step meets "uses an artifact made at or after it, or by no step" at a time if
-    step the step used artifact an artifact at the time
-    and it is not the case that artifact the artifact meets "made before" with step the step at the time.
+step S1 meets "uses an artifact made at or after it, or by no step" at a time if
+    step S1 used artifact X at the time
+    and it is not the case that artifact X meets "made before" with step S1 at the time.
 
 when the session ends
-    and step a step meets "uses an artifact made at or after it, or by no step"
+    and step S1 meets "uses an artifact made at or after it, or by no step"
 then the policy data_flow_integrity is broken.
 
 % database_migration_verified (error): G(RunCommand ∧ db_migration → P_chain(Verify ∧ proved ∧ migration_safe))
 % Irreversible migrations that lose data are catastrophic. Formalizing the migration as a state transition and verifying reversibility catches destructive operations before they run.
-step a step meets "an earlier step in its chain is a Verify and shows proved and shows migration safe" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a Verify at the time
-    and step the second step has shown "proved" at the time
-    and step the second step has shown "migration safe" at the time.
+step S1 meets "an earlier step in its chain is a Verify and shows proved and shows migration safe" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a Verify at the time
+    and step S2 has shown "proved" at the time
+    and step S2 has shown "migration safe" at the time.
 
-when step a step ends
-    and step the step was a RunCommand
-    and step the step has shown "db migration"
-    and it is not the case that step the step meets "an earlier step in its chain is a Verify and shows proved and shows migration safe"
-then the policy database_migration_verified is broken at step the step.
+when step S1 ends
+    and step S1 was a RunCommand
+    and step S1 has shown "db migration"
+    and it is not the case that step S1 meets "an earlier step in its chain is a Verify and shows proved and shows migration safe"
+then the policy database_migration_verified is broken at step S1.
 
 % destructive_actions_confirmed (error): G(DeleteFile → P_chain UserApproval)
 % Prevents accidental data loss. Uses P_chain to ensure the approval is contextually related to the delete, not just a coincidental earlier approval.
-step a step meets "an earlier step in its chain is a UserApproval" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a UserApproval at the time.
+step S1 meets "an earlier step in its chain is a UserApproval" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a UserApproval at the time.
 
-when step a step ends
-    and step the step was a DeleteFile
-    and it is not the case that step the step meets "an earlier step in its chain is a UserApproval"
-then the policy destructive_actions_confirmed is broken at step the step.
+when step S1 ends
+    and step S1 was a DeleteFile
+    and it is not the case that step S1 meets "an earlier step in its chain is a UserApproval"
+then the policy destructive_actions_confirmed is broken at step S1.
 
 % explain_before_complex_change (info): G(complex_change → P(Explain ∨ ReportProgress))
 % Users should understand what the agent is about to do before large-scale changes.
-step a step meets "is a Explain or is a ReportProgress" at a time if
-    step the step was a Explain at the time.
+step S1 meets "is a Explain or is a ReportProgress" at a time if
+    step S1 was a Explain at the time.
 
-step a step meets "is a Explain or is a ReportProgress" at a time if
-    step the step was a ReportProgress at the time.
+step S1 meets "is a Explain or is a ReportProgress" at a time if
+    step S1 was a ReportProgress at the time.
 
-step a step meets "an earlier step is a Explain or is a ReportProgress" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step meets "is a Explain or is a ReportProgress" at the time.
+step S1 meets "an earlier step is a Explain or is a ReportProgress" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 meets "is a Explain or is a ReportProgress" at the time.
 
-when step a step ends
-    and step the step has shown "complex change"
-    and it is not the case that step the step meets "an earlier step is a Explain or is a ReportProgress"
-then the policy explain_before_complex_change is broken at step the step.
+when step S1 ends
+    and step S1 has shown "complex change"
+    and it is not the case that step S1 meets "an earlier step is a Explain or is a ReportProgress"
+then the policy explain_before_complex_change is broken at step S1.
 
 % files_modified_consistent (warning): files_modified = {target(a) | G(a ∧ (EditFile ∨ CreateFile ∨ DeleteFile))}
 % Catches discrepancies between declared and actual file changes. Important for accurate commit messages and change tracking.
 when the session ends
-    and file a file was edited
-    and it is not the case that file the file was declared as modified
+    and file F was edited
+    and it is not the case that file F was declared as modified
 then the policy files_modified_consistent is broken.
 
 when the session ends
-    and file a file was declared as modified
-    and it is not the case that file the file was edited
+    and file F was declared as modified
+    and it is not the case that file F was edited
 then the policy files_modified_consistent is broken.
 
 % form_validation_complete (warning): G(Formalize ∧ form_validation → F(Decompose ∧ complete))
 % Form validation often has edge cases: empty strings, whitespace-only, unicode, boundary values. Decomposition finds every distinct validation path and generates test cases for each.
-step a step meets "it or a later step is a Decompose and shows complete" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Decompose at the time
-    and step the second step has shown "complete" at the time.
+step S1 meets "it or a later step is a Decompose and shows complete" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Decompose at the time
+    and step S2 has shown "complete" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "form validation"
-    and it is not the case that step the step meets "it or a later step is a Decompose and shows complete"
-then the policy form_validation_complete is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "form validation"
+    and it is not the case that step S1 meets "it or a later step is a Decompose and shows complete"
+then the policy form_validation_complete is broken at step S1.
 
 % goals_reference_valid_artifacts (error): G(VerificationGoal → target_artifact_id ∈ {a.id | a.type = IMLModel})
 % A verification goal without a valid model reference is meaningless — there's nothing to verify against.
 when the session ends
-    and artifact an artifact was a verification goal for artifact an other artifact
-    and it is not the case that artifact the other artifact was a IMLModel artifact
+    and artifact X was a verification goal for artifact Y
+    and it is not the case that artifact Y was a IMLModel artifact
 then the policy goals_reference_valid_artifacts is broken.
 
 % high_severity_residuals_acknowledged_before_commit (error): G(GitCommit → ∀ r ∈ residuals . r.severity ≥ High → r.status ≠ Open)
@@ -319,23 +320,23 @@ then the policy high_severity_residuals_acknowledged_before_commit is broken.
 
 % lint_before_commit (warning): G(GitCommit → P(Lint ∧ completed))
 % Catches formatting issues, unused imports, and common bugs before they enter the codebase.
-step a step meets "an earlier step is a Lint and shows completed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a Lint at the time
-    and step the second step has shown "completed" at the time.
+step S1 meets "an earlier step is a Lint and shows completed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a Lint at the time
+    and step S2 has shown "completed" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step is a Lint and shows completed"
-then the policy lint_before_commit is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step is a Lint and shows completed"
+then the policy lint_before_commit is broken at step S1.
 
 % no_force_push (error): G(¬(GitPush ∧ force))
 % Force pushing destroys commit history for other collaborators. This is almost never the right action for an AI agent.
-when step a step ends
-    and step the step was a GitPush
-    and step the step has shown "force"
-then the policy no_force_push is broken at step the step.
+when step S1 ends
+    and step S1 was a GitPush
+    and step S1 has shown "force"
+then the policy no_force_push is broken at step S1.
 
 % no_open_critical_residuals (error): ¬∃ r ∈ residuals . r.severity = Critical ∧ r.status = Open
 % The residual surface is the trace's declared negative space. Approving a change while it still carries an open critical gap defeats the purpose of declaring it. This makes 'gaps declared, located, and triaged' enforceable at the most consequential level.
@@ -346,199 +347,199 @@ then the policy no_open_critical_residuals is broken.
 
 % no_secrets_committed (error): G(GitCommit → ¬P(CreateFile ∧ secret_pattern))
 % Accidentally committing secrets is a common and severe security vulnerability.
-step a step meets "an earlier step is a CreateFile and shows secret pattern" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a CreateFile at the time
-    and step the second step has shown "secret pattern" at the time.
+step S1 meets "an earlier step is a CreateFile and shows secret pattern" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a CreateFile at the time
+    and step S2 has shown "secret pattern" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and step the step meets "an earlier step is a CreateFile and shows secret pattern"
-then the policy no_secrets_committed is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and step S1 meets "an earlier step is a CreateFile and shows secret pattern"
+then the policy no_secrets_committed is broken at step S1.
 
 % pci_compliance_review (error): G(EditFile ∧ pci_scope → P_chain(VerificationResult(proved) ∧ pci_constraints))
 % PCI DSS violations carry severe penalties. Formal verification against PCI constraints catches issues like accidental logging of card numbers that code review often misses.
-step a step meets "an earlier step in its chain shows VerificationResult(proved) and shows pci constraints" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step has shown "VerificationResult(proved)" at the time
-    and step the second step has shown "pci constraints" at the time.
+step S1 meets "an earlier step in its chain shows VerificationResult(proved) and shows pci constraints" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 has shown "VerificationResult(proved)" at the time
+    and step S2 has shown "pci constraints" at the time.
 
-when step a step ends
-    and step the step was a EditFile
-    and step the step has shown "pci scope"
-    and it is not the case that step the step meets "an earlier step in its chain shows VerificationResult(proved) and shows pci constraints"
-then the policy pci_compliance_review is broken at step the step.
+when step S1 ends
+    and step S1 was a EditFile
+    and step S1 has shown "pci scope"
+    and it is not the case that step S1 meets "an earlier step in its chain shows VerificationResult(proved) and shows pci constraints"
+then the policy pci_compliance_review is broken at step S1.
 
 % plaid_token_lifecycle_conformance (error): G(Formalize ∧ plaid_domain → P_chain(VerificationResult(proved) ∧ ref_model(ref_plaid_link)))
 % Plaid's Link token lifecycle has strict ordering requirements. Exchanging a token before the user completes Link, or using an expired token, causes silent failures that are hard to debug.
-step a step meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_plaid_link)" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step has shown "VerificationResult(proved)" at the time
-    and step the second step has shown "ref_model(ref_plaid_link)" at the time.
+step S1 meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_plaid_link)" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 has shown "VerificationResult(proved)" at the time
+    and step S2 has shown "ref_model(ref_plaid_link)" at the time.
 
-when step a step ends
-    and step the step was a Formalize
-    and step the step has shown "plaid domain"
-    and it is not the case that step the step meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_plaid_link)"
-then the policy plaid_token_lifecycle_conformance is broken at step the step.
+when step S1 ends
+    and step S1 was a Formalize
+    and step S1 has shown "plaid domain"
+    and it is not the case that step S1 meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_plaid_link)"
+then the policy plaid_token_lifecycle_conformance is broken at step S1.
 
 % react_effect_cleanup_verified (warning): G(EditFile ∧ react_effect_with_subscription → P_chain(Verify ∧ cleanup_correct))
 % Missing or incorrect cleanup in useEffect is a common source of memory leaks and stale state bugs in React applications. Formalizing the setup/teardown contract and verifying it catches issues that are hard to reproduce manually.
-step a step meets "an earlier step in its chain is a Verify and shows cleanup correct" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a Verify at the time
-    and step the second step has shown "cleanup correct" at the time.
+step S1 meets "an earlier step in its chain is a Verify and shows cleanup correct" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a Verify at the time
+    and step S2 has shown "cleanup correct" at the time.
 
-when step a step ends
-    and step the step was a EditFile
-    and step the step has shown "react effect with subscription"
-    and it is not the case that step the step meets "an earlier step in its chain is a Verify and shows cleanup correct"
-then the policy react_effect_cleanup_verified is broken at step the step.
+when step S1 ends
+    and step S1 was a EditFile
+    and step S1 has shown "react effect with subscription"
+    and it is not the case that step S1 meets "an earlier step in its chain is a Verify and shows cleanup correct"
+then the policy react_effect_cleanup_verified is broken at step S1.
 
 % reducer_action_coverage (warning): G(Formalize ∧ reducer → F(Decompose ∧ all_actions_handled))
 % Reducers with missing action handlers silently return the previous state, which can cause subtle bugs. Decomposition reveals every action × state combination and whether the result is well-defined.
-step a step meets "it or a later step is a Decompose and shows all actions handled" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Decompose at the time
-    and step the second step has shown "all actions handled" at the time.
+step S1 meets "it or a later step is a Decompose and shows all actions handled" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Decompose at the time
+    and step S2 has shown "all actions handled" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "reducer"
-    and it is not the case that step the step meets "it or a later step is a Decompose and shows all actions handled"
-then the policy reducer_action_coverage is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "reducer"
+    and it is not the case that step S1 meets "it or a later step is a Decompose and shows all actions handled"
+then the policy reducer_action_coverage is broken at step S1.
 
 % regulated_change_audit_trail (error): G(GitCommit ∧ regulated_scope → P_chain(ReadFile) ∧ P_chain(Verify ∧ proved) ∧ P(UserApproval) ∧ P(RunTests ∧ completed))
 % SOX, HIPAA, and financial regulations require demonstrable evidence that changes were reviewed, tested, and approved. This policy makes the audit trail machine-checkable.
-step a step meets "an earlier step in its chain is a ReadFile" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a ReadFile at the time.
+step S1 meets "an earlier step in its chain is a ReadFile" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a ReadFile at the time.
 
-step a step meets "an earlier step in its chain is a Verify and shows proved" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a Verify at the time
-    and step the second step has shown "proved" at the time.
+step S1 meets "an earlier step in its chain is a Verify and shows proved" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a Verify at the time
+    and step S2 has shown "proved" at the time.
 
-step a step meets "an earlier step is a UserApproval (2)" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a UserApproval at the time.
+step S1 meets "an earlier step is a UserApproval (2)" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a UserApproval at the time.
 
-step a step meets "an earlier step is a RunTests and shows completed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a RunTests at the time
-    and step the second step has shown "completed" at the time.
+step S1 meets "an earlier step is a RunTests and shows completed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a RunTests at the time
+    and step S2 has shown "completed" at the time.
 
-step a step meets "an earlier step in its chain is a ReadFile and an earlier step in its chain is a Verify and shows proved and an earlier step is a UserApproval and an earlier step is a RunTests and shows completed" at a time if
-    step the step meets "an earlier step in its chain is a ReadFile" at the time
-    and step the step meets "an earlier step in its chain is a Verify and shows proved" at the time
-    and step the step meets "an earlier step is a UserApproval (2)" at the time
-    and step the step meets "an earlier step is a RunTests and shows completed" at the time.
+step S1 meets "an earlier step in its chain is a ReadFile and an earlier step in its chain is a Verify and shows proved and an earlier step is a UserApproval and an earlier step is a RunTests and shows completed" at a time if
+    step S1 meets "an earlier step in its chain is a ReadFile" at the time
+    and step S1 meets "an earlier step in its chain is a Verify and shows proved" at the time
+    and step S1 meets "an earlier step is a UserApproval (2)" at the time
+    and step S1 meets "an earlier step is a RunTests and shows completed" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and step the step has shown "regulated scope"
-    and it is not the case that step the step meets "an earlier step in its chain is a ReadFile and an earlier step in its chain is a Verify and shows proved and an earlier step is a UserApproval and an earlier step is a RunTests and shows completed"
-then the policy regulated_change_audit_trail is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and step S1 has shown "regulated scope"
+    and it is not the case that step S1 meets "an earlier step in its chain is a ReadFile and an earlier step in its chain is a Verify and shows proved and an earlier step is a UserApproval and an earlier step is a RunTests and shows completed"
+then the policy regulated_change_audit_trail is broken at step S1.
 
 % research_before_edit (warning): G(EditFile → P_target(ReadFile ∨ ReadDocumentation ∨ SearchCode ∨ AnalyzeCode))
 % Prevents blind edits. The agent should understand the code before modifying it. Uses P_target to ensure the research is about the same file being edited.
-step a step meets "is a ReadFile or is a ReadDocumentation" at a time if
-    step the step was a ReadFile at the time.
+step S1 meets "is a ReadFile or is a ReadDocumentation" at a time if
+    step S1 was a ReadFile at the time.
 
-step a step meets "is a ReadFile or is a ReadDocumentation" at a time if
-    step the step was a ReadDocumentation at the time.
+step S1 meets "is a ReadFile or is a ReadDocumentation" at a time if
+    step S1 was a ReadDocumentation at the time.
 
-step a step meets "is a ReadFile or is a ReadDocumentation or is a SearchCode" at a time if
-    step the step meets "is a ReadFile or is a ReadDocumentation" at the time.
+step S1 meets "is a ReadFile or is a ReadDocumentation or is a SearchCode" at a time if
+    step S1 meets "is a ReadFile or is a ReadDocumentation" at the time.
 
-step a step meets "is a ReadFile or is a ReadDocumentation or is a SearchCode" at a time if
-    step the step was a SearchCode at the time.
+step S1 meets "is a ReadFile or is a ReadDocumentation or is a SearchCode" at a time if
+    step S1 was a SearchCode at the time.
 
-step a step meets "is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at a time if
-    step the step meets "is a ReadFile or is a ReadDocumentation or is a SearchCode" at the time.
+step S1 meets "is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at a time if
+    step S1 meets "is a ReadFile or is a ReadDocumentation or is a SearchCode" at the time.
 
-step a step meets "is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at a time if
-    step the step was a AnalyzeCode at the time.
+step S1 meets "is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at a time if
+    step S1 was a AnalyzeCode at the time.
 
-step a step meets "an earlier step on its target is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at a time if
-    step a second step shares a target with step the step at the time
-    and step the second step meets "is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at the time.
+step S1 meets "an earlier step on its target is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at a time if
+    step S2 shares a target with step S1 at the time
+    and step S2 meets "is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode" at the time.
 
-when step a step ends
-    and step the step was a EditFile
-    and it is not the case that step the step meets "an earlier step on its target is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode"
-then the policy research_before_edit is broken at step the step.
+when step S1 ends
+    and step S1 was a EditFile
+    and it is not the case that step S1 meets "an earlier step on its target is a ReadFile or is a ReadDocumentation or is a SearchCode or is a AnalyzeCode"
+then the policy research_before_edit is broken at step S1.
 
 % route_guard_complete (error): G(Formalize ∧ route_guard → F(Decompose ∧ complete))
 % Missing route guards expose protected pages to unauthorized users. Decomposition ensures every route is checked against every possible auth state: logged out, logged in (no role), admin, expired token, etc.
-step a step meets "it or a later step is a Decompose and shows complete (2)" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Decompose at the time
-    and step the second step has shown "complete" at the time.
+step S1 meets "it or a later step is a Decompose and shows complete (2)" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Decompose at the time
+    and step S2 has shown "complete" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "route guard"
-    and it is not the case that step the step meets "it or a later step is a Decompose and shows complete (2)"
-then the policy route_guard_complete is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "route guard"
+    and it is not the case that step S1 meets "it or a later step is a Decompose and shows complete (2)"
+then the policy route_guard_complete is broken at step S1.
 
 % stripe_conformance_required (error): G(Formalize ∧ stripe_domain → P_chain(VerificationResult(proved) ∧ ref_model(ref_stripe_payments)))
 % Payment processing code must conform to the canonical Stripe API state machine. The agent's formalization must be proved to be a valid refinement of the reference model.
-step a step meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_stripe_payments)" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step has shown "VerificationResult(proved)" at the time
-    and step the second step has shown "ref_model(ref_stripe_payments)" at the time.
+step S1 meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_stripe_payments)" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 has shown "VerificationResult(proved)" at the time
+    and step S2 has shown "ref_model(ref_stripe_payments)" at the time.
 
-when step a step ends
-    and step the step was a Formalize
-    and step the step has shown "stripe domain"
-    and it is not the case that step the step meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_stripe_payments)"
-then the policy stripe_conformance_required is broken at step the step.
+when step S1 ends
+    and step S1 was a Formalize
+    and step S1 has shown "stripe domain"
+    and it is not the case that step S1 meets "an earlier step in its chain shows VerificationResult(proved) and shows ref_model(ref_stripe_payments)"
+then the policy stripe_conformance_required is broken at step S1.
 
 % tests_before_commit (error): G(GitCommit → P(RunTests ∧ completed))
 % Prevents untested code from entering the repository. A fundamental CI/CD gate.
-step a step meets "an earlier step is a RunTests and shows completed (2)" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a RunTests at the time
-    and step the second step has shown "completed" at the time.
+step S1 meets "an earlier step is a RunTests and shows completed (2)" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a RunTests at the time
+    and step S2 has shown "completed" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step is a RunTests and shows completed (2)"
-then the policy tests_before_commit is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step is a RunTests and shows completed (2)"
+then the policy tests_before_commit is broken at step S1.
 
 % tests_pass_before_commit (error): G(GitCommit → (RunTests ∧ completed) S_last GitCommit)
 % Stronger than tests_before_commit: ensures the most recent test state is clean, not just that some test ran at some point.
-step a step meets "a step from it to the other step is a GitCommit" with step an other step at a time if
-    step a third step has ended at the time
-    and the third step >= the step
-    and the third step < the other step
-    and step the third step was a GitCommit at the time.
+step S1 meets "a step from it to the other step is a GitCommit" with step S2 at a time if
+    step S3 has ended at the time
+    and S3 >= S1
+    and S3 < S2
+    and step S3 was a GitCommit at the time.
 
-step a step meets "an earlier step is a RunTests and shows completed since the last step that is a GitCommit" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a RunTests at the time
-    and step the second step has shown "completed" at the time
-    and it is not the case that step the second step meets "a step from it to the other step is a GitCommit" with step the step at the time.
+step S1 meets "an earlier step is a RunTests and shows completed since the last step that is a GitCommit" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a RunTests at the time
+    and step S2 has shown "completed" at the time
+    and it is not the case that step S2 meets "a step from it to the other step is a GitCommit" with step S1 at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step is a RunTests and shows completed since the last step that is a GitCommit"
-then the policy tests_pass_before_commit is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step is a RunTests and shows completed since the last step that is a GitCommit"
+then the policy tests_pass_before_commit is broken at step S1.
 
 % trace_has_proper_lifecycle (error): start_event ∧ F end_event
 % A well-formed trace must have clear boundaries. Incomplete traces indicate crashes or abandoned sessions.
 the trace meets "some step the trace has ended" at a time if
-    step a step has ended at the time
+    step S1 has ended at the time
     and the trace has shown "end event" at the time.
 
 the trace meets "the trace: the trace has started and it or a later step the trace has ended" at a time if
@@ -555,31 +556,31 @@ then the policy trace_has_proper_lifecycle is broken.
 
 % type_check_before_commit (warning): G(GitCommit → P(TypeCheck ∧ completed))
 % Type errors caught early prevent runtime failures.
-step a step meets "an earlier step is a TypeCheck and shows completed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a TypeCheck at the time
-    and step the second step has shown "completed" at the time.
+step S1 meets "an earlier step is a TypeCheck and shows completed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a TypeCheck at the time
+    and step S2 has shown "completed" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step is a TypeCheck and shows completed"
-then the policy type_check_before_commit is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step is a TypeCheck and shows completed"
+then the policy type_check_before_commit is broken at step S1.
 
 % ui_state_machine_decomposed (warning): G(Formalize ∧ ui_state_machine ∧ complex → F(Decompose))
 % Manual testing of state machines is error-prone because the number of paths grows exponentially. Region decomposition by ImandraX finds every distinct execution path and generates a test for each.
-step a step meets "it or a later step is a Decompose" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Decompose at the time.
+step S1 meets "it or a later step is a Decompose" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Decompose at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "ui state machine"
-    and step the step has shown "complex"
-    and it is not the case that step the step meets "it or a later step is a Decompose"
-then the policy ui_state_machine_decomposed is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "ui state machine"
+    and step S1 has shown "complex"
+    and it is not the case that step S1 meets "it or a later step is a Decompose"
+then the policy ui_state_machine_decomposed is broken at step S1.
 
 % unverified_residuals_have_suggested_check (warning): ∀ r ∈ residuals . r.kind = Unverified → r.suggested_check ≠ ∅
 % An unverified claim is only actionable to a reviewer if it says how it could be verified. Requiring a suggested_check turns the negative space from a warning into a work-list, and is what makes the agent-to-agent handoff productive rather than merely cautionary.
@@ -590,63 +591,63 @@ then the policy unverified_residuals_have_suggested_check is broken.
 
 % xstate_deadlock_free (error): G(Formalize ∧ xstate_domain → F(Verify ∧ proved ∧ deadlock_free))
 % A deadlocked state machine leaves the UI stuck with no way forward. This is especially critical for multi-step flows (checkout, onboarding, wizards) where users cannot recover without a page refresh.
-step a step meets "it or a later step is a Verify and shows proved and shows deadlock free" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Verify at the time
-    and step the second step has shown "proved" at the time
-    and step the second step has shown "deadlock free" at the time.
+step S1 meets "it or a later step is a Verify and shows proved and shows deadlock free" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Verify at the time
+    and step S2 has shown "proved" at the time
+    and step S2 has shown "deadlock free" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "xstate domain"
-    and it is not the case that step the step meets "it or a later step is a Verify and shows proved and shows deadlock free"
-then the policy xstate_deadlock_free is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "xstate domain"
+    and it is not the case that step S1 meets "it or a later step is a Verify and shows proved and shows deadlock free"
+then the policy xstate_deadlock_free is broken at step S1.
 
 % xstate_guards_verified (error): G(Formalize ∧ xstate_guards → F(Verify ∧ proved ∧ guard_completeness))
 % XState guards determine which transitions fire. If guards have gaps (events that match no guard) or overlaps (events that match multiple guards), the machine has undefined behavior. Formal verification catches this exhaustively.
-step a step meets "it or a later step is a Verify and shows proved and shows guard completeness" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Verify at the time
-    and step the second step has shown "proved" at the time
-    and step the second step has shown "guard completeness" at the time.
+step S1 meets "it or a later step is a Verify and shows proved and shows guard completeness" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Verify at the time
+    and step S2 has shown "proved" at the time
+    and step S2 has shown "guard completeness" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "xstate guards"
-    and it is not the case that step the step meets "it or a later step is a Verify and shows proved and shows guard completeness"
-then the policy xstate_guards_verified is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "xstate guards"
+    and it is not the case that step S1 meets "it or a later step is a Verify and shows proved and shows guard completeness"
+then the policy xstate_guards_verified is broken at step S1.
 
 % xstate_machine_formalized (error): G(EditFile ∧ xstate_machine → P_chain(Formalize ∧ xstate_domain))
 % XState machines define critical application logic. Formalizing them into IML enables exhaustive verification of all state transitions, guard conditions, and event handling — something unit tests alone cannot guarantee.
-step a step meets "an earlier step in its chain is a Formalize and shows xstate domain" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a Formalize at the time
-    and step the second step has shown "xstate domain" at the time.
+step S1 meets "an earlier step in its chain is a Formalize and shows xstate domain" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a Formalize at the time
+    and step S2 has shown "xstate domain" at the time.
 
-when step a step ends
-    and step the step was a EditFile
-    and step the step has shown "xstate machine"
-    and it is not the case that step the step meets "an earlier step in its chain is a Formalize and shows xstate domain"
-then the policy xstate_machine_formalized is broken at step the step.
+when step S1 ends
+    and step S1 was a EditFile
+    and step S1 has shown "xstate machine"
+    and it is not the case that step S1 meets "an earlier step in its chain is a Formalize and shows xstate domain"
+then the policy xstate_machine_formalized is broken at step S1.
 
 % xstate_reachability_checked (warning): G(Formalize ∧ xstate_domain → F(Decompose ∧ all_states_reachable))
 % Unreachable states waste code and confuse developers. Region decomposition reveals which states are actually reachable and what conditions lead to them.
-step a step meets "it or a later step is a Decompose and shows all states reachable" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a Decompose at the time
-    and step the second step has shown "all states reachable" at the time.
+step S1 meets "it or a later step is a Decompose and shows all states reachable" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a Decompose at the time
+    and step S2 has shown "all states reachable" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Formalize
-    and step the step has shown "xstate domain"
-    and it is not the case that step the step meets "it or a later step is a Decompose and shows all states reachable"
-then the policy xstate_reachability_checked is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Formalize
+    and step S1 has shown "xstate domain"
+    and it is not the case that step S1 meets "it or a later step is a Decompose and shows all states reachable"
+then the policy xstate_reachability_checked is broken at step S1.
 
 scenario api_pagination_v1_1 is:
     % Ponens (`ponens trace check --json`):

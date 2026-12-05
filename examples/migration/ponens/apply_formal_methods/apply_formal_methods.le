@@ -1,6 +1,7 @@
 % The Ponens policies apply-formal-methods, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 8
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 8
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 8 Ponens traces as its scenarios.
 %
@@ -65,20 +66,20 @@ the fluents are:
 the knowledge base apply formal methods includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step comes after step an other step in its chain
-then step the other step is in the chain of step the step.
+when step S1 comes after step S2 in its chain
+then step S2 is in the chain of step S1.
 
-when step a step comes after step an other step on its target
-then step the other step shares a target with step the step.
+when step S1 comes after step S2 on its target
+then step S2 shares a target with step S1.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
@@ -86,83 +87,83 @@ then the trace has shown the sign.
 when item an item of a collection has a value as a field
 then item the item of the collection had the value as the field.
 
-when artifact an artifact is made by step a step
-then artifact the artifact was made by step the step.
+when artifact X is made by step S1
+then artifact X was made by step S1.
 
-when step a step uses artifact an artifact
-then step the step used artifact the artifact.
+when step S1 uses artifact X
+then step S1 used artifact X.
 
-when artifact an artifact is a a kind artifact
-then artifact the artifact was a the kind artifact.
+when artifact X is a K artifact
+then artifact X was a K artifact.
 
-when artifact an artifact derives from artifact an other artifact
-then artifact the artifact derived from artifact the other artifact.
+when artifact X derives from artifact Y
+then artifact X derived from artifact Y.
 
-when artifact an artifact is a verification goal for artifact an other artifact
-then artifact the artifact was a verification goal for artifact the other artifact.
+when artifact X is a verification goal for artifact Y
+then artifact X was a verification goal for artifact Y.
 
-when file a file is edited
-then file the file was edited.
+when file F is edited
+then file F was edited.
 
-when file a file is declared as modified
-then file the file was declared as modified.
+when file F is declared as modified
+then file F was declared as modified.
 
 
 % counterexample_triggers_fix (warning): G(Verify ∧ refuted → F(EditFile))
 % Finding a bug via formal verification is only useful if the bug gets fixed. A refutation should lead to a code change.
-step a step meets "it or a later step is a EditFile" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a EditFile at the time.
+step S1 meets "it or a later step is a EditFile" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a EditFile at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Verify
-    and step the step has shown "refuted"
-    and it is not the case that step the step meets "it or a later step is a EditFile"
-then the policy counterexample_triggers_fix is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Verify
+    and step S1 has shown "refuted"
+    and it is not the case that step S1 meets "it or a later step is a EditFile"
+then the policy counterexample_triggers_fix is broken at step S1.
 
 % decomposition_drives_tests (warning): (G(Decompose → F(GenerateTests))) ∧ G(Decompose → (produced_by(codelogician) ∨ oracle_type(codelogician)))
 % Region decomposition maps a function's disjoint behavioral cases; its payoff is a high-coverage test per region. A decomposition with no tests generated from it leaves that value on the table.
-step a step meets "if it is a Decompose then it it or a later step is a GenerateTests" at a time if
-    it is not the case that step the step was a Decompose at the time.
+step S1 meets "if it is a Decompose then it it or a later step is a GenerateTests" at a time if
+    it is not the case that step S1 was a Decompose at the time.
 
-step a step meets "it or a later step is a GenerateTests" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step was a GenerateTests at the time.
+step S1 meets "it or a later step is a GenerateTests" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 was a GenerateTests at the time.
 
-step a step meets "if it is a Decompose then it it or a later step is a GenerateTests" at a time if
-    step the step meets "it or a later step is a GenerateTests" at the time.
+step S1 meets "if it is a Decompose then it it or a later step is a GenerateTests" at a time if
+    step S1 meets "it or a later step is a GenerateTests" at the time.
 
-step a step meets "not (if it is a Decompose then it it or a later step is a GenerateTests)" at a time if
-    it is not the case that step the step meets "if it is a Decompose then it it or a later step is a GenerateTests" at the time.
+step S1 meets "not (if it is a Decompose then it it or a later step is a GenerateTests)" at a time if
+    it is not the case that step S1 meets "if it is a Decompose then it it or a later step is a GenerateTests" at the time.
 
 the trace meets "some step: not (if it is a Decompose then it it or a later step is a GenerateTests)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Decompose then it it or a later step is a GenerateTests)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Decompose then it it or a later step is a GenerateTests)" at the time.
 
 the trace meets "every step if it is a Decompose then it it or a later step is a GenerateTests" at a time if
     it is not the case that the trace meets "some step: not (if it is a Decompose then it it or a later step is a GenerateTests)" at the time.
 
-step a step meets "if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a Decompose at the time.
+step S1 meets "if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a Decompose at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
-step a step meets "not (if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a Decompose then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
@@ -177,73 +178,73 @@ then the policy decomposition_drives_tests is broken.
 
 % formalization_is_analyzed (warning): (G(Formalize → F(Verify ∨ StateSpaceAnalysis))) ∧ G(Verify → (produced_by(codelogician) ∨ oracle_type(codelogician))) ∧ G(StateSpaceAnalysis → (produced_by(codelogician) ∨ oracle_type(codelogician)))
 % A formalization that is never verified or decomposed is dead weight — building a model only pays off when the model is actually reasoned over, so an unused Formalize is a flagged gap.
-step a step meets "if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
-    it is not the case that step the step was a Formalize at the time.
+step S1 meets "if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
+    it is not the case that step S1 was a Formalize at the time.
 
-step a step meets "is a Verify or is a StateSpaceAnalysis" at a time if
-    step the step was a Verify at the time.
+step S1 meets "is a Verify or is a StateSpaceAnalysis" at a time if
+    step S1 was a Verify at the time.
 
-step a step meets "is a Verify or is a StateSpaceAnalysis" at a time if
-    step the step was a StateSpaceAnalysis at the time.
+step S1 meets "is a Verify or is a StateSpaceAnalysis" at a time if
+    step S1 was a StateSpaceAnalysis at the time.
 
-step a step meets "it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step meets "is a Verify or is a StateSpaceAnalysis" at the time.
+step S1 meets "it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 meets "is a Verify or is a StateSpaceAnalysis" at the time.
 
-step a step meets "if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
-    step the step meets "it or a later step is a Verify or is a StateSpaceAnalysis" at the time.
+step S1 meets "if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
+    step S1 meets "it or a later step is a Verify or is a StateSpaceAnalysis" at the time.
 
-step a step meets "not (if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis)" at a time if
-    it is not the case that step the step meets "if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at the time.
+step S1 meets "not (if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis)" at a time if
+    it is not the case that step S1 meets "if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at the time.
 
 the trace meets "some step: not (if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis)" at the time.
 
 the trace meets "every step if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis" at a time if
     it is not the case that the trace meets "some step: not (if it is a Formalize then it it or a later step is a Verify or is a StateSpaceAnalysis)" at the time.
 
-step a step meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a Verify at the time.
+step S1 meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a Verify at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
+step S1 meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
 
-step a step meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
-step a step meets "if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a StateSpaceAnalysis at the time.
+step S1 meets "if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a StateSpaceAnalysis at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at the time.
+step S1 meets "if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at the time.
 
-step a step meets "not (if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a StateSpaceAnalysis then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
@@ -259,110 +260,110 @@ then the policy formalization_is_analyzed is broken.
 
 % formalize_before_verify (error): (G(DefineVG → P_chain Formalize)) ∧ G(VerificationResult → (produced_by(codelogician) ∨ oracle_type(codelogician))) ∧ G(StateSpaceAnalysisResult → (produced_by(codelogician) ∨ oracle_type(codelogician))) ∧ G(ConformanceResult → (produced_by(codelogician) ∨ oracle_type(codelogician))) ∧ G(CoSimulationResult → (produced_by(codelogician) ∨ oracle_type(codelogician)))
 % You cannot verify properties of code that hasn't been formalized into a model first.
-step a step meets "if it is a DefineVG then it an earlier step in its chain is a Formalize" at a time if
-    it is not the case that step the step was a DefineVG at the time.
+step S1 meets "if it is a DefineVG then it an earlier step in its chain is a Formalize" at a time if
+    it is not the case that step S1 was a DefineVG at the time.
 
-step a step meets "an earlier step in its chain is a Formalize" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step was a Formalize at the time.
+step S1 meets "an earlier step in its chain is a Formalize" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 was a Formalize at the time.
 
-step a step meets "if it is a DefineVG then it an earlier step in its chain is a Formalize" at a time if
-    step the step meets "an earlier step in its chain is a Formalize" at the time.
+step S1 meets "if it is a DefineVG then it an earlier step in its chain is a Formalize" at a time if
+    step S1 meets "an earlier step in its chain is a Formalize" at the time.
 
-step a step meets "not (if it is a DefineVG then it an earlier step in its chain is a Formalize)" at a time if
-    it is not the case that step the step meets "if it is a DefineVG then it an earlier step in its chain is a Formalize" at the time.
+step S1 meets "not (if it is a DefineVG then it an earlier step in its chain is a Formalize)" at a time if
+    it is not the case that step S1 meets "if it is a DefineVG then it an earlier step in its chain is a Formalize" at the time.
 
 the trace meets "some step: not (if it is a DefineVG then it an earlier step in its chain is a Formalize)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a DefineVG then it an earlier step in its chain is a Formalize)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a DefineVG then it an earlier step in its chain is a Formalize)" at the time.
 
 the trace meets "every step if it is a DefineVG then it an earlier step in its chain is a Formalize" at a time if
     it is not the case that the trace meets "some step: not (if it is a DefineVG then it an earlier step in its chain is a Formalize)" at the time.
 
-step a step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a VerificationResult at the time.
+step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a VerificationResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (4)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (4)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (4)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (4)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (4)" at the time.
+step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (4)" at the time.
 
-step a step meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
-step a step meets "if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a StateSpaceAnalysisResult at the time.
+step S1 meets "if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a StateSpaceAnalysisResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (5)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (5)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (5)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (5)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (5)" at the time.
+step S1 meets "if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (5)" at the time.
 
-step a step meets "not (if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a StateSpaceAnalysisResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
-step a step meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a ConformanceResult at the time.
+step S1 meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a ConformanceResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (6)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (6)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (6)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (6)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (6)" at the time.
+step S1 meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (6)" at the time.
 
-step a step meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
-step a step meets "if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a CoSimulationResult at the time.
+step S1 meets "if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a CoSimulationResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (7)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (7)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (7)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (7)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (7)" at the time.
+step S1 meets "if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (7)" at the time.
 
-step a step meets "not (if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a CoSimulationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
@@ -380,98 +381,98 @@ then the policy formalize_before_verify is broken.
 
 % generated_tests_require_decomposition (error): G(GeneratedTests → Decomposition ∈ ancestors(derived_from))
 % Tests should be generated from formal region decomposition, not ad hoc. This ensures exhaustive coverage of the input space.
-artifact an artifact meets "descends from" with artifact an other artifact at a time if
-    artifact the artifact derived from artifact the other artifact at the time.
+artifact X meets "descends from" with artifact Y at a time if
+    artifact X derived from artifact Y at the time.
 
-artifact an artifact meets "descends from" with artifact an other artifact at a time if
-    artifact the artifact derived from artifact a third artifact at the time
-    and artifact the third artifact meets "descends from" with artifact the other artifact at the time.
+artifact X meets "descends from" with artifact Y at a time if
+    artifact X derived from artifact Z at the time
+    and artifact Z meets "descends from" with artifact Y at the time.
 
-artifact an artifact meets "has a decomposition among its ancestors" at a time if
-    artifact the artifact meets "descends from" with artifact an other artifact at the time
-    and artifact the other artifact was a Decomposition artifact at the time.
+artifact X meets "has a decomposition among its ancestors" at a time if
+    artifact X meets "descends from" with artifact Y at the time
+    and artifact Y was a Decomposition artifact at the time.
 
-artifact an artifact meets "has a decomposition among its ancestors" at a time if
-    artifact the artifact meets "descends from" with artifact an other artifact at the time
-    and artifact the other artifact was a Decomposition_Art artifact at the time.
+artifact X meets "has a decomposition among its ancestors" at a time if
+    artifact X meets "descends from" with artifact Y at the time
+    and artifact Y was a Decomposition_Art artifact at the time.
 
 when the session ends
-    and artifact an artifact was a GeneratedTests artifact
-    and it is not the case that artifact the artifact meets "has a decomposition among its ancestors"
+    and artifact X was a GeneratedTests artifact
+    and it is not the case that artifact X meets "has a decomposition among its ancestors"
 then the policy generated_tests_require_decomposition is broken.
 
 % reasoning_required_for_high_stakes (error): (G(EditFile ∧ high_stakes_path → P_chain(VerificationResult(proved ∨ sat) ∨ Decomposition))) ∧ G(VerificationResult → (produced_by(codelogician) ∨ oracle_type(codelogician))) ∧ G(Decomposition → (produced_by(codelogician) ∨ oracle_type(codelogician)))
 % Critical code changes must be formally verified before implementation. The reasoning must be in the lineage of the edit, not just somewhere in the trace.
-step a step meets "is a EditFile and shows high stakes path" at a time if
-    step the step was a EditFile at the time
-    and step the step has shown "high stakes path" at the time.
+step S1 meets "is a EditFile and shows high stakes path" at a time if
+    step S1 was a EditFile at the time
+    and step S1 has shown "high stakes path" at the time.
 
-step a step meets "if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
-    it is not the case that step the step meets "is a EditFile and shows high stakes path" at the time.
+step S1 meets "if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
+    it is not the case that step S1 meets "is a EditFile and shows high stakes path" at the time.
 
-step a step meets "shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
-    step the step has shown "VerificationResult(proved ∨ sat)" at the time.
+step S1 meets "shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
+    step S1 has shown "VerificationResult(proved ∨ sat)" at the time.
 
-step a step meets "shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
-    step the step was a Decomposition at the time.
+step S1 meets "shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
+    step S1 was a Decomposition at the time.
 
-step a step meets "an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
-    step a second step is in the chain of step the step at the time
-    and step the second step meets "shows VerificationResult(proved ∨ sat) or is a Decomposition" at the time.
+step S1 meets "an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
+    step S2 is in the chain of step S1 at the time
+    and step S2 meets "shows VerificationResult(proved ∨ sat) or is a Decomposition" at the time.
 
-step a step meets "if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
-    step the step meets "an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at the time.
+step S1 meets "if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
+    step S1 meets "an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at the time.
 
-step a step meets "not (if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition)" at a time if
-    it is not the case that step the step meets "if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at the time.
+step S1 meets "not (if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition)" at a time if
+    it is not the case that step S1 meets "if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at the time.
 
 the trace meets "some step: not (if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition)" at the time.
 
 the trace meets "every step if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition" at a time if
     it is not the case that the trace meets "some step: not (if it is a EditFile and shows high stakes path then it an earlier step in its chain shows VerificationResult(proved ∨ sat) or is a Decomposition)" at the time.
 
-step a step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    it is not the case that step the step was a VerificationResult at the time.
+step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    it is not the case that step S1 was a VerificationResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (8)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (8)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (8)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (8)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (8)" at the time.
+step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (8)" at the time.
 
-step a step meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
-    it is not the case that step the step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
+step S1 meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
+    it is not the case that step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
 
 the trace meets "some step: not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
 
 the trace meets "every step if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
     it is not the case that the trace meets "some step: not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
 
-step a step meets "if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    it is not the case that step the step was a Decomposition at the time.
+step S1 meets "if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    it is not the case that step S1 was a Decomposition at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (9)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (9)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (9)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (9)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (9)" at the time.
+step S1 meets "if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (9)" at the time.
 
-step a step meets "not (if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    it is not the case that step the step meets "if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
+step S1 meets "not (if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
+    it is not the case that step S1 meets "if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at the time.
 
 the trace meets "some step: not (if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
 
 the trace meets "every step if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician)" at a time if
     it is not the case that the trace meets "some step: not (if it is a Decomposition then it shows produced_by(codelogician) or shows oracle_type(codelogician))" at the time.
@@ -487,45 +488,45 @@ then the policy reasoning_required_for_high_stakes is broken.
 
 % refuted_results_must_be_reproved (error): (G(VerificationResult(refuted) → F(VerificationResult(proved ∨ sat)))) ∧ G(VerificationResult → (produced_by(codelogician) ∨ oracle_type(codelogician)))
 % Under the goal contract, evidence is an artifact and its quality of derivation is a policy. A verification result that stays refuted proves the opposite of what was intended; a fix edit alone (see counterexample_triggers_fix) does not close it — the property must be re-proved.
-step a step meets "if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at a time if
-    it is not the case that step the step has shown "VerificationResult(refuted)" at the time.
+step S1 meets "if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at a time if
+    it is not the case that step S1 has shown "VerificationResult(refuted)" at the time.
 
-step a step meets "it or a later step shows VerificationResult(proved ∨ sat)" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step has shown "VerificationResult(proved ∨ sat)" at the time.
+step S1 meets "it or a later step shows VerificationResult(proved ∨ sat)" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 has shown "VerificationResult(proved ∨ sat)" at the time.
 
-step a step meets "if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at a time if
-    step the step meets "it or a later step shows VerificationResult(proved ∨ sat)" at the time.
+step S1 meets "if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at a time if
+    step S1 meets "it or a later step shows VerificationResult(proved ∨ sat)" at the time.
 
-step a step meets "not (if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat))" at a time if
-    it is not the case that step the step meets "if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at the time.
+step S1 meets "not (if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat))" at a time if
+    it is not the case that step S1 meets "if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at the time.
 
 the trace meets "some step: not (if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat))" at the time.
 
 the trace meets "every step if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat)" at a time if
     it is not the case that the trace meets "some step: not (if it shows VerificationResult(refuted) then it it or a later step shows VerificationResult(proved ∨ sat))" at the time.
 
-step a step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
-    it is not the case that step the step was a VerificationResult at the time.
+step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
+    it is not the case that step S1 was a VerificationResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (10)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (10)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (10)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (10)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (10)" at the time.
+step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (10)" at the time.
 
-step a step meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (3)" at a time if
-    it is not the case that step the step meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at the time.
+step S1 meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (3)" at a time if
+    it is not the case that step S1 meets "if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at the time.
 
 the trace meets "some step: not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (3)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (3)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (3)" at the time.
 
 the trace meets "every step if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (3)" at a time if
     it is not the case that the trace meets "some step: not (if it is a VerificationResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (3)" at the time.
@@ -541,29 +542,29 @@ then the policy refuted_results_must_be_reproved is broken.
 % verified_claims_are_fidelity_checked (warning): ((F SourceCode) → G(Verify → F(ConformanceResult(passed)))) ∧ G(Verify → (produced_by(codelogician) ∨ oracle_type(codelogician))) ∧ G(ConformanceResult → (produced_by(codelogician) ∨ oracle_type(codelogician)))
 % A proof holds of the MODEL. When the model was translated from real code, a fidelity (conformance) check is what links the two — without it a 'verified' verdict is only provisional and may not reflect the deployed system. The requirement is guarded by `F SourceCode` so it applies only when there IS source to conform to: a spec-first / authored-IML session (no SourceCode artifact) passes vacuously, since the IML itself is the artifact, not a translation. Fidelity is optional in the current flow, so a missing check on code-derived models is a flagged gap, not a hard failure (hence warning).
 the trace meets "some step is a SourceCode" at a time if
-    step a step has ended at the time
-    and step the step was a SourceCode at the time.
+    step S1 has ended at the time
+    and step S1 was a SourceCode at the time.
 
 the trace meets "the trace: if it it or a later step is a SourceCode then it it and every later step if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
     it is not the case that the trace meets "some step is a SourceCode" at the time.
 
-step a step meets "if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
-    it is not the case that step the step was a Verify at the time.
+step S1 meets "if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
+    it is not the case that step S1 was a Verify at the time.
 
-step a step meets "it or a later step shows ConformanceResult(passed)" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step has shown "ConformanceResult(passed)" at the time.
+step S1 meets "it or a later step shows ConformanceResult(passed)" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 has shown "ConformanceResult(passed)" at the time.
 
-step a step meets "if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
-    step the step meets "it or a later step shows ConformanceResult(passed)" at the time.
+step S1 meets "if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
+    step S1 meets "it or a later step shows ConformanceResult(passed)" at the time.
 
-step a step meets "not (if it is a Verify then it it or a later step shows ConformanceResult(passed))" at a time if
-    it is not the case that step the step meets "if it is a Verify then it it or a later step shows ConformanceResult(passed)" at the time.
+step S1 meets "not (if it is a Verify then it it or a later step shows ConformanceResult(passed))" at a time if
+    it is not the case that step S1 meets "if it is a Verify then it it or a later step shows ConformanceResult(passed)" at the time.
 
 the trace meets "some step: not (if it is a Verify then it it or a later step shows ConformanceResult(passed))" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Verify then it it or a later step shows ConformanceResult(passed))" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Verify then it it or a later step shows ConformanceResult(passed))" at the time.
 
 the trace meets "every step if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
     it is not the case that the trace meets "some step: not (if it is a Verify then it it or a later step shows ConformanceResult(passed))" at the time.
@@ -571,46 +572,46 @@ the trace meets "every step if it is a Verify then it it or a later step shows C
 the trace meets "the trace: if it it or a later step is a SourceCode then it it and every later step if it is a Verify then it it or a later step shows ConformanceResult(passed)" at a time if
     the trace meets "every step if it is a Verify then it it or a later step shows ConformanceResult(passed)" at the time.
 
-step a step meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    it is not the case that step the step was a Verify at the time.
+step S1 meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    it is not the case that step S1 was a Verify at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (11)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (11)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (11)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (11)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (11)" at the time.
+step S1 meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (11)" at the time.
 
-step a step meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
-    it is not the case that step the step meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
+step S1 meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
+    it is not the case that step S1 meets "if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
 
 the trace meets "some step: not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
 
 the trace meets "every step if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
     it is not the case that the trace meets "some step: not (if it is a Verify then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
 
-step a step meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    it is not the case that step the step was a ConformanceResult at the time.
+step S1 meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    it is not the case that step S1 was a ConformanceResult at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (12)" at a time if
-    step the step has shown "produced_by(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (12)" at a time if
+    step S1 has shown "produced_by(codelogician)" at the time.
 
-step a step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (12)" at a time if
-    step the step has shown "oracle_type(codelogician)" at the time.
+step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (12)" at a time if
+    step S1 has shown "oracle_type(codelogician)" at the time.
 
-step a step meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
-    step the step meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (12)" at the time.
+step S1 meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
+    step S1 meets "shows produced_by(codelogician) or shows oracle_type(codelogician) (12)" at the time.
 
-step a step meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
-    it is not the case that step the step meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
+step S1 meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
+    it is not the case that step S1 meets "if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at the time.
 
 the trace meets "some step: not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at a time if
-    step a step has ended at the time
-    and step the step meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
+    step S1 has ended at the time
+    and step S1 meets "not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.
 
 the trace meets "every step if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician) (2)" at a time if
     it is not the case that the trace meets "some step: not (if it is a ConformanceResult then it shows produced_by(codelogician) or shows oracle_type(codelogician)) (2)" at the time.

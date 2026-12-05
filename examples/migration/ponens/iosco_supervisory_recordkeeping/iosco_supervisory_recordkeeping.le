@@ -1,6 +1,7 @@
 % The Ponens policies iosco-supervisory-recordkeeping, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 11
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 11
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 2 Ponens traces as its scenarios.
 %
@@ -41,134 +42,134 @@ the fluents are:
 the knowledge base iosco supervisory recordkeeping includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
 
 % ai_content_marked (warning): G(Output ∧ client_facing → marked_ai_generated)
 % IOSCO Table 5.1: 'Provide examples of how outputs are marked as AI-generated or synthetic.' Machine-readable labels on AI-generated content. A flag (Amber) where labelling is missing.
-when step a step ends
-    and step the step was a Output
-    and step the step has shown "client facing"
-    and it is not the case that step the step has shown "marked ai generated"
-then the policy ai_content_marked is broken at step the step.
+when step S1 ends
+    and step S1 was a Output
+    and step S1 has shown "client facing"
+    and it is not the case that step S1 has shown "marked ai generated"
+then the policy ai_content_marked is broken at step S1.
 
 % ai_inventory_recorded (warning): G((Decision ∨ Output) → inventory_recorded)
 % IOSCO §3.1(d) / Table 6.1: firms maintain an AI inventory capturing each system's purpose, scope, data and model usage, and dependencies. A flag (Amber) where inventory coverage is incomplete.
-step a step meets "is a Decision or is a Output" at a time if
-    step the step was a Decision at the time.
+step S1 meets "is a Decision or is a Output" at a time if
+    step S1 was a Decision at the time.
 
-step a step meets "is a Decision or is a Output" at a time if
-    step the step was a Output at the time.
+step S1 meets "is a Decision or is a Output" at a time if
+    step S1 was a Output at the time.
 
-when step a step ends
-    and step the step meets "is a Decision or is a Output"
-    and it is not the case that step the step has shown "inventory recorded"
-then the policy ai_inventory_recorded is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a Decision or is a Output"
+    and it is not the case that step S1 has shown "inventory recorded"
+then the policy ai_inventory_recorded is broken at step S1.
 
 % ai_outcomes_logged (error): G((Decision ∨ Output) → logged ∧ model_version_recorded)
 % IOSCO Table 6.1/6.3: documentation and logs maintained across the lifecycle (design → retirement), including model versioning, to support auditability of AI-generated outcomes.
-step a step meets "shows logged and shows model version recorded" at a time if
-    step the step has shown "logged" at the time
-    and step the step has shown "model version recorded" at the time.
+step S1 meets "shows logged and shows model version recorded" at a time if
+    step S1 has shown "logged" at the time
+    and step S1 has shown "model version recorded" at the time.
 
-when step a step ends
-    and step the step meets "is a Decision or is a Output"
-    and it is not the case that step the step meets "shows logged and shows model version recorded"
-then the policy ai_outcomes_logged is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a Decision or is a Output"
+    and it is not the case that step S1 meets "shows logged and shows model version recorded"
+then the policy ai_outcomes_logged is broken at step S1.
 
 % ai_use_disclosed (error): G(Output ∧ client_facing → ai_disclosed)
 % IOSCO Table 5.1: 'How does the firm ensure clients know when AI is generating responses or analysis?' Hidden AI use in investor-facing services is a disclosure failure.
-when step a step ends
-    and step the step was a Output
-    and step the step has shown "client facing"
-    and it is not the case that step the step has shown "ai disclosed"
-then the policy ai_use_disclosed is broken at step the step.
+when step S1 ends
+    and step S1 was a Output
+    and step S1 has shown "client facing"
+    and it is not the case that step S1 has shown "ai disclosed"
+then the policy ai_use_disclosed is broken at step S1.
 
 % consent_for_ai_decisions (warning): G(ai_affects_client_rights → P(client_consent))
 % IOSCO Table 5.3: where AI systems impact client rights, account access, or privacy, the firm informs clients and seeks explicit consent (opt-in / opt-out recorded).
-step a step meets "an earlier step shows client consent" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "client consent" at the time.
+step S1 meets "an earlier step shows client consent" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "client consent" at the time.
 
-when step a step ends
-    and step the step has shown "ai affects client rights"
-    and it is not the case that step the step meets "an earlier step shows client consent"
-then the policy consent_for_ai_decisions is broken at step the step.
+when step S1 ends
+    and step S1 has shown "ai affects client rights"
+    and it is not the case that step S1 meets "an earlier step shows client consent"
+then the policy consent_for_ai_decisions is broken at step S1.
 
 % decision_logic_recorded (error): G(Output → explainability_recorded)
 % IOSCO Table 6.4: records that explain how AI systems generate outputs, including decision-making logic and reasoning, tailored for the relevant stakeholders.
-when step a step ends
-    and step the step was a Output
-    and it is not the case that step the step has shown "explainability recorded"
-then the policy decision_logic_recorded is broken at step the step.
+when step S1 ends
+    and step S1 was a Output
+    and it is not the case that step S1 has shown "explainability recorded"
+then the policy decision_logic_recorded is broken at step S1.
 
 % human_oversight_evidenced (error): G(material_impact → human_reviewed)
 % IOSCO Table 6.3: 'How does the firm document and retain evidence of human oversight or intervention in decisions made by AI systems, particularly in investor or market impacting applications?'
-when step a step ends
-    and step the step has shown "material impact"
-    and it is not the case that step the step has shown "human reviewed"
-then the policy human_oversight_evidenced is broken at step the step.
+when step S1 ends
+    and step S1 has shown "material impact"
+    and it is not the case that step S1 has shown "human reviewed"
+then the policy human_oversight_evidenced is broken at step S1.
 
 % incidents_root_caused (error): G(Incident → root_cause_recorded ∧ remediation_recorded)
 % IOSCO Table 6.5 / §3.4: negative outcomes should be recorded and root cause analysis performed to determine cause and remediation; detailed records of AI-related incidents are maintained.
-step a step meets "shows root cause recorded and shows remediation recorded" at a time if
-    step the step has shown "root cause recorded" at the time
-    and step the step has shown "remediation recorded" at the time.
+step S1 meets "shows root cause recorded and shows remediation recorded" at a time if
+    step S1 has shown "root cause recorded" at the time
+    and step S1 has shown "remediation recorded" at the time.
 
-when step a step ends
-    and step the step was a Incident
-    and it is not the case that step the step meets "shows root cause recorded and shows remediation recorded"
-then the policy incidents_root_caused is broken at step the step.
+when step S1 ends
+    and step S1 was a Incident
+    and it is not the case that step S1 meets "shows root cause recorded and shows remediation recorded"
+then the policy incidents_root_caused is broken at step S1.
 
 % no_ai_washing (error): G(ai_claim → claim_substantiated)
 % IOSCO Box 4 / Table 5.4: misleading, inaccurate, or false AI claims ('AI-washing') can be the basis for enforcement. Claims must be evidence-based and substantiated before appearing in disclosures.
-when step a step ends
-    and step the step has shown "ai claim"
-    and it is not the case that step the step has shown "claim substantiated"
-then the policy no_ai_washing is broken at step the step.
+when step S1 ends
+    and step S1 has shown "ai claim"
+    and it is not the case that step S1 has shown "claim substantiated"
+then the policy no_ai_washing is broken at step S1.
 
 % output_action_traceable (error): G((Release ∨ Deploy) → P(Output ∧ logged))
 % IOSCO Table 6.3: 'What processes ensure traceability between AI outputs and final actions taken?' The action must link back to the recorded output that drove it.
-step a step meets "is a Release or is a Deploy" at a time if
-    step the step was a Release at the time.
+step S1 meets "is a Release or is a Deploy" at a time if
+    step S1 was a Release at the time.
 
-step a step meets "is a Release or is a Deploy" at a time if
-    step the step was a Deploy at the time.
+step S1 meets "is a Release or is a Deploy" at a time if
+    step S1 was a Deploy at the time.
 
-step a step meets "an earlier step is a Output and shows logged" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a Output at the time
-    and step the second step has shown "logged" at the time.
+step S1 meets "an earlier step is a Output and shows logged" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a Output at the time
+    and step S2 has shown "logged" at the time.
 
-when step a step ends
-    and step the step meets "is a Release or is a Deploy"
-    and it is not the case that step the step meets "an earlier step is a Output and shows logged"
-then the policy output_action_traceable is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a Release or is a Deploy"
+    and it is not the case that step S1 meets "an earlier step is a Output and shows logged"
+then the policy output_action_traceable is broken at step S1.
 
 % reportable_incident_notified (error): G(Incident ∧ reportable → F(supervisor_notified))
 % IOSCO Table 6.6: timely, high-quality reporting; firms notify supervisors of significant AI failures, biases, cybersecurity events, data breaches, or incorrect outputs that meet the reportable threshold.
-step a step meets "it or a later step shows supervisor notified" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step has shown "supervisor notified" at the time.
+step S1 meets "it or a later step shows supervisor notified" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 has shown "supervisor notified" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Incident
-    and step the step has shown "reportable"
-    and it is not the case that step the step meets "it or a later step shows supervisor notified"
-then the policy reportable_incident_notified is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Incident
+    and step S1 has shown "reportable"
+    and it is not the case that step S1 meets "it or a later step shows supervisor notified"
+then the policy reportable_incident_notified is broken at step S1.
 
 scenario governed is:
     % Ponens: every policy of the pack passes on this trace.

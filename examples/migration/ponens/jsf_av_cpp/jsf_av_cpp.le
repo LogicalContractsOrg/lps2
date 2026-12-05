@@ -1,6 +1,7 @@
 % The Ponens policies jsf-av-cpp, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 12
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 12
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 2 Ponens traces as its scenarios.
 %
@@ -41,136 +42,136 @@ the fluents are:
 the knowledge base jsf av cpp includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
 
 % jsf_certified_libraries_only (error): G(safety_critical ∧ library_use → certified_library)
 % JSF++ AV Rule 16: only DO-178B Level A certifiable or SEAL 1 C/C++ libraries shall be used with safety-critical (SEAL 1) code.
-when step a step ends
-    and step the step has shown "safety critical"
-    and step the step has shown "library use"
-    and it is not the case that step the step has shown "certified library"
-then the policy jsf_certified_libraries_only is broken at step the step.
+when step S1 ends
+    and step S1 has shown "safety critical"
+    and step S1 has shown "library use"
+    and it is not the case that step S1 has shown "certified library"
+then the policy jsf_certified_libraries_only is broken at step S1.
 
 % jsf_deviation_record_maintained (error): G(Deviation → rationale_recorded ∧ approval_recorded)
 % JSF++ AV Rules 4-6: deviations are recorded with rationale and the approvals obtained (engineering lead, and product manager for shall/will rules).
-step a step meets "shows rationale recorded and shows approval recorded" at a time if
-    step the step has shown "rationale recorded" at the time
-    and step the step has shown "approval recorded" at the time.
+step S1 meets "shows rationale recorded and shows approval recorded" at a time if
+    step S1 has shown "rationale recorded" at the time
+    and step S1 has shown "approval recorded" at the time.
 
-when step a step ends
-    and step the step was a Deviation
-    and it is not the case that step the step meets "shows rationale recorded and shows approval recorded"
-then the policy jsf_deviation_record_maintained is broken at step the step.
+when step S1 ends
+    and step S1 was a Deviation
+    and it is not the case that step S1 meets "shows rationale recorded and shows approval recorded"
+then the policy jsf_deviation_record_maintained is broken at step S1.
 
 % jsf_no_dead_code (error): G(¬dead_code)
 % JSF++: dead code is executable object code (or data) which, as a result of a design error, cannot be executed and is not traceable to a system or software requirement, and is prohibited.
-when step a step ends
-    and step the step has shown "dead code"
-then the policy jsf_no_dead_code is broken at step the step.
+when step S1 ends
+    and step S1 has shown "dead code"
+then the policy jsf_no_dead_code is broken at step S1.
 
 % jsf_runtime_checking_provided (error): G(safety_critical → runtime_checking)
 % JSF++ AV Rule 15: provision shall be made for run-time checking (defensive programming); for SEAL 1 or SEAL 2 software, provisions ensure proper operation of software and system function.
-when step a step ends
-    and step the step has shown "safety critical"
-    and it is not the case that step the step has shown "runtime checking"
-then the policy jsf_runtime_checking_provided is broken at step the step.
+when step S1 ends
+    and step S1 has shown "safety critical"
+    and it is not the case that step S1 has shown "runtime checking"
+then the policy jsf_runtime_checking_provided is broken at step S1.
 
 % jsf_shall_deviation_documented (error): G(shall_deviation → documented_in_file)
 % JSF++ AV Rule 6: each deviation from a 'shall' rule shall be documented in the file that contains the deviation; deviations from this rule are not allowed.
-when step a step ends
-    and step the step has shown "shall deviation"
-    and it is not the case that step the step has shown "documented in file"
-then the policy jsf_shall_deviation_documented is broken at step the step.
+when step S1 ends
+    and step S1 has shown "shall deviation"
+    and it is not the case that step S1 has shown "documented in file"
+then the policy jsf_shall_deviation_documented is broken at step S1.
 
 % jsf_shall_rules_verified (error): G(GitCommit → P(shall_verified))
 % JSF++ §4.2.1: 'shall' rules are mandatory requirements that must be followed and that require verification, either automatic or manual.
-step a step meets "an earlier step shows shall verified" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "shall verified" at the time.
+step S1 meets "an earlier step shows shall verified" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "shall verified" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step shows shall verified"
-then the policy jsf_shall_rules_verified is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step shows shall verified"
+then the policy jsf_shall_rules_verified is broken at step S1.
 
 % jsf_shall_violation_deviated (error): G(shall_violation → P(deviation_approved))
 % JSF++ §4.2.1: 'shall' rules are mandatory requirements; a violation is permissible only through the formal deviation process.
-step a step meets "an earlier step shows deviation approved" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "deviation approved" at the time.
+step S1 meets "an earlier step shows deviation approved" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "deviation approved" at the time.
 
-when step a step ends
-    and step the step has shown "shall violation"
-    and it is not the case that step the step meets "an earlier step shows deviation approved"
-then the policy jsf_shall_violation_deviated is broken at step the step.
+when step S1 ends
+    and step S1 has shown "shall violation"
+    and it is not the case that step S1 meets "an earlier step shows deviation approved"
+then the policy jsf_shall_violation_deviated is broken at step S1.
 
 % jsf_shall_will_deviation_dual_approved (error): G((shall_deviation ∨ will_deviation) → eng_lead_approved ∧ product_manager_approved)
 % JSF++ AV Rule 5: to break a 'will' or a 'shall' rule, approval must be received from both the software engineering lead and the software product manager.
-step a step meets "shows shall deviation or shows will deviation" at a time if
-    step the step has shown "shall deviation" at the time.
+step S1 meets "shows shall deviation or shows will deviation" at a time if
+    step S1 has shown "shall deviation" at the time.
 
-step a step meets "shows shall deviation or shows will deviation" at a time if
-    step the step has shown "will deviation" at the time.
+step S1 meets "shows shall deviation or shows will deviation" at a time if
+    step S1 has shown "will deviation" at the time.
 
-step a step meets "shows eng lead approved and shows product manager approved" at a time if
-    step the step has shown "eng lead approved" at the time
-    and step the step has shown "product manager approved" at the time.
+step S1 meets "shows eng lead approved and shows product manager approved" at a time if
+    step S1 has shown "eng lead approved" at the time
+    and step S1 has shown "product manager approved" at the time.
 
-when step a step ends
-    and step the step meets "shows shall deviation or shows will deviation"
-    and it is not the case that step the step meets "shows eng lead approved and shows product manager approved"
-then the policy jsf_shall_will_deviation_dual_approved is broken at step the step.
+when step S1 ends
+    and step S1 meets "shows shall deviation or shows will deviation"
+    and it is not the case that step S1 meets "shows eng lead approved and shows product manager approved"
+then the policy jsf_shall_will_deviation_dual_approved is broken at step S1.
 
 % jsf_should_deviation_approved (warning): G(should_deviation → eng_lead_approved)
 % JSF++ AV Rule 4: to break a 'should' rule, approval must be received from the software engineering lead.
-when step a step ends
-    and step the step has shown "should deviation"
-    and it is not the case that step the step has shown "eng lead approved"
-then the policy jsf_should_deviation_approved is broken at step the step.
+when step S1 ends
+    and step S1 has shown "should deviation"
+    and it is not the case that step S1 has shown "eng lead approved"
+then the policy jsf_should_deviation_approved is broken at step S1.
 
 % jsf_should_violation_recorded (warning): G(should_violation → recorded)
 % JSF++ §4.2.1: 'should' rules are advisory; departures are permissible but should be documented.
-when step a step ends
-    and step the step has shown "should violation"
-    and it is not the case that step the step has shown "recorded"
-then the policy jsf_should_violation_recorded is broken at step the step.
+when step S1 ends
+    and step S1 has shown "should violation"
+    and it is not the case that step S1 has shown "recorded"
+then the policy jsf_should_violation_recorded is broken at step S1.
 
 % jsf_static_analysis_before_commit (error): G(GitCommit → P(StaticAnalysis ∧ jsf_ruleset))
 % JSF++ enforcement: rule compliance is established by analysis (and manual review for unverifiable rules) before code is accepted.
-step a step meets "an earlier step is a StaticAnalysis and shows jsf ruleset" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step was a StaticAnalysis at the time
-    and step the second step has shown "jsf ruleset" at the time.
+step S1 meets "an earlier step is a StaticAnalysis and shows jsf ruleset" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a StaticAnalysis at the time
+    and step S2 has shown "jsf ruleset" at the time.
 
-when step a step ends
-    and step the step was a GitCommit
-    and it is not the case that step the step meets "an earlier step is a StaticAnalysis and shows jsf ruleset"
-then the policy jsf_static_analysis_before_commit is broken at step the step.
+when step S1 ends
+    and step S1 was a GitCommit
+    and it is not the case that step S1 meets "an earlier step is a StaticAnalysis and shows jsf ruleset"
+then the policy jsf_static_analysis_before_commit is broken at step S1.
 
 % jsf_will_violation_deviated (error): G(will_violation → P(deviation_approved))
 % JSF++ §4.2.1: 'will' rules are intended to be mandatory; departures require the formal deviation process (AV Rule 5).
-step a step meets "an earlier step shows deviation approved (2)" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "deviation approved" at the time.
+step S1 meets "an earlier step shows deviation approved (2)" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "deviation approved" at the time.
 
-when step a step ends
-    and step the step has shown "will violation"
-    and it is not the case that step the step meets "an earlier step shows deviation approved (2)"
-then the policy jsf_will_violation_deviated is broken at step the step.
+when step S1 ends
+    and step S1 has shown "will violation"
+    and it is not the case that step S1 meets "an earlier step shows deviation approved (2)"
+then the policy jsf_will_violation_deviated is broken at step S1.
 
 scenario governed is:
     % Ponens: every policy of the pack passes on this trace.

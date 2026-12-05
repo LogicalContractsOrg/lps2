@@ -141,16 +141,34 @@ policy. The export then stops, and it does not write an incorrect file.
 | In Ponens | In Logical English for LPS |
 |---|---|
 | a step of a trace (an action) | the events `step 3 is a Deploy`, `step 3 shows "tested"`, `step 3 ends`, in that sequence, at times 6 and 7 |
-| a kind of action (`Deploy`, `EditFile`) | `step S was a Deploy`, a fluent that is true from the step forward |
-| a sign of a step (`tested`, `high_stakes_path`) | `step S has shown "tested"`, which the code of Ponens calculates when the translator reads the trace |
-| an artifact and its lineage (`derived_from`) | `artifact A derived from artifact B`, `artifact A was made by step S` |
-| `G(φ)`, at each step | a law *when step a step ends … then the policy P is broken at step the step*, examined when each step ends; when φ looks forward (`F`, `X`, `U`), examined when the session ends |
+| a kind of action (`Deploy`, `EditFile`) | `step S1 was a Deploy`, a fluent that is true from the step forward |
+| a sign of a step (`tested`, `high_stakes_path`) | `step S1 has shown "tested"`, which the code of Ponens calculates when the translator reads the trace |
+| an artifact and its lineage (`derived_from`) | `artifact X derived from artifact Y`, `artifact X was made by step S1` |
+| `G(φ)`, at each step | a law *when step S1 ends … then the policy P is broken at step S1*, examined when each step ends; when φ looks forward (`F`, `X`, `U`), examined when the session ends |
 | `P(φ)`, `P_chain(φ)`, `P_target(φ)`, `φ S_last ψ`, `φ S ψ` | a condition with a name, for example *an earlier step in its chain is a SystemRequirement*, which a rule about the steps that ended defines |
 | `F(φ)`, `X(φ)`, `φ U ψ` | a condition with a name about the later steps, read at the end of the session |
 | `count(…) ≤ 20`, `∀ r ∈ residuals . …` | a count of the steps, or a condition on each item of a collection |
 | the eight policies that Ponens decides with its own code, by name (`data_flow_integrity`, `generated_tests_require_decomposition`, …) | a law that does the same as that code, written by hand one time |
 
 A fluent is a fact that can change with time. Each condition with a name is a rule.
+
+The rules name the steps `S1`, `S2` and `S3`, a kind `K`, a file `F` and the
+artifacts `X`, `Y` and `Z`. In Logical English, a short name in capital letters is
+a variable. Thus `step S1 was a Deploy` is true of each step that was a `Deploy`, and
+`S2 < S1` means that step `S2` came before step `S1`. An example is the policy
+*approval before deploy*, `G(Deploy → P UserApproval)`:
+
+```
+step S1 meets "an earlier step is a UserApproval" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 was a UserApproval at the time.
+
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step is a UserApproval"
+then the policy approval_before_deploy is broken at step S1.
+```
 You can read this rule and ask questions about it. The *Why* explanation of a breach
 names the condition that was not satisfied, and the step and the fact.
 

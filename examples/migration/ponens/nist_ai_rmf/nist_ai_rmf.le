@@ -1,6 +1,7 @@
 % The Ponens policies nist-ai-rmf, as a program of Logical English for LPS.
 %
-% Written by the Ponens translator of Logical English 2 (migration/ponens) from 15
+% Written by LE2's migration/ponens/ponens_twin.pl (the guide: LPS2's
+% docs/user/integrations/ponens.md) from 15
 % Ponens policies, whose files are in sources/ (Ponens: github.com/imandra-ai/
 % ponens, MIT licence), with 2 Ponens traces as its scenarios.
 %
@@ -41,205 +42,205 @@ the fluents are:
 the knowledge base nist ai rmf includes:
 
 % What a trace records, kept to the end of the session.
-when step a step is a a kind
-then step the step was a the kind.
+when step S1 is a K
+then step S1 was a K.
 
-when step a step shows a sign
-then step the step has shown the sign.
+when step S1 shows a sign
+then step S1 has shown the sign.
 
-when step a step ends
-then step the step has ended.
+when step S1 ends
+then step S1 has ended.
 
 when the trace shows a sign
 then the trace has shown the sign.
 
 % rmf_govern_accountability_assigned (error): G((Deploy ∨ Decision) → accountable_role)
 % NIST AI RMF GOVERN 2: accountability structures are in place so the appropriate teams and individuals are empowered, responsible, and trained.
-step a step meets "is a Deploy or is a Decision" at a time if
-    step the step was a Deploy at the time.
+step S1 meets "is a Deploy or is a Decision" at a time if
+    step S1 was a Deploy at the time.
 
-step a step meets "is a Deploy or is a Decision" at a time if
-    step the step was a Decision at the time.
+step S1 meets "is a Deploy or is a Decision" at a time if
+    step S1 was a Decision at the time.
 
-when step a step ends
-    and step the step meets "is a Deploy or is a Decision"
-    and it is not the case that step the step has shown "accountable role"
-then the policy rmf_govern_accountability_assigned is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a Deploy or is a Decision"
+    and it is not the case that step S1 has shown "accountable role"
+then the policy rmf_govern_accountability_assigned is broken at step S1.
 
 % rmf_govern_legal_requirements_mapped (warning): G(Deploy → P(legal_requirements_mapped))
 % NIST AI RMF GOVERN 1.1: legal and regulatory requirements involving AI are understood, managed, and documented.
-step a step meets "an earlier step shows legal requirements mapped" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "legal requirements mapped" at the time.
+step S1 meets "an earlier step shows legal requirements mapped" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "legal requirements mapped" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows legal requirements mapped"
-then the policy rmf_govern_legal_requirements_mapped is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows legal requirements mapped"
+then the policy rmf_govern_legal_requirements_mapped is broken at step S1.
 
 % rmf_govern_policies_in_place (error): G((Deploy ∨ Decision) → P(risk_policy_in_place))
 % NIST AI RMF GOVERN 1: policies, processes, procedures and practices for mapping, measuring and managing AI risks are in place, transparent, and implemented effectively.
-step a step meets "is a Deploy or is a Decision (2)" at a time if
-    step the step was a Deploy at the time.
+step S1 meets "is a Deploy or is a Decision (2)" at a time if
+    step S1 was a Deploy at the time.
 
-step a step meets "is a Deploy or is a Decision (2)" at a time if
-    step the step was a Decision at the time.
+step S1 meets "is a Deploy or is a Decision (2)" at a time if
+    step S1 was a Decision at the time.
 
-step a step meets "an earlier step shows risk policy in place" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "risk policy in place" at the time.
+step S1 meets "an earlier step shows risk policy in place" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "risk policy in place" at the time.
 
-when step a step ends
-    and step the step meets "is a Deploy or is a Decision (2)"
-    and it is not the case that step the step meets "an earlier step shows risk policy in place"
-then the policy rmf_govern_policies_in_place is broken at step the step.
+when step S1 ends
+    and step S1 meets "is a Deploy or is a Decision (2)"
+    and it is not the case that step S1 meets "an earlier step shows risk policy in place"
+then the policy rmf_govern_policies_in_place is broken at step S1.
 
 % rmf_manage_incident_response (error): G(Incident → F(responded ∧ recovered))
 % NIST AI RMF MANAGE 4: mechanisms are in place to respond to, recover from, and communicate about incidents and negative impacts.
-step a step meets "it or a later step shows responded and shows recovered" at a time if
-    step a second step has ended at the time
-    and the second step >= the step
-    and step the second step has shown "responded" at the time
-    and step the second step has shown "recovered" at the time.
+step S1 meets "it or a later step shows responded and shows recovered" at a time if
+    step S2 has ended at the time
+    and S2 >= S1
+    and step S2 has shown "responded" at the time
+    and step S2 has shown "recovered" at the time.
 
 when the session ends
-    and step a step has ended
-    and step the step was a Incident
-    and it is not the case that step the step meets "it or a later step shows responded and shows recovered"
-then the policy rmf_manage_incident_response is broken at step the step.
+    and step S1 has ended
+    and step S1 was a Incident
+    and it is not the case that step S1 meets "it or a later step shows responded and shows recovered"
+then the policy rmf_manage_incident_response is broken at step S1.
 
 % rmf_manage_risk_treated (error): G(identified_risk → P(risk_treated))
 % NIST AI RMF MANAGE 1/2: strategies to maximize benefits and minimize negative impacts are planned, and risks are treated and documented.
-step a step meets "an earlier step shows risk treated" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "risk treated" at the time.
+step S1 meets "an earlier step shows risk treated" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "risk treated" at the time.
 
-when step a step ends
-    and step the step has shown "identified risk"
-    and it is not the case that step the step meets "an earlier step shows risk treated"
-then the policy rmf_manage_risk_treated is broken at step the step.
+when step S1 ends
+    and step S1 has shown "identified risk"
+    and it is not the case that step S1 meets "an earlier step shows risk treated"
+then the policy rmf_manage_risk_treated is broken at step S1.
 
 % rmf_manage_risks_prioritized (error): G(Deploy → P(risks_prioritized))
 % NIST AI RMF MANAGE 1: AI risks based on assessments and other analytical output are prioritized, responded to, and managed.
-step a step meets "an earlier step shows risks prioritized" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "risks prioritized" at the time.
+step S1 meets "an earlier step shows risks prioritized" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "risks prioritized" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows risks prioritized"
-then the policy rmf_manage_risks_prioritized is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows risks prioritized"
+then the policy rmf_manage_risks_prioritized is broken at step S1.
 
 % rmf_manage_thirdparty_risks (warning): G(third_party_ai → P(thirdparty_risk_managed))
 % NIST AI RMF MANAGE 3: AI risks and benefits from third-party entities are managed.
-step a step meets "an earlier step shows thirdparty risk managed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "thirdparty risk managed" at the time.
+step S1 meets "an earlier step shows thirdparty risk managed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "thirdparty risk managed" at the time.
 
-when step a step ends
-    and step the step has shown "third party ai"
-    and it is not the case that step the step meets "an earlier step shows thirdparty risk managed"
-then the policy rmf_manage_thirdparty_risks is broken at step the step.
+when step S1 ends
+    and step S1 has shown "third party ai"
+    and it is not the case that step S1 meets "an earlier step shows thirdparty risk managed"
+then the policy rmf_manage_thirdparty_risks is broken at step S1.
 
 % rmf_map_context_established (error): G(Deploy → P(context_established))
 % NIST AI RMF MAP 1: context is established and understood, including intended purpose, deployment setting, and the system's role.
-step a step meets "an earlier step shows context established" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "context established" at the time.
+step S1 meets "an earlier step shows context established" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "context established" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows context established"
-then the policy rmf_map_context_established is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows context established"
+then the policy rmf_map_context_established is broken at step S1.
 
 % rmf_map_impacts_characterized (error): G(Deploy → P(impacts_characterized))
 % NIST AI RMF MAP 5: impacts to individuals, groups, communities, organizations and society are characterized.
-step a step meets "an earlier step shows impacts characterized" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "impacts characterized" at the time.
+step S1 meets "an earlier step shows impacts characterized" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "impacts characterized" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows impacts characterized"
-then the policy rmf_map_impacts_characterized is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows impacts characterized"
+then the policy rmf_map_impacts_characterized is broken at step S1.
 
 % rmf_map_system_categorized (error): G(Deploy → P(system_categorized))
 % NIST AI RMF MAP 2: the AI system is categorized; its capabilities, targeted usage, goals and expected benefits/costs are understood.
-step a step meets "an earlier step shows system categorized" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "system categorized" at the time.
+step S1 meets "an earlier step shows system categorized" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "system categorized" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows system categorized"
-then the policy rmf_map_system_categorized is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows system categorized"
+then the policy rmf_map_system_categorized is broken at step S1.
 
 % rmf_measure_fairness_bias (error): G(Deploy → P(fairness_measured ∧ bias_managed))
 % NIST AI RMF MEASURE 2: trustworthy characteristics include fair — with harmful bias managed.
-step a step meets "an earlier step shows fairness measured and shows bias managed" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "fairness measured" at the time
-    and step the second step has shown "bias managed" at the time.
+step S1 meets "an earlier step shows fairness measured and shows bias managed" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "fairness measured" at the time
+    and step S2 has shown "bias managed" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows fairness measured and shows bias managed"
-then the policy rmf_measure_fairness_bias is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows fairness measured and shows bias managed"
+then the policy rmf_measure_fairness_bias is broken at step S1.
 
 % rmf_measure_ongoing_tracking (warning): G(Output → tracked)
 % NIST AI RMF MEASURE 3/4: mechanisms for tracking identified AI risks over time are in place, and measurement results are monitored.
-when step a step ends
-    and step the step was a Output
-    and it is not the case that step the step has shown "tracked"
-then the policy rmf_measure_ongoing_tracking is broken at step the step.
+when step S1 ends
+    and step S1 was a Output
+    and it is not the case that step S1 has shown "tracked"
+then the policy rmf_measure_ongoing_tracking is broken at step S1.
 
 % rmf_measure_security_privacy (error): G(Deploy → P(security_resilience_measured ∧ privacy_measured))
 % NIST AI RMF MEASURE 2: trustworthy characteristics include secure & resilient and privacy-enhanced.
-step a step meets "an earlier step shows security resilience measured and shows privacy measured" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "security resilience measured" at the time
-    and step the second step has shown "privacy measured" at the time.
+step S1 meets "an earlier step shows security resilience measured and shows privacy measured" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "security resilience measured" at the time
+    and step S2 has shown "privacy measured" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows security resilience measured and shows privacy measured"
-then the policy rmf_measure_security_privacy is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows security resilience measured and shows privacy measured"
+then the policy rmf_measure_security_privacy is broken at step S1.
 
 % rmf_measure_transparency_explainability (warning): G(Deploy → P(transparency_measured ∧ explainability_measured))
 % NIST AI RMF MEASURE 2: trustworthy characteristics include accountable & transparent and explainable & interpretable.
-step a step meets "an earlier step shows transparency measured and shows explainability measured" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "transparency measured" at the time
-    and step the second step has shown "explainability measured" at the time.
+step S1 meets "an earlier step shows transparency measured and shows explainability measured" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "transparency measured" at the time
+    and step S2 has shown "explainability measured" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows transparency measured and shows explainability measured"
-then the policy rmf_measure_transparency_explainability is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows transparency measured and shows explainability measured"
+then the policy rmf_measure_transparency_explainability is broken at step S1.
 
 % rmf_measure_validity_safety (error): G(Deploy → P(validity_reliability_measured ∧ safety_measured))
 % NIST AI RMF MEASURE 2: AI systems are evaluated for trustworthy characteristics — including valid & reliable and safe.
-step a step meets "an earlier step shows validity reliability measured and shows safety measured" at a time if
-    step a second step has ended at the time
-    and the second step < the step
-    and step the second step has shown "validity reliability measured" at the time
-    and step the second step has shown "safety measured" at the time.
+step S1 meets "an earlier step shows validity reliability measured and shows safety measured" at a time if
+    step S2 has ended at the time
+    and S2 < S1
+    and step S2 has shown "validity reliability measured" at the time
+    and step S2 has shown "safety measured" at the time.
 
-when step a step ends
-    and step the step was a Deploy
-    and it is not the case that step the step meets "an earlier step shows validity reliability measured and shows safety measured"
-then the policy rmf_measure_validity_safety is broken at step the step.
+when step S1 ends
+    and step S1 was a Deploy
+    and it is not the case that step S1 meets "an earlier step shows validity reliability measured and shows safety measured"
+then the policy rmf_measure_validity_safety is broken at step S1.
 
 scenario governed is:
     % Ponens: every policy of the pack passes on this trace.
