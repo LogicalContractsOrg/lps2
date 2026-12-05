@@ -11,15 +11,19 @@
    underneath" — is the simplification blocks world was built to punish by hand
    and is easy for by machine.
 
-   Measured here, same machine, same program:
+   Measured here, same machine, same program (the `planner:` line that
+   `./lps run` prints; 2026-12-05, after the planning review made each state
+   cheaper to examine, docs/project/reviews/PlanningSpecialistReview.md):
 
-     ./lps run examples/start/blocks.lps --search greedy      0.4 s
-     ./lps run examples/start/blocks.lps                      5.3 s   (auto)
-     ./lps run examples/start/blocks.lps --search bfs        25.5 s
+     ./lps run examples/start/blocks.lps --search greedy      7 states,     34 ms
+     ./lps run examples/start/blocks.lps --search astar     143 states,  1,213 ms
+     ./lps run examples/start/blocks.lps --search bfs       617 states,  2,254 ms
+     ./lps run examples/start/blocks.lps                    (auto: BFS, within its budget)
 
-   and the gap is exponential in the number of blocks, not constant: at five
-   blocks BFS still wins on wall time, at seven it is sixty times slower, and
-   at nine it does not come back. `auto` pays the budgeted BFS first and then
+   (In September, before the review, the same three took 0.4 s, 5.3 s with
+   auto, and 25.5 s.) The gap is exponential in the number of blocks, not
+   constant. A* finds the same seven-move plan as BFS, the shortest, from a
+   quarter of the states. `auto` pays the budgeted BFS first and then
    switches, which is the price of not having to know in advance.
 
    The declarative goat (examples/start/goat_declarative.pl) is the other side of the

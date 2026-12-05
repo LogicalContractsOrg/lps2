@@ -29,6 +29,7 @@
       "title": "Other systems",
       "items": [
         {"path": "integrations/index", "title": "Other systems", "blurb": "The map of the systems LPS2 reads and writes — PDDL, Drools, Inform 7, Solidity, Daml, and the others through Logical English — and what the menus do with them.", "menu": "Other systems: import and export", "menuTip": "The map of the integrations with other systems, and a document for each, in a new tab", "landing": true},
+        {"path": "integrations/gallery", "title": "The Migration Gallery in LPS2", "blurb": "The systems whose programs run in LPS2 (Daml, Drools, Epilog games, L4 contracts, PDDL, Ponens, Solidity): what each translation was checked against, the result, an example to open and a video.", "menu": "Migration Gallery", "menuTip": "Each system whose programs LPS2 reads, with its test result, an example to open and a video, in a new tab"},
         {"path": "integrations/pddl", "title": "PDDL and LPS", "blurb": "Planning domains and problems as LPS programs, solved by LPS2's planner and checked."},
         {"path": "integrations/drools", "title": "Drools and LPS", "blurb": "DRL rule bases, through LPS2's own reader or the Logical English translator, and how the two differ."},
         {"path": "integrations/inform-7", "title": "Inform 7 and LPS", "blurb": "Inform 7 stories as interactive fiction in LPS: what maps onto what, and the traps."},

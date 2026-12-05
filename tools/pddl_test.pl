@@ -60,10 +60,16 @@ problem('rover-domain',     'rover-p2',     20, 7).
 %  quantifier (an intensional `goal_reached`).
 problem('lights-domain',    'lights-p1',    10, 6).
 problem('lights-domain',    'lights-p2',    8,  3).
-%  Last, and slowest by far: this one does not finish inside any budget worth
-%  waiting for, and saying so is the point of leaving it here (§12 of
-%  docs/user/overview/introducing-lps2-technical.md).
-problem('logistics-domain', 'logistics-p1', 30, unknown).
+%  Last, and slowest by far. Before the planning specialist's review
+%  (docs/project/reviews/PlanningSpecialistReview.md) it did not finish in
+%  forty minutes; it now finishes with greedy search in about two and a half
+%  minutes, and a plan of 30 steps needs a horizon above 20.
+problem('logistics-domain', 'logistics-p1', 40, unknown).
+
+%  The search each problem is run with: `auto`, except where breadth-first
+%  search can only waste its budget.
+search_for('logistics-p1', greedy) :- !.
+search_for(_, auto).
 
 main :- run(all).
 
@@ -75,15 +81,25 @@ run(Which) :-
 	include(==(ok), CRs, COks),
 	length(CRs, CN), length(COks, CNOk),
 	format('=== ~w/~w translation checks ===~n~n', [CNOk, CN]),
-	format('~w~t~22| ~w~t~38| ~w~t~46| ~w~t~54| ~w~n',
-	       ['domain', 'problem', 'steps', 'opt', 'validation']),
+	format('~w~t~22| ~w~t~38| ~w~t~46| ~w~t~52| ~w~t~58| ~w~t~68| ~w~t~78| ~w~n',
+	       ['domain', 'problem', 'search', 'steps', 'opt', 'expanded', 'ms', 'validation']),
 	findall(R, ( problem(D, P, H, Opt),
 		     ( Which == quick -> P \== 'logistics-p1' ; true ),
-		     run_one(D, P, H, Opt, R) ), Rs),
+		     search_for(P, Se),
+		     run_one(D, P, H, Se, Opt, R) ), Rs),
 	include(==(ok), Rs, Oks),
 	length(Rs, N), length(Oks, NOk),
 	format('~n=== ~w/~w plans validated ===~n', [NOk, N]),
-	( NOk =:= N, CNOk =:= CN -> true ; halt(1) ).
+	%  The review's point 8: optimality as a test, not only a column. A* on
+	%  h_max must return the known shortest plan wherever one is known.
+	format('~nA* (search(astar)) against the known shortest plans:~n', []),
+	findall(R, ( problem(D, P, H, Opt), Opt \== unknown,
+		     run_one(D, P, H, astar, Opt, R0),
+		     ( R0 == ok -> R = ok ; R = failed ) ), ARs),
+	include(==(ok), ARs, AOks),
+	length(ARs, AN), length(AOks, ANOk),
+	format('~n=== ~w/~w shortest plans found by A* ===~n', [ANOk, AN]),
+	( NOk =:= N, CNOk =:= CN, ANOk =:= AN -> true ; halt(1) ).
 
 run_check(Name, Goal, R) :-
 	(   catch(Goal, E, ( print_message(error, E), fail ))
@@ -200,6 +216,33 @@ check('an action with no precondition is not forbidden', (
 	findall(C, member(t(d_pre([happens(_, _, _)|C]), _), Ts0), Cs),
 	Cs = [[not(of_type(_, object))]],          % only the generator of its parameter
 	plan_for_problem(DF, PF, 3, Plan), Plan == [[light(c)]] )).
+check('an unsupported requirement is named once, before the sections it brings', (
+	scratch_pair(costs,
+"(define (domain costs) (:requirements :strips :action-costs)
+  (:predicates (at ?x)) (:functions (total-cost))
+  (:action hop :parameters (?a ?b) :precondition (at ?a)
+    :effect (and (not (at ?a)) (at ?b) (increase (total-cost) 1))))",
+"(define (problem costs-1) (:domain costs) (:objects a b)
+  (:init (at a) (= (total-cost) 0)) (:goal (at b)) (:metric minimize (total-cost)))", DF, PF),
+	pddl_to_internal(DF, PF, _, Ds),
+	diag_mentions(Ds, 'requirement :action-costs'),
+	\+ diag_mentions(Ds, 'requirement :strips') )).
+check('greedy search solves a problem with a negative goal (lights-p1)', (
+	planning('lights-domain', DF), planning('lights-p1', PF),
+	plan_for_problem(DF, PF, 10, greedy, Plan, _),
+	pddl_plan_valid(DF, PF, Plan, valid) )).
+check('why not names the precondition that failed (blocks-p1, stack(d,a) at 3)', (
+	planning('blocks-domain', DF), planning('blocks-p1', PF),
+	pddl_to_internal(DF, PF, Terms0, _),
+	append(Terms0, [t((:- lps_engine(planning, [search(auto), horizon(10), max_concurrency(1)])), src(DF, 1, 0, pddl)),
+			t(maxTime(12), src(DF, 1, 0, pddl))], Terms),
+	lps_compile(terms(Terms), internal, [dc], Program, _),
+	lps_session_new(Program, [dc], S0),
+	lps_session_run(S0, end, S, _),
+	lps_session_explain(S, why_not(happened(stack(d, a)), 3), explanation(_, V, Tree)),
+	V == not_applicable,
+	Tree = node(_, _, [node(_, Words, _)|_]),
+	sub_atom(Words, _, _, _, 'holding(d) did not hold') )).
 check('the oracle refuses a step whose argument has the wrong type', (
 	planning('lights-domain', DF), planning('lights-p2', PF),
 	pddl_plan_valid(DF, PF, [[go(hall, 'wall-switch')]], V1), V1 \== valid,
@@ -209,30 +252,45 @@ check('the oracle refuses a step whose disjunction is false', (
 	pddl_plan_valid(DF, PF, [[go(hall, kitchen)], [go(kitchen, study)]], V), V \== valid,
 	sub_atom(V, 0, _, _, 'step 2') )).
 
-run_one(D, P, H, Opt, Result) :-
+%	With `astar`, a plan longer than the known shortest one is a failure;
+%	with the other searches it is reported, not failed (it is a finding about
+%	the search, not about the translation).
+run_one(D, P, H, Search, Opt, Result) :-
 	atomic_list_concat(['examples/planning/', D, '.pddl'], DomainFile),
 	atomic_list_concat(['examples/planning/', P, '.pddl'], ProblemFile),
-	(   catch(plan_for_problem(DomainFile, ProblemFile, H, Plan), E,
+	(   catch(plan_for_problem(DomainFile, ProblemFile, H, Search, Plan, Stats), E,
 		  ( message_to_text(E, M), Plan = error(M) ))
 	->  true
 	;   Plan = none
 	),
 	(   Plan = error(Msg)
-	->  format('~w~t~22| ~w~t~38| ~w~n', [D, P, Msg]), Result = failed
+	->  format('~w~t~22| ~w~t~38| ~w~t~46| ~w~n', [D, P, Search, Msg]), Result = failed
 	;   Plan == none
-	->  format('~w~t~22| ~w~t~38| ~w~n', [D, P, 'no plan found']), Result = failed
+	->  format('~w~t~22| ~w~t~38| ~w~t~46| ~w~n', [D, P, Search, 'no plan found']), Result = failed
 	;   length(Plan, Steps),
 	    pddl_plan_valid(DomainFile, ProblemFile, Plan, Verdict),
 	    ( Opt == unknown -> OptS = '-' ; OptS = Opt ),
-	    format('~w~t~22| ~w~t~38| ~w~t~46| ~w~t~54| ~w~n', [D, P, Steps, OptS, Verdict]),
-	    ( Verdict == valid -> Result = ok ; Result = failed )
+	    (   is_dict(Stats) -> get_dict(expanded, Stats, E1), get_dict(ms, Stats, Ms)
+	    ;   E1 = '?', Ms = '?'
+	    ),
+	    format('~w~t~22| ~w~t~38| ~w~t~46| ~w~t~52| ~w~t~58| ~w~t~68| ~w~t~78| ~w~n',
+		   [D, P, Search, Steps, OptS, E1, Ms, Verdict]),
+	    (   Verdict \== valid
+	    ->  Result = failed
+	    ;   Search == astar, Opt \== unknown, Steps =\= Opt
+	    ->  Result = failed
+	    ;   Result = ok
+	    )
 	).
 
 plan_for_problem(DomainFile, ProblemFile, H, Plan) :-
+	plan_for_problem(DomainFile, ProblemFile, H, auto, Plan, _).
+
+plan_for_problem(DomainFile, ProblemFile, H, Search, Plan, Stats) :-
 	pddl_to_internal(DomainFile, ProblemFile, Terms0, _),
 	MT is H + 4,
 	append(Terms0,
-	       [t((:- lps_engine(planning, [search(auto), horizon(H), max_concurrency(1)])),
+	       [t((:- lps_engine(planning, [search(Search), horizon(H), max_concurrency(1)])),
 		  src(DomainFile, 1, 0, pddl)),
 		t(maxTime(MT), src(DomainFile, 1, 0, pddl))],
 	       Terms),
@@ -241,6 +299,7 @@ plan_for_problem(DomainFile, ProblemFile, H, Plan) :-
 	lps_session_new(Program, [dc], S0),
 	lps_session_run(S0, end, _S, Trace),
 	findall(Items, ( member(stage(events, C, Items), Trace), Items \== [], C > 1 ), Plan),
+	( member(plan_stats(Stats), Trace) -> true ; Stats = none ),
 	Plan \== [].
 
 message_to_text(E, S) :- format(string(S), '~q', [E]).

@@ -175,6 +175,7 @@ files in the `sources/` folder. This folder is adjacent to the program.
 
 ## See also
 
+- [The Migration Gallery in LPS2](gallery.md): for each system, what its translation was checked against, the result, an example to open and a video.
 - [Logical English for LPS](../reference/le-for-lps.md), [the language reference](../reference/lps.md), [using the editor](../guide/ide.md).
 - [Introducing LPS2, part four: other languages, in and out](../overview/introducing-lps2.md#part-four--other-languages-in-and-out).
 - In the Logical English IDE: [other systems: importing and exporting](https://le2.logicalcontracts.com/docs/user/integrations/index).

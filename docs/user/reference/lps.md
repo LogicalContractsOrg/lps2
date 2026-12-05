@@ -788,11 +788,11 @@ trace of a run with a plan is an ordinary LPS trace.
 |---|---|---|
 | `horizon(N)` | 12 | the longest plan, in cycles |
 | `max_concurrency(N)` | 3 | the maximum number of actions in one cycle |
-| `search(S)` | `auto` | `bfs`, `greedy` or `auto` — refer to the text below |
-| `nodes(N)` | 250 | the number of states that breadth-first search can examine before `auto` changes the search |
+| `search(S)` | `auto` | `bfs`, `greedy`, `astar` or `auto` — refer to the text below |
+| `nodes(N)` | 1000 | the number of states that breadth-first search can examine before `auto` changes the search |
 | `on_plan_failure(P)` | `replan` | `replan` or `reactive`, for when the plan stops agreeing with what occurs |
 
-**There are two searches.**
+**There are three searches.**
 
 `bfs` is breadth-first search. The planner tries each plan of one cycle, then
 each plan of two cycles, and so on. If a plan exists within the horizon,
@@ -804,20 +804,45 @@ breadth-first search increases very quickly when plans become longer. At
 approximately twelve steps, the search is no longer practical.
 
 `greedy` is greedy best-first search. Greedy search gives a score to a state.
-To get the score, it solves an easier version of the problem, where no action
-ever cancels anything. Then it counts how many rounds that easier problem needs
-to get to each goal. The score is not exact. Thus the plan is possibly not the
-shortest. But the search is much faster when there are many states. Greedy
-search also finds dead ends. If the easier problem has no solution from a
-state, the real problem also has no solution from that state. Thus the search
-stops work on that state. It does not only give the state a low rank.
+To get the score, it solves an easier version of the problem. In the easier
+problem, no action ever cancels anything, and an action needs only the facts
+that its preconditions ask for, not the absence of facts. Then the search
+counts how many rounds that easier problem needs to get to each goal, and adds
+the counts. The score is not exact. Thus the plan is possibly not the shortest.
+But the search is much faster when there are many states. Greedy search also
+finds dead ends. If the easier problem has no solution from a state, the real
+problem also has no solution from that state. Thus the search stops work on
+that state. It does not only give the state a low rank. A goal with `not`, and
+a goal that is an intensional fluent, do not count in the score, and they never
+make a state a dead end.
+
+`astar` is A\* search (say "A star"). It uses the same easier problem, but its
+score of a state is the number of rounds to the goal that the easier problem
+needs *last*, not the sum. That score is never larger than the number of cycles
+that are really necessary. Thus A\* search finds **the shortest** plan, as
+breadth-first search does. But it looks at many fewer states. Use `astar` when
+you want a shortest plan that is too long for breadth-first search.
 
 `auto` is the default. It starts with breadth-first search, and it gives that
 search the number of states that `nodes(N)` sets. If breadth-first search uses
 all those states, `auto` changes to greedy search.
-`examples/start/blocks.lps` compares the two searches on the same problem:
-seven blocks and seven moves. One search takes 0.4 seconds and the other takes
-25 seconds.
+`examples/start/blocks.lps` compares the searches on the same problem: seven
+blocks and seven moves. Greedy search finds the plan after it examines 7
+states. A\* search examines 143 states, and breadth-first search examines 617.
+
+**What the planner did.** After a run, the status line of the editor tells the
+length of the plan, the search that found it, and the number of states that
+the search examined. Put the pointer on the status line to see also the number
+of states that the search generated and the time. On the command line,
+`./lps run` and `./lps pddl` print the same facts on a line that starts with
+`planner:` or `;`.
+
+**Why an action did not occur.** Right-click an action on the timeline, and
+ask why a different action did not occur at a cycle. If a precondition of that
+action did not hold at the start of the cycle, the answer says so. It names the
+denial and gives each condition with its value, for example
+`holding(d) did not hold`. If the plan does the action at a different cycle,
+the answer says that too.
 
 You can also give the options on the command line. There, they replace the
 directive in the file:

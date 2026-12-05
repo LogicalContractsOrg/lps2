@@ -479,8 +479,13 @@ why_not_reasons(P, Trace, A, T, Verdict, Reasons) :-
 	findall(N, refused_node(P, Trace, A, Cycle, N), Refused),
 	findall(N, blocked_node(P, Trace, A, Cycle, N), Blocked),
 	findall(N, prospective_node(P, Trace, A, Cycle, N), Prospective),
+	findall(N, precondition_node(P, Trace, A, Cycle, N), NotApplicable0),
+	uniq(NotApplicable0, NotApplicable),
 	(   scheduled_elsewhere(Trace, A, Cycle, Node)
-	->  Verdict = scheduled_for_another_cycle, Reasons = [Node]
+	->  (   NotApplicable \== []
+	    ->	Verdict = not_applicable, append(NotApplicable, [Node], Reasons)
+	    ;	Verdict = scheduled_for_another_cycle, Reasons = [Node]
+	    )
 	;   member(no_plan_found(_, Achieve, H), Trace)
 	->  Verdict = no_plan_found,
 	    format(atom(NL), 'no plan was found within horizon ~w', [H]),
@@ -492,6 +497,8 @@ why_not_reasons(P, Trace, A, T, Verdict, Reasons) :-
 	->  Verdict = blocked_by_denial, Reasons = Blocked
 	;   Prospective \== []
 	->  Verdict = rejected_by_prospective_constraint, Reasons = Prospective
+	;   NotApplicable \== []
+	->  Verdict = not_applicable, Reasons = NotApplicable
 	;   \+ goal_existed(Trace, A)
 	->  Verdict = no_goal_created,
 	    Reasons = [node('no rule instance ever created a goal for it',
@@ -502,6 +509,70 @@ why_not_reasons(P, Trace, A, T, Verdict, Reasons) :-
 			     being blocked or rejected — the engine simply never had to \c
 			     commit it', [])]
 	).
+
+/* "Could it have happened then?" — the question a planning user asks, and
+   the review's point 6 (docs/project/reviews/PlanningSpecialistReview.md).
+   An action that nothing tried to do has no record of being blocked, so the
+   answer is worked out: an applicability denial of the action whose
+   conditions all held in the recorded state at the start of the action
+   (cycle T-1 for an action that would end at T). It names the denial, with
+   the values it compared, and its line. A condition on an intensional
+   fluent is not recomputed from the trace, so such a denial is never
+   claimed: no answer is better than a guessed one.
+*/
+precondition_node(P, Trace, A, Cycle, node(L, D, Kids)) :-
+	p_d_pre(P, Conds0),
+	copy_term(Conds0, Conds),
+	%  include/3, not findall/3: a copy of the action would not share its
+	%  variables with the conditions.
+	include(is_happens, Conds, [happens(A2, _, _)]),
+	\+ A2 \= A,
+	A2 = A,
+	exclude(is_happens, Conds, Rest),
+	Rest \== [],
+	catch(forall_held(P, Trace, Cycle, Rest), intensional, fail),
+	format(atom(L), 'it could not happen then: in the state at cycle ~w, a constraint on it held', [Cycle]),
+	maplist(condition_words, Rest, Words),
+	atomic_list_concat(Words, '; ', D),
+	denial_source_nodes(P, Conds0, Kids).
+
+is_happens(happens(_, _, _)).
+
+%	"holding(d) did not hold", "on('strip-light') held", "door(hall,kitchen)
+%	is false": each condition of the denial, as it was found.
+condition_words(holds(not(F), _), W) :- !, qt(F, Q), format(atom(W), '~w did not hold', [Q]).
+condition_words(holds(F, _), W) :- !, qt(F, Q), format(atom(W), '~w held', [Q]).
+condition_words(not(G), W) :- !, qt(G, Q), format(atom(W), '~w is false', [Q]).
+condition_words(G, W) :- qt(G, Q), format(atom(W), '~w is true', [Q]).
+
+%	A conjunction: the bindings of one condition are seen by the next.
+forall_held(_, _, _, []).
+forall_held(P, Trace, Cycle, [C|Cs]) :-
+	cond_held(P, Trace, Cycle, C),
+	forall_held(P, Trace, Cycle, Cs).
+
+cond_held(P, Trace, Cycle, holds(not(F), _)) :- !,
+	\+ fact_held(P, Trace, Cycle, F).
+cond_held(P, Trace, Cycle, holds(F, _)) :- !,
+	fact_held(P, Trace, Cycle, F).
+cond_held(P, _, _, not(G)) :- !,
+	\+ timeless_true(P, G).
+cond_held(P, _, _, G) :-
+	timeless_true(P, G).
+
+fact_held(P, Trace, Cycle, L) :- is_list(L), !,
+	forall_held(P, Trace, Cycle, L).
+fact_held(P, Trace, Cycle, F) :-
+	(   p_fluent(P, F)
+	->  (   p_intensional(P, F)
+	    ->	throw(intensional)
+	    ;	trace_stage(Trace, fluents, Cycle, Items),
+		member(F, Items)
+	    )
+	;   timeless_true(P, F)
+	).
+
+timeless_true(P, G) :- catch(p_call(P, G), _, fail).
 
 %	The commonest honest answer under planning mode: the action is in the
 %	plan, just not for this cycle.

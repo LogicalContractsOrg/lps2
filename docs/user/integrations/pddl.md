@@ -1,6 +1,6 @@
 # PDDL and LPS
 
-*Kind: integration guide · Audience: users · Status: current (2026-09-16)*
+*Kind: integration guide · Audience: users · Status: current (2026-12-05)*
 
 PDDL is the Planning Domain Definition Language. PDDL is the standard language of
 automated planning and of the International Planning Competition. A PDDL program has
@@ -64,6 +64,13 @@ Then do these steps:
 1. Click **Run**.
 2. Look at the **Timeline** pane. It shows the actions.
 3. Look at the **Changes** pane. It shows what each action did.
+4. Look at the status line, at the top. It tells the length of the plan, the
+   search that found it, and the number of states that the search examined.
+5. Right-click an action on the timeline. A box opens. In the row **and why**,
+   select **did not happen** and type a different action. In the field **at
+   cycle**, type the cycle. Click **Why not?**. If a precondition of that action
+   did not hold, the answer names the precondition and its value, for example
+   `holding(d) did not hold`.
 
 The planner looks for a plan. Then the usual cycle of LPS does the plan, one action
 in each cycle, from cycle 2. **View ▸ The original this was converted from** shows
@@ -95,6 +102,7 @@ files after the conversion.
 
 ```
 ; plan for examples/planning/blocks-p1.pddl (6 steps)
+; plan of 6 steps, by breadth-first search, within its budget; 107 states expanded, 124 generated, 48 ms
 0: (pick-up b)
 1: (stack b a)
 2: (pick-up c)
@@ -104,19 +112,25 @@ files after the conversion.
 ; VALIDATION: valid
 ```
 
-The command writes the plan in the plan format of PDDL. The simulator then examines
-the plan. The command stops with status 1 when it finds no plan. It also stops with
+The command writes the plan in the plan format of PDDL. The second line tells which
+search found the plan, how many states it examined (expanded) and kept (generated),
+and the time. The simulator then examines the plan. The command stops with status 1 when it finds no plan. It also stops with
 status 1 when the plan that it found is not correct. You can set the options of the
 planner with flags:
 
 | Flag | Default | Meaning |
 |---|---|---|
 | `--horizon N` | 20 | the longest plan, in cycles |
-| `--search bfs\|greedy\|auto` | `auto` | the search method; refer to [Planning](../reference/lps.md#14-planning) |
+| `--search bfs\|greedy\|astar\|auto` | `auto` | the search method; refer to [Planning](../reference/lps.md#14-planning) |
 | `--max-time N` | horizon + 4 | the `maxTime` of the program |
 
+When the command finds no plan, it tells the horizon that it used, and suggests a
+larger one. Usually, a search that finds no plan stopped at the horizon. It did not
+prove that no plan exists.
+
 Before the plan, the command prints a warning for each part of the PDDL that it did
-not translate. The warnings go to the error channel, standard error. They do not go
+not translate. A requirement in `:requirements` that the translation does not
+support, for example `:action-costs`, gets one warning with its name. The warnings go to the error channel, standard error. They do not go
 into the plan.
 
 ### What the converted program looks like
@@ -236,12 +250,19 @@ The simulator itself calculates the truth of the PDDL formulas. It knows `and`, 
 `not`, `imply`, `exists` and `forall` over the objects of the problem. It also knows
 `=`, the types of the arguments of an action, and conditional and universal effects.
 
-These are the current results for `examples/planning/`. The planner finds a correct
-plan for thirteen of the fourteen problems. Twelve of those plans are the shortest
-known plans. For `gripper-p1`, the plan is correct and has 15 steps, but 11 steps
-are possible. The reason is that the search changed to greedy. `logistics-p1` never
-ends. After more than forty minutes, the planner still looks for a plan. This is
-much longer than a reasonable wait.
+These are the current results for `examples/planning/` (`tools/pddl_test.pl`,
+2026-12-05). The planner finds a correct plan for all fourteen problems. A shortest
+plan is known for twelve problems, and with the default search (`auto`) the planner
+finds a shortest plan for all twelve. A\* search (`astar`) also finds a shortest plan
+for all twelve, and the test fails if it does not. Each of the thirteen smaller
+problems takes less than two seconds. `logistics-p1` needs greedy search and a
+horizon of 40. Then it gets a correct plan of 30 steps in about three minutes. A\*
+search on `logistics-p1` found no plan in 25 minutes. No shortest plan is known for
+`logistics-p1` and `gripper-p2`.
+
+Before a review of the planner on 2026-12-05
+(`docs/project/reviews/PlanningSpecialistReview.md`), `gripper-p1` took 26 seconds
+and got a plan of 15 steps, and `logistics-p1` did not end in forty minutes.
 
 ## Traps
 
@@ -289,16 +310,22 @@ much longer than a reasonable wait.
   longer than that. Then the planner finds no plan. To correct this, make
   `horizon(…)` larger in the `lps_engine` directive. Make `maxTime` larger at the
   same time (`maxTime` must be larger than the length of the plan). The test runs
-  `gripper-p2` with a horizon of 30.
+  `gripper-p2` with a horizon of 30, and `logistics-p1` with a horizon of 40.
 - **Plans are sequential.** `max_concurrency(1)` gives one action in each cycle, as
   in PDDL. LPS can do more than one action in one cycle. A larger `max_concurrency`
   can make a run shorter. But then the plan becomes a list of sets of actions. A list
   of sets is not a PDDL plan.
 - **Large problems are slow.** The breadth-first search becomes very much larger
-  when plans become longer. The greedy search is also possibly not quick.
-  `logistics-p1` never ends. When `auto` uses its time in the breadth-first search,
-  try `search(greedy)`. Then expect plans that are correct but possibly not
-  shortest.
+  when plans become longer. A\* search examines fewer states, but it calculates a
+  score for each state, and the score takes time. The greedy search is the
+  fastest, but its plans are possibly not shortest. `logistics-p1` takes about
+  three minutes with greedy search. A planner made only for PDDL takes less than
+  a second for the same problem. The LPS planner calculates its scores with the
+  same engine that runs every LPS program, and that engine is not made for this
+  work.
+- **Action costs are not used.** A domain with `:action-costs` gets a warning,
+  and the planner ignores the costs. The plan is a plan with the fewest steps
+  (with `bfs` or `astar`), not a plan of least cost.
 - **The conversion is a copy, not a link.** When you edit the converted program, the
   PDDL does not change. To use a change in the PDDL, you must open the PDDL again.
 - **The server finds the problem file from its text.** The server thinks that a file

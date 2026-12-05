@@ -1243,7 +1243,12 @@ async function compileLe(pair, maxTime = null) {
 //  "success" and only one of them is finished.
 function describeRun(r) {
   const secs = r.ms == null ? '' : `  ·  ${r.ms < 1000 ? r.ms + ' ms' : (r.ms / 1000).toFixed(1) + ' s'}`;
-  return `${r.status} after ${r.cycle} cycles${r.reason ? '  ·  ' + r.reason : ''}${secs}`;
+  //  A planning program also says what the planner did, briefly ("plan: 6
+  //  steps, breadth-first search, 84 states"); the whole sentence, with the
+  //  states generated and the time, is the status line's tooltip.
+  const plan = r.planner_short ? `  ·  ${r.planner_short}` : '';
+  state.planTip = r.planner || '';
+  return `${r.status} after ${r.cycle} cycles${r.reason ? '  ·  ' + r.reason : ''}${secs}${plan}`;
 }
 
 /*  A run that did not succeed is a run with a first bad cycle, and finding it
@@ -3345,6 +3350,7 @@ function makeDockSplitters() {
 export function setStatus(msg, cls) {
   const s = $('status');
   s.textContent = msg;
+  s.title = (state.planTip && msg === state.lastRun) ? state.planTip : '';
   s.classList.remove('has-errors', 'has-warnings');
   if (cls) s.classList.add(cls);
 }

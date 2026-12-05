@@ -245,7 +245,7 @@ observations, and on nothing more.
 | | LPS1 | LPS2 |
 |---|---|---|
 | **Language** | reactive rules, causal laws, constraints, composite events, intensional fluents | the same, and also `achieve` and `display3d/2` |
-| **Planning** | goal reduction; `prospectively` to look ahead | `achieve`, with a breadth-first search or a greedy best-first search, or the system selects one of the two; a set of actions in each cycle; a new plan when a plan fails |
+| **Planning** | goal reduction; `prospectively` to look ahead | `achieve`, with a breadth-first search, a greedy best-first search or an A\* search, or the system selects one; a set of actions in each cycle; a new plan when a plan fails |
 | **Explanation** | — | a record of how the engine got each conclusion, kept for each run; five types of question; four different answers to *why not* |
 | **What if** | — | `lps_session_fork/2`, approximately 5 microseconds; `what_if` compares two runs |
 | **Running without end** | yes, with real-time options | yes; events can also arrive over the network while the program runs, and each channel can send only some events; the system keeps only a limited history |
@@ -578,6 +578,13 @@ lights-domain          lights-p2       3       3       valid
 logistics-domain       logistics-p1    …still searching…
 ```
 
+*That was the table of September 2026. The table of 2026-12-05, after a review of the
+planner (`docs/project/reviews/PlanningSpecialistReview.md`), is in
+[PDDL and LPS](../integrations/pddl.md#how-plans-are-checked): all fourteen problems
+get a correct plan, `gripper-p1` gets its shortest plan of 11 steps, and
+`logistics-p1` gets a plan of 30 steps in about three minutes. The text below
+tells the state of September.*
+
 The planner solves thirteen of the fourteen problems, and the checker accepts these
 thirteen plans. Twelve of the thirteen plans are the shortest possible. (`lights`
 was added later. It tests negative goals, goals with "or", quantifiers, conditional
@@ -813,10 +820,11 @@ demonstration reported a success that did not really occur.
   problem, change the theme.
 - **`prospectiveGoat2` is 2.4 times slower than LPS1** (§3). All the other programs
   are faster.
-- **PDDL plans are not always the shortest** on problems similar to gripper. The
-  search for the logistics domain continued after forty minutes (§12). The planner
-  causes this limit, not the translation. Thus `tools/pddl_test.pl` also does not
-  stop.
+- **The planner is slow on large PDDL problems.** Since 2026-12-05, all fourteen
+  PDDL problems get a correct plan, and the twelve whose shortest plan is known get
+  it. But `logistics-p1` takes about three minutes with greedy search, where a
+  planner made for PDDL takes less than a second (§12). The planner calculates
+  its scores with the general engine of LPS.
 - **Ways in that nobody tried**: Jason, DECLARE/BPMN, behaviour trees.
 - **Industrial control** is only a plan on paper (§15).
 - **`conformance_report.md`** contains the numbers of LPS1 itself. The project keeps

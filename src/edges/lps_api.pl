@@ -1634,8 +1634,17 @@ operation("run", Dict, Reply) :- !,
 	format(string(StatusS), '~w', [Status]),
 	Ms is round((T1 - T0) * 1000),
 	stop_phrase(S, Status, Reason),
-	Reply = _{ok: true, session: Id, status: StatusS, cycle: Time,
-		  ms: Ms, reason: Reason, output: Written}.
+	Reply0 = _{ok: true, session: Id, status: StatusS, cycle: Time,
+		  ms: Ms, reason: Reason, output: Written},
+	%  A planning program's run says what the planner did: the plan's length,
+	%  the search and the states it expanded (the planning review's point 5).
+	(   lps_session_trace(S, Trace),
+	    catch(lps_planner:plan_summary(Trace, PlanText), _, fail),
+	    catch(lps_planner:plan_summary_short(Trace, ShortText), _, fail)
+	->  atom_string(PlanText, PlanS), atom_string(ShortText, ShortS),
+	    Reply = Reply0.put(_{planner: PlanS, planner_short: ShortS})
+	;   Reply = Reply0
+	).
 operation("state", Dict, Reply) :- !,
 	session_of(Dict, _, S),
 	lps_session_state(S, Fluents),

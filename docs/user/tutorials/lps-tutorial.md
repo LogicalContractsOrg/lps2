@@ -469,7 +469,9 @@ before it tries a longer plan. Thus it finds the shortest plan. The engine gives
 search a fixed maximum number of states to visit. If the search gets to that maximum,
 the engine changes to a greedy best-first search. A greedy best-first search is much
 faster, but it possibly does not find the shortest plan. `search(bfs)`,
-`search(greedy)` and `horizon(N)` replace the selection of the engine.
+`search(greedy)`, `search(astar)` and `horizon(N)` replace the selection of the
+engine. `search(astar)` is A\* search: it finds the shortest plan, as breadth-first
+search does, but it visits fewer states.
 
 Possibly the world changes and the plan is not correct any more. Then the plan fails
 when the engine does it. The engine then makes a new plan from the real state of the

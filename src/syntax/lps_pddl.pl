@@ -281,7 +281,9 @@ pddl_to_internal(DomainFile, ProblemFile, Terms, Diags) :-
 		( member(Ty, Tys), member(O-OTs, ObjTypes), memberchk(Ty, OTs), Fact =.. [TF, O, Ty] ),
 		TypeFacts),
 	append([DeclActions, DeclFluents, StaticFacts, TypeFacts, InitTerms, ActionTerms, GoalTerms], Terms),
-	unsupported_diags(Unsup, DomainFile, UDiags),
+	requirement_diags(DS, DomainFile, RDiags),
+	unsupported_diags(Unsup, DomainFile, UDiags0),
+	append(RDiags, UDiags0, UDiags),
 	unsupported_diags(PUnsup, ProblemFile, UPDiags),
 	findall(D, ( note(File0, M), ( File0 == problem -> File = ProblemFile ; File = DomainFile ),
 		     diag(warning, pddl_unsupported, src(File, 1, 0, pddl), M, D) ), NDiags0),
@@ -641,6 +643,49 @@ goal_fluent(T, holds(F, T0), F) :- T0 == T, nonvar(F), ( F = not(G) -> ground(G)
 
 goal_name(Preds, G) :-
 	(   member([goal_reached|_], Preds) -> G = pddl_goal_reached ; G = goal_reached ).
+
+/* The domain's `:requirements`, read as the first signal of what is out of
+   scope (the review's point 7, docs/project/reviews/
+   PlanningSpecialistReview.md). A requirement the translation does not
+   implement is named once, in a warning, before the warnings about the
+   sections and conditions it brings. The ones it does implement are
+   listed in supported_requirement/1; an unknown one is named too. */
+requirement_diags(['define', [domain, _] | Sections], File, Diags) :- !,
+	findall(R, ( member([':requirements'|Rs], Sections), member(R, Rs) ), Reqs0),
+	sort(Reqs0, Reqs),
+	findall(D,
+		( member(R, Reqs), \+ supported_requirement(R),
+		  (   unsupported_requirement(R, What)
+		  ->  format(atom(M), 'PDDL requirement ~w (~w) is not supported: \c
+the parts of the domain that need it are ignored, each with its own warning', [R, What])
+		  ;   format(atom(M), 'PDDL requirement ~w is not known to this translation', [R])
+		  ),
+		  diag(warning, pddl_unsupported, src(File, 1, 0, pddl), M, D) ),
+		Diags).
+requirement_diags(_, _, []).
+
+supported_requirement(':strips').
+supported_requirement(':typing').
+supported_requirement(':negative-preconditions').
+supported_requirement(':disjunctive-preconditions').
+supported_requirement(':equality').
+supported_requirement(':existential-preconditions').
+supported_requirement(':universal-preconditions').
+supported_requirement(':quantified-preconditions').
+supported_requirement(':conditional-effects').
+supported_requirement(':adl').
+
+unsupported_requirement(':numeric-fluents', 'numbers that change').
+unsupported_requirement(':fluents', 'numbers that change').
+unsupported_requirement(':object-fluents', 'functions whose values are objects').
+unsupported_requirement(':action-costs', 'a cost for each action, and plans of least cost').
+unsupported_requirement(':durative-actions', 'actions that take time').
+unsupported_requirement(':duration-inequalities', 'actions that take time').
+unsupported_requirement(':continuous-effects', 'change over time').
+unsupported_requirement(':derived-predicates', 'predicates defined by rules').
+unsupported_requirement(':timed-initial-literals', 'facts that become true at a given time').
+unsupported_requirement(':preferences', 'soft goals').
+unsupported_requirement(':constraints', 'conditions on the whole plan').
 
 unsupported_diags([], _, []).
 unsupported_diags([U|Us], File, [D|Ds]) :-

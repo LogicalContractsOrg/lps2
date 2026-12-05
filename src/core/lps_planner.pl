@@ -43,11 +43,15 @@
 	plan_goals/2,            % +Program, -Goals
 	plan_to_session_goals/4, % +Plan, +StartTime, +Options, -Goals
 	classify_denials/2,      % +Program, -Classified
-	planning_mode/1          % +Program
+	planning_mode/1,         % +Program
+	plan_summary/2,          % +Trace, -Text
+	plan_summary_short/2     % +Trace, -Text
 	]).
 
 :- use_module(library(lists)).
 :- use_module(library(apply)).
+:- use_module(library(assoc)).
+:- use_module(library(heaps)).
 :- use_module(lps_ops).
 :- use_module(lps_store).
 :- use_module(lps_diag, [catch_or_fail/1]).
@@ -107,6 +111,58 @@ prospective_conditions(Conds) :-
 	\+ member(happens(_, _, _), Conds),
 	member(holds(_, _), Conds).
 
+%!	denial_index(+Program, -Index) is det.
+%
+%	The classified denials, arranged for the questions the search asks
+%	thousands of times: Index is dn(App, Positive, Interference, Prospective,
+%	Reqs). App and Positive map Name/Arity of an action to its applicability
+%	denials (Positive: only those that are positive preconditions, for the
+%	relaxation); Reqs maps Name/Arity to the condition lists of every denial
+%	that mentions such an action, for binding an action from its
+%	requirements. Before the review every check walked, and copied, the
+%	whole list of denials.
+denial_index(P, dn(App, Pos, Interf, Prosp, Reqs)) :-
+	classify_denials(P, Classified),
+	findall(K-denial(T, C),
+		( member(denial(applicability(T), C), Classified), action_key(T, K) ),
+		AppPairs),
+	group_index(AppPairs, App),
+	findall(K-denial(T, C),
+		( member(K-denial(T, C), AppPairs), positive_precondition(P, C) ),
+		PosPairs),
+	group_index(PosPairs, Pos),
+	findall(C, member(denial(interference, C), Classified), Interf),
+	findall(C, member(denial(prospective, C), Classified), Prosp),
+	findall(K-C,
+		( p_d_pre(P, C), member(happens(A, _, _), C), action_key(A, K) ),
+		ReqPairs0),
+	sort(ReqPairs0, ReqPairs),       % one entry per denial and action name
+	group_index(ReqPairs, Reqs).
+
+action_key(A, N/Ar) :- nonvar(A), functor(A, N, Ar).
+
+group_index(Pairs, Assoc) :-
+	msort(Pairs, Sorted),
+	group_pairs_by_key(Sorted, Grouped),
+	list_to_assoc(Grouped, Assoc).
+
+indexed(Assoc, A, Items) :-
+	action_key(A, K), get_assoc(K, Assoc, Items), !.
+indexed(_, _, []).
+
+%	A positive precondition: no condition asks that a fluent *hold*, and every
+%	fluent it asks to be present is one the state stores. An intensional
+%	fluent is computed, possibly through a negation: blocks.lps defines
+%	`clear(X)` as `not covered(X)`, and in a relaxed layer, which only grows,
+%	more blocks are covered, so `clear` becomes *false*. Such a condition is
+%	not monotone in the layers and is left out of the relaxation.
+positive_precondition(P, Conds) :-
+	\+ ( member(holds(F, _), Conds), F \= not(_) ),
+	\+ ( member(holds(not(F), _), Conds), computed_condition(P, F) ).
+
+computed_condition(P, F) :- is_list(F), !, member(G, F), computed_condition(P, G).
+computed_condition(P, F) :- nonvar(F), p_intensional(P, F).
+
 		 /*******************************
 		 *	     the search	*
 		 *******************************/
@@ -122,22 +178,62 @@ prospective_conditions(Conds) :-
 %	  * `greedy` — greedy best-first on the delete-relaxation heuristic
 %	    below. Not optimal, occasionally a few steps long, and the only one
 %	    of the two that finishes on a problem like `examples/start/blocks.lps`.
+%	  * `astar` — A* on h_max over the same relaxation. Optimal in plan
+%	    length, like BFS, because h_max never overestimates the number of
+%	    cycles still needed; and informed, so it reaches plans BFS cannot.
 %	  * `auto` (the default) — BFS under a node budget, then greedy if the
 %	    budget runs out. Optimal where optimality is affordable.
 %
-%	`nodes(N)` sets the budget; `search(bfs)` and `search(greedy)` are
-%	unbudgeted.
+%	`nodes(N)` sets the budget; `search(bfs)`, `search(greedy)` and
+%	`search(astar)` are unbudgeted.
+%
+%	A planning specialist's review (docs/project/reviews/
+%	PlanningSpecialistReview.md) found the time going to the bookkeeping, not
+%	to the problems: a visited *list* searched with a sort per comparison, a
+%	queue extended with append/3, an open list re-sorted after every
+%	expansion, and every candidate action checked against every denial. The
+%	visited set is now an AVL tree keyed by the sorted state, the queue is a
+%	two-list queue, the open lists are pairing heaps, and the denials are
+%	indexed by the name and arity of their action (denial_index/3). The
+%	successor relation is unchanged, so are the plans BFS finds.
 plan_for(P, Goals, Options, Plan) :-
 	horizon(Options, Horizon),
 	st_state_list(State0),
-	classify_denials(P, Denials),
+	denial_index(P, Denials),
 	save_store_state(Saved),
 	max_concurrency(Options, MaxC),
 	Cfg = cfg(Horizon, MaxC),
+	statistics(cputime, T0),
+	reset_counters,
 	setup_call_cleanup(
-	    true,
-	    search_with(Options, P, State0, Goals, Denials, Cfg, Plan),
-	    restore_store_state(Saved)).
+	    b_setval('$lps_plan_denials', Denials),
+	    (   search_with(Options, P, State0, Goals, Denials, Cfg, Plan)
+	    ->  record_stats(T0, found(Plan))
+	    ;   record_stats(T0, none), fail
+	    ),
+	    ( b_setval('$lps_plan_denials', []), restore_store_state(Saved) )).
+
+/* The numbers every planning paper reports: states expanded (taken off the
+   frontier and their successors computed), states generated (new successors
+   kept), the plan's length and the CPU time. One `plan_stats/1` record in the
+   trace per search; the CLI prints it and the IDE's status line shows it. */
+reset_counters :-
+	flag(lps_plan_expanded, _, 0),
+	flag(lps_plan_generated, _, 0).
+
+count(Which) :- flag(Which, N, N + 1).
+count(Which, K) :- flag(Which, N, N + K).
+
+record_stats(T0, Outcome) :-
+	statistics(cputime, T1),
+	Ms is round((T1 - T0) * 1000),
+	flag(lps_plan_expanded, E, E),
+	flag(lps_plan_generated, G, G),
+	(   Outcome = found(Plan)
+	->  include([S]>>(S \== []), Plan, Steps), length(Steps, L)
+	;   L = none
+	),
+	st_trace(plan_stats(stats{expanded: E, generated: G, length: L, ms: Ms})).
 
 		 /*******************************
 		 *    choosing a search		*
@@ -169,11 +265,13 @@ search_with(Options, P, State0, Goals, Denials, Cfg, Plan) :-
 	(   S0 == auto
 	->  (   run_search(bfs, P, State0, Goals, Denials, Cfg, Budget, Plan)
 	    ->	record_strategy(bfs, within_budget(Budget))
-	    ;	run_search(greedy, P, State0, Goals, Denials, Cfg, infinite, Plan),
-		record_strategy(greedy, after_budget(Budget))
+	    ;	run_search(greedy, P, State0, Goals, Denials, Cfg, infinite, Plan)
+	    ->	record_strategy(greedy, after_budget(Budget))
+	    ;	record_strategy(greedy, after_budget(Budget)), fail
 	    )
-	;   run_search(S0, P, State0, Goals, Denials, Cfg, infinite, Plan),
-	    record_strategy(S0, declared)
+	;   run_search(S0, P, State0, Goals, Denials, Cfg, infinite, Plan)
+	->  record_strategy(S0, declared)
+	;   record_strategy(S0, declared), fail
 	).
 
 strategy(Options, S) :- memberchk(search(S), Options), search_name(S), !.
@@ -181,21 +279,80 @@ strategy(_, auto).
 
 search_name(bfs).
 search_name(greedy).
+search_name(astar).
 search_name(auto).
 
 %	Expansions, not states: the number of times a node is taken off the
 %	frontier and its successors computed. Successor generation is where the
 %	time goes, so it is the honest unit.
+%
+%	1000 since the review made an expansion cheap (about a millisecond on the
+%	PDDL examples, against tens before): with 250, gripper-p1 missed its
+%	eleven-step plan by two expansions and got fifteen steps from greedy.
 budget(Options, B) :- memberchk(nodes(B), Options), integer(B), !.
-budget(_, 250).
+budget(_, 1000).
 
 run_search(bfs, P, State0, Goals, Denials, Cfg, Budget, Plan) :-
-	bfs([node(State0, [])], [State0], P, Goals, Denials, Cfg, Budget, Plan).
+	visited_add(State0, t, Visited),
+	bfs(q([node(State0, [])], []), Visited, P, Goals, Denials, Cfg, Budget, Plan).
 run_search(greedy, P, State0, Goals, Denials, Cfg, Budget, Plan) :-
-	( relaxed_h(P, State0, Goals, H0) -> true ; H0 = 0 ),
-	greedy([H0-node(State0, [])], [State0], P, Goals, Denials, Cfg, Budget, Plan).
+	( relaxed_h(P, Denials, State0, Goals, H0) -> true ; H0 = 0 ),
+	visited_add(State0, 0, Best),
+	list_to_heap([p(H0, 0)-anode(State0, 0, [])], Open),
+	greedy(Open, 1, Best, P, Goals, Denials, Cfg, Budget, Plan).
+run_search(astar, P, State0, Goals, Denials, Cfg, Budget, Plan) :-
+	(   relaxed_hmax(P, Denials, State0, Goals, H0)
+	->  visited_add(State0, 0, Best),
+	    list_to_heap([p(H0, 0, 0)-anode(State0, 0, [])], Open),
+	    astar(Open, 1, Best, P, Goals, Denials, Cfg, Budget, Plan)
+	;   fail                         % the relaxation says: unreachable
+	).
 
 record_strategy(S, How) :- st_trace(plan_strategy(S, How)).
+
+%!	plan_summary(+Trace, -Text) is semidet.
+%
+%	One line about the last search in Trace, for the command line and the
+%	IDE's status line: "plan of 11 steps, by breadth-first search; 252
+%	states expanded, 254 generated, 237 ms". Fails when no search ran.
+plan_summary(Trace, Text) :-
+	(   last_member(plan_stats(St), Trace) -> true ; fail ),
+	(   last_member(plan_strategy(S, How), Trace) -> true ; S = unknown, How = declared ),
+	search_words(S, How, Words),
+	(   St.length == none
+	->  format(atom(Text), 'no plan found by ~w; ~D states expanded, ~D generated, ~D ms',
+		   [Words, St.expanded, St.generated, St.ms])
+	;   format(atom(Text), 'plan of ~w steps, by ~w; ~D states expanded, ~D generated, ~D ms',
+		   [St.length, Words, St.expanded, St.generated, St.ms])
+	).
+
+%	The short form, for a status line: "plan: 6 steps, breadth-first search,
+%	84 states".
+plan_summary_short(Trace, Text) :-
+	(   last_member(plan_stats(St), Trace) -> true ; fail ),
+	(   last_member(plan_strategy(S, _), Trace) -> true ; S = unknown ),
+	short_search(S, W),
+	(   St.length == none
+	->  format(atom(Text), 'no plan (~w, ~D states)', [W, St.expanded])
+	;   format(atom(Text), 'plan: ~w steps, ~w, ~D states', [St.length, W, St.expanded])
+	).
+
+short_search(bfs, 'breadth-first search') :- !.
+short_search(greedy, 'greedy search') :- !.
+short_search(astar, 'A* search') :- !.
+short_search(S, S).
+
+%	The trace is newest first in a session and oldest first after a run; the
+%	two records are written together, so any consistent pick is right.
+last_member(X, L) :- member(X, L), !.
+
+search_words(bfs, within_budget(_), 'breadth-first search, within its budget') :- !.
+search_words(greedy, after_budget(B), W) :- !,
+	format(atom(W), 'greedy search, after breadth-first search used its budget of ~D states', [B]).
+search_words(bfs, _, 'breadth-first search') :- !.
+search_words(greedy, _, 'greedy search') :- !.
+search_words(astar, _, 'A* search') :- !.
+search_words(S, _, S).
 
 spend(infinite, infinite) :- !.
 spend(N, N1) :- N > 0, N1 is N - 1.
@@ -209,27 +366,47 @@ max_concurrency(_, 3).
 save_store_state(state(S, N)) :- st_state_list(S), st_now(N).
 restore_store_state(state(S, N)) :- st_set_state(S), st_set_now(N).
 
-bfs([node(State, Plan0)|_], _Visited, P, Goals, _D, _Cfg, _B, Plan) :-
-	with_state(State, goals_hold(P, Goals)), !,
-	reverse(Plan0, Plan).
-bfs([node(_, Plan0)|Rest], Visited, P, Goals, D, Cfg, B, Plan) :-
-	Cfg = cfg(H, _), length(Plan0, L), L >= H, !,
-	bfs(Rest, Visited, P, Goals, D, Cfg, B, Plan).
-bfs([node(State, Plan0)|Rest], Visited, P, Goals, D, Cfg, B, Plan) :-
-	spend(B, B1),
-	Cfg = cfg(_, MaxC),
-	successors(P, State, D, MaxC, Succs),
-	fresh(Succs, Visited, Plan0, New, Visited1),
-	append(Rest, New, Queue),
-	bfs(Queue, Visited1, P, Goals, D, Cfg, B1, Plan).
+%	The queue is two lists, front and back: taking from the front and adding
+%	at the back are constant time, and the back is reversed only when the
+%	front runs out.
+bfs(Q0, Visited, P, Goals, D, Cfg, B, Plan) :-
+	queue_pop(Q0, node(State, Plan0), Q1),
+	(   with_state(State, goals_hold(P, Goals))
+	->  reverse(Plan0, Plan)
+	;   Cfg = cfg(H, _), length(Plan0, L), L >= H
+	->  bfs(Q1, Visited, P, Goals, D, Cfg, B, Plan)
+	;   spend(B, B1),
+	    count(lps_plan_expanded),
+	    Cfg = cfg(_, MaxC),
+	    successors(P, State, D, MaxC, Succs),
+	    fresh(Succs, Visited, Plan0, New, Visited1),
+	    queue_push_all(New, Q1, Q2),
+	    bfs(Q2, Visited1, P, Goals, D, Cfg, B1, Plan)
+	).
+
+queue_pop(q([X|F], B), X, q(F, B)) :- !.
+queue_pop(q([], B), X, Q) :- B \== [], reverse(B, F), queue_pop(q(F, []), X, Q).
+
+queue_push_all([], Q, Q).
+queue_push_all([X|Xs], q(F, B), Q) :- queue_push_all(Xs, q(F, [X|B]), Q).
+
+%	The visited set: an AVL tree keyed by the state in standard order, so
+%	that two states with the same fluents in a different order are the same
+%	state. A lookup is a logarithmic number of comparisons, against the
+%	linear scan with a sort per comparison that it replaces.
+state_key(S, Key) :- msort(S, Key).
+
+visited_add(S, V, Visited) :- state_key(S, K), list_to_assoc([K-V], Visited).
 
 fresh([], Visited, _, [], Visited).
 fresh([ActionSet-S|Ss], Visited, Plan0, New, Visited1) :-
-	msort(S, Key),
-	(   member(V, Visited), msort(V, Key)
+	state_key(S, Key),
+	(   get_assoc(Key, Visited, _)
 	->  fresh(Ss, Visited, Plan0, New, Visited1)
-	;   New = [node(S, [ActionSet|Plan0])|New1],
-	    fresh(Ss, [S|Visited], Plan0, New1, Visited1)
+	;   count(lps_plan_generated),
+	    New = [node(S, [ActionSet|Plan0])|New1],
+	    put_assoc(Key, Visited, t, V2),
+	    fresh(Ss, V2, Plan0, New1, Visited1)
 	).
 
 		 /*******************************
@@ -241,26 +418,96 @@ fresh([ActionSet-S|Ss], Visited, Plan0, New, Visited1) :-
    heuristic, cheapest first; ties keep insertion order, which is
    breadth-first-ish and prefers shorter plans among equally promising states.
 */
-greedy([_-node(State, Plan0)|_], _Visited, P, Goals, _D, _Cfg, _B, Plan) :-
-	with_state(State, goals_hold(P, Goals)), !,
-	reverse(Plan0, Plan).
-greedy([_-node(_, Plan0)|Rest], Visited, P, Goals, D, Cfg, B, Plan) :-
-	Cfg = cfg(H, _), length(Plan0, L), L >= H, !,
-	greedy(Rest, Visited, P, Goals, D, Cfg, B, Plan).
-greedy([_-node(State, Plan0)|Rest], Visited, P, Goals, D, Cfg, B, Plan) :-
-	spend(B, B1),
-	Cfg = cfg(_, MaxC),
-	successors(P, State, D, MaxC, Succs),
-	fresh(Succs, Visited, Plan0, New, Visited1),
-	%  A node the relaxation cannot solve at all is a dead end and is
-	%  dropped, not merely deprioritised. That is where most of the pruning
-	%  comes from on a problem with irreversible mistakes.
-	findall(HN-N,
-		( member(N, New), N = node(S, _), relaxed_h(P, S, Goals, HN) ),
-		Scored),
-	append(Rest, Scored, Open0),
-	keysort(Open0, Open),
-	greedy(Open, Visited1, P, Goals, D, Cfg, B1, Plan).
+%	The open list is a pairing heap keyed by p(H, Seq): the heuristic first,
+%	then the order of insertion, so that ties are broken first come, first
+%	served, as the sorted list did.
+%
+%	`Best` keeps the fewest cycles each state has been reached in, and a
+%	state reached again in fewer is pushed again. Greedy search goes deep
+%	first; with a plain visited set, a state first met near the horizon kept
+%	that long path, and lights-p1 had no plan within ten cycles although its
+%	plan has six.
+greedy(Open0, Seq, Best, P, Goals, D, Cfg, B, Plan) :-
+	get_from_heap(Open0, _, anode(State, G, Plan0), Open1),
+	state_key(State, Key),
+	(   get_assoc(Key, Best, G0), G0 < G
+	->  greedy(Open1, Seq, Best, P, Goals, D, Cfg, B, Plan)        % stale
+	;   with_state(State, goals_hold(P, Goals))
+	->  reverse(Plan0, Plan)
+	;   Cfg = cfg(H, _), G >= H
+	->  greedy(Open1, Seq, Best, P, Goals, D, Cfg, B, Plan)
+	;   spend(B, B1),
+	    count(lps_plan_expanded),
+	    Cfg = cfg(_, MaxC),
+	    successors(P, State, D, MaxC, Succs),
+	    G1 is G + 1,
+	    %  A node the relaxation cannot solve at all is a dead end and is
+	    %  dropped, not merely deprioritised. That is where most of the
+	    %  pruning comes from on a problem with irreversible mistakes.
+	    foldl(greedy_push(P, D, Goals, G1, Plan0), Succs, Open1-Seq-Best, Open2-Seq1-Best1),
+	    greedy(Open2, Seq1, Best1, P, Goals, D, Cfg, B1, Plan)
+	).
+
+greedy_push(P, D, Goals, G1, Plan0, Set-S, O0-S0-B0, O1-S1-B1) :-
+	state_key(S, K),
+	(   get_assoc(K, B0, Gk), Gk =< G1
+	->  O1 = O0, S1 = S0, B1 = B0
+	;   relaxed_h(P, D, S, Goals, Hn)
+	->  count(lps_plan_generated),
+	    add_to_heap(O0, p(Hn, S0), anode(S, G1, [Set|Plan0]), O1),
+	    S1 is S0 + 1,
+	    put_assoc(K, B0, G1, B1)
+	;   O1 = O0, S1 = S0, put_assoc(K, B0, G1, B1)                % dead end
+	).
+
+		 /*******************************
+		 *	  A* on h_max		*
+		 *******************************/
+
+/* The search the review asked for: optimal like BFS, informed like greedy.
+   f = g + h, where g is the number of cycles so far and h is h_max, the last
+   relaxed layer at which a goal first appears. The relaxed graph applies
+   every applicable action in every layer and never deletes, so a goal cannot
+   appear later in it than in any real plan: h_max never overestimates the
+   cycles left, and the first goal state taken off the heap is a shortest
+   plan.
+
+   `Best` maps each state to the smallest g it has been reached with. A state
+   reached again more cheaply is pushed again (re-opened), and a stale entry
+   is skipped when it comes off the heap; so optimality does not depend on
+   h_max being consistent. Ties on f prefer the larger g (the deeper node),
+   which is the usual way of reaching a goal sooner among equals.
+*/
+astar(Open0, Seq, Best, P, Goals, D, Cfg, B, Plan) :-
+	get_from_heap(Open0, _, anode(State, G, Plan0), Open1),
+	state_key(State, Key),
+	(   get_assoc(Key, Best, G0), G0 < G
+	->  astar(Open1, Seq, Best, P, Goals, D, Cfg, B, Plan)        % stale
+	;   with_state(State, goals_hold(P, Goals))
+	->  reverse(Plan0, Plan)
+	;   Cfg = cfg(H, _), G >= H
+	->  astar(Open1, Seq, Best, P, Goals, D, Cfg, B, Plan)
+	;   spend(B, B1),
+	    count(lps_plan_expanded),
+	    Cfg = cfg(_, MaxC),
+	    successors(P, State, D, MaxC, Succs),
+	    G1 is G + 1,
+	    foldl(astar_push(P, D, Goals, G1, Plan0), Succs, Open1-Seq-Best, Open2-Seq1-Best1),
+	    astar(Open2, Seq1, Best1, P, Goals, D, Cfg, B1, Plan)
+	).
+
+astar_push(P, D, Goals, G1, Plan0, Set-S, O0-S0-B0, O1-S1-B1) :-
+	state_key(S, K),
+	(   get_assoc(K, B0, Gk), Gk =< G1
+	->  O1 = O0, S1 = S0, B1 = B0
+	;   relaxed_hmax(P, D, S, Goals, Hm)
+	->  count(lps_plan_generated),
+	    F is G1 + Hm, NegG is -G1,
+	    add_to_heap(O0, p(F, NegG, S0), anode(S, G1, [Set|Plan0]), O1),
+	    S1 is S0 + 1,
+	    put_assoc(K, B0, G1, B1)
+	;   O1 = O0, S1 = S0, B1 = B0                                  % dead end
+	).
 
 /* The heuristic: h^add over the delete relaxation (§I.7.4 stage 2).
 
@@ -276,11 +523,39 @@ greedy([_-node(State, Plan0)|Rest], Visited, P, Goals, D, Cfg, B, Plan) :-
    it even when nothing is ever undone. The state is a genuine dead end, and
    relaxed_h/4 fails rather than returning a large number.
 */
-relaxed_h(P, State, Goals, H) :-
-	goal_list(Goals, Gs),
-	relaxed_layers(P, State, Gs, 0, [], Costs),
-	length(Gs, NG), length(Costs, NC), NC =:= NG,
+relaxed_h(P, D, State, Goals, H) :-
+	relaxed_costs(P, D, State, Goals, Costs),
 	sum_list(Costs, H).
+
+%	h_max: the layer at which the last goal first appears. Admissible for
+%	the number of cycles — see astar/9.
+relaxed_hmax(P, D, State, Goals, H) :-
+	relaxed_costs(P, D, State, Goals, Costs),
+	( Costs == [] -> H = 0 ; max_list(Costs, H) ).
+
+/* Which goals the relaxation can speak about. A positive fluent of the
+   state can only be added in the relaxation, so if it is still missing when
+   the layers stop growing, no real plan reaches it: a dead end. A negated
+   goal (`not on(strip-light)`) or an intensional one (`goal_reached`, the
+   fluent a disjunctive PDDL goal becomes) is different: a layer that never
+   deletes can make a negated goal look unreachable when a single action
+   would reach it. Before the review such a goal made every state look like
+   a dead end, so greedy search could not solve lights-p1 at all. Those goals
+   now cost nothing in the estimate and never prune.
+*/
+relaxed_costs(P, D, State, Goals, Costs) :-
+	goal_list(Goals, Gs0),
+	partition(relaxable_goal(P), Gs0, Gs, _Others),
+	(   Gs == []
+	->  Costs = []
+	;   empty_assoc(Applied0),
+	    relaxed_layers(P, D, Applied0, State, Gs, 0, [], Costs),
+	    length(Gs, NG), length(Costs, NC), NC =:= NG
+	).
+
+relaxable_goal(P, G) :-
+	nonvar(G), G \= not(_), G \= (\+ _),
+	\+ p_intensional(P, G).
 
 goal_list(Goals, Gs) :- is_list(Goals), !, Gs = Goals.
 goal_list((A, B), Gs) :- !, goal_list(A, GA), goal_list(B, GB), append(GA, GB, Gs).
@@ -288,17 +563,17 @@ goal_list(G, [G]).
 
 %	Costs0 accumulates Goal-Layer for goals already reached; the recursion
 %	stops when every goal has one, or when a layer adds nothing.
-relaxed_layers(P, Layer, Gs, N, Costs0, Costs) :-
+relaxed_layers(P, D, Applied, Layer, Gs, N, Costs0, Costs) :-
 	reached_now(P, Layer, Gs, N, Costs0, Costs1),
 	length(Costs1, Reached), length(Gs, NG),
 	(   Reached =:= NG
 	->  pairs_costs(Costs1, Costs)
 	;   N >= 40                      % a guard, not a policy: 40 layers is a
 	->  fail                         % relaxation that is going nowhere
-	;   relaxed_expand(P, Layer, Next),
+	;   relaxed_expand(P, D, Applied, Layer, Next, Applied1),
 	    \+ same_state(Layer, Next),
 	    N1 is N + 1,
-	    relaxed_layers(P, Next, Gs, N1, Costs1, Costs)
+	    relaxed_layers(P, D, Applied1, Next, Gs, N1, Costs1, Costs)
 	).
 
 pairs_costs(Pairs, Costs) :- findall(C, member(_-C, Pairs), Costs).
@@ -316,13 +591,33 @@ reached_now(P, Layer, [G|Gs], N, Costs0, Costs) :-
 %	One relaxed layer: everything every applicable action adds, unioned onto
 %	what is already there. Terminations and the removal half of `updates` are
 %	dropped — that is the relaxation.
-relaxed_expand(P, Layer, Next) :-
-	with_state(Layer, relaxed_additions(P, Adds)),
+relaxed_expand(P, D, Applied0, Layer, Next, Applied) :-
+	with_state(Layer, relaxed_additions(P, D, Applied0, Adds, Applied)),
 	foldl(add_fluent, Adds, Layer, Next).
 
-relaxed_additions(P, Adds) :-
+/* The relaxation keeps an action's *positive* preconditions and drops its
+   negative ones, as the delete relaxation does. Before the review it
+   dropped both: candidate_action/2 binds an action from some of its
+   requirements but does not check the rest, so the relaxed problem had lost
+   most preconditions as well as every delete, and the heuristic guided
+   little. A positive precondition is an applicability denial whose fluent
+   conditions are all negated (`false pick_up(X) …, not clear(X) at T1`):
+   in a layer that only grows, such a denial that holds now held in every
+   earlier layer too, so applying it can never block an action that some
+   real state allows. */
+%
+%	Applied holds the actions already applicable in an earlier layer. A
+%	layer only grows, so their positive preconditions still hold, and only
+%	the new candidates are checked; on logistics-p1 those checks were three
+%	quarters of the planner's time. Every applicable action's effects are
+%	still collected, because a conditional effect can start to hold later.
+relaxed_additions(P, D, Applied0, Adds, Applied) :-
 	findall(A, ( candidate_action(P, A), ground(A) ), As0),
-	sort(As0, As),
+	sort(As0, As1),
+	partition(applied_before(Applied0), As1, Before, Fresh0),
+	exclude(relaxed_blocked_(D), Fresh0, Fresh),
+	foldl(mark_applied, Fresh, Applied0, Applied),
+	append(Before, Fresh, As),
 	st_now(T), T2 is T + 1,
 	findall(Fl,
 		( member(A, As),
@@ -396,14 +691,21 @@ subset_of([X|Xs], [Y|Ys]) :-
    makes naive grounding explode, and it is not merely slower: it generates
    nonsense actions whose successor states then have to be deduplicated.
 */
+%	The candidates are made unique *before* the two expensive tests. The
+%	generator finds the same action once for every way its requirements can
+%	be met (gripper's pick finds each ball once per gripper and per room), and
+%	before the review every one of those copies was applied and checked
+%	against the denials: thousands of checks an expansion for 36 actions.
 applicable_actions(P, Denials, Applicable) :-
-	findall(A,
-		( candidate_action(P, A),
-		  ground(A),
-		  changes_state(P, A),
-		  \+ blocked_now(A, Denials) ),
-		As),
-	sort(As, Applicable).
+	findall(A, ( candidate_action(P, A), ground(A) ), As0),
+	sort(As0, As),
+	include(applicable_now(P, Denials), As, Applicable).
+
+%	Not a yall lambda: a lambda is copied before it is called, and the copy
+%	would take the whole program term with it, renaming its variables.
+applicable_now(P, Denials, A) :-
+	changes_state(P, A),
+	\+ blocked_now(A, Denials).
 
 candidate_action(P, A) :-
 	p_updated(P, happens(A, _, _), TFl, Old-New, Cond),
@@ -499,6 +801,12 @@ unneg(F, F).
 bind_remaining(P, A) :-
 	term_variables(A, Vs),
 	(   Vs == [] -> true
+	;   ordered_requirements(P, A, Rs)
+	->  satisfy_in_order(Rs, P, A),
+	    (   ground(A) -> true
+	    ;   \+ \+ bind_from_effects(P, A) -> bind_from_effects(P, A)
+	    ;   term_variables(A, Rest), bind_from_universe(P, A, Rest)
+	    )
 	%  The test is on a *copy*, because `->` commits to its condition's
 	%  first solution — asking "can requirements bind this?" by trying to
 	%  bind it yields exactly one candidate action instead of all of them.
@@ -509,13 +817,82 @@ bind_remaining(P, A) :-
 	    ;   bind_some_requirements(P, A),
 		bind_from_effects(P, A)
 	    )
-	;   functor(A, F, N),
-	    findall(V, ( p_d_pre(P, Conds), member(happens(A2, _, _), Conds),
-			 functor(A2, F, N), arg(_, A2, V), atomic(V) ), Vs0),
-	    sort(Vs0, Universe),
-	    Universe \== [],
-	    bind_all(Vs, Universe)
+	;   bind_from_universe(P, A, Vs)
 	).
+
+%	The last resort: every constant seen as an argument of this action in a
+%	denial.
+bind_from_universe(P, A, Vs) :-
+	functor(A, F, N),
+	findall(V, ( p_d_pre(P, Conds), member(happens(A2, _, _), Conds),
+		     functor(A2, F, N), arg(_, A2, V), atomic(V) ), Vs0),
+	sort(Vs0, Universe),
+	Universe \== [],
+	bind_all(Vs, Universe).
+
+/* The fast path, from the review: one pass over the action's applicability
+   requirements in a fixed order. Each requirement that still shares an
+   unbound variable with the action is satisfied against the state (or the
+   timeless facts), and the next one sees its bindings. The older path below
+   chose *which* requirement to satisfy next nondeterministically, so every
+   binding was found once per order of the requirements: for gripper's
+   pick, with three requirements, six times, and 345,000 redos to plan four
+   balls.
+
+   Only a denial with a single condition besides the action gives a strict
+   requirement. `false go(A,B) …, not door(A,B), not door(B,A)` is PDDL's
+   `or`: one door is enough, and requiring both found no plan for lights-p1.
+   `false x(A) …, not p(A), q(A)` asks for p only when q holds. Such denials
+   are left to blocked_now/2. A strict requirement that cannot be met is not
+   a loss: it blocks the action in every completion. A requirement on an intensional fluent is
+   not used for binding (it is not in the state), only checked later by
+   blocked_now/2, as before. Used only inside a search, where the denial
+   index is set; elsewhere the older path runs unchanged.
+*/
+ordered_requirements(_P, A, Rs) :-
+	nb_current('$lps_plan_denials', dn(App, _, _, _, _)),
+	indexed(App, A, Ds),
+	Ds \== [],
+	foldl(denial_reqs(A), Ds, Rs0, []),
+	Rs = Rs0.
+
+denial_reqs(A, denial(T0, C0), Rs, Tail) :-
+	copy_term(T0-C0, T-C),
+	(   \+ T \= A,
+	    C = [happens(A2, T1, _), Only], \+ A2 \= A
+	->  T = A, A2 = A,
+	    findall_shared_reqs([Only], T1, Rs, Tail)
+	;   Rs = Tail
+	).
+
+%	The requirements of one denial, keeping the variables they share with
+%	the action (no findall/3, which would copy them apart).
+findall_shared_reqs([], _, Tail, Tail).
+findall_shared_reqs([C|Cs], T1, Rs, Tail) :-
+	(   C = holds(not(F), T), nonvar(F), T == T1
+	->  Rs = [state(F)|Rs1]
+	;   C = holds(not(F), T), nonvar(F), var(T)
+	->  Rs = [state(F)|Rs1]
+	;   requirement_of(C, R), R = goal(_)
+	->  Rs = [R|Rs1]
+	;   Rs = Rs1
+	),
+	findall_shared_reqs(Cs, T1, Rs1, Tail).
+
+%	Every requirement is satisfied, not only those that still bind
+%	something: in logistics, `at(?a, ?from)` binds the aircraft to whatever
+%	is at a place, a package included, and only `(airplane ?a)` after it
+%	says that a package does not fly. Skipping it produced 150 inapplicable
+%	candidates in the first state, each then refused by blocked_now/2.
+satisfy_in_order([], _, _).
+satisfy_in_order([R|Rs], P, A) :-
+	(   R = state(F), ( F = [_|_] ; p_intensional(P, F) )
+	->  true
+	;   ground(R)
+	->  once(satisfy_requirement(P, R))
+	;   satisfy_requirement(P, R)
+	),
+	satisfy_in_order(Rs, P, A).
 
 /* The requirements can leave a variable unbound. The goat puzzle written
    with one law that initiates and one law that terminates
@@ -595,13 +972,22 @@ bind_from_requirements(P, A) :-
    (`(room ?from)`) arrives.
 */
 denial_requirement(P, A, Req) :-
-	p_d_pre(P, Conds0),
+	requirement_conds(P, A, Conds0),
 	copy_term(Conds0, Conds),
 	member(happens(A2, _, _), Conds),
 	\+ A2 \= A,
 	A2 = A,
 	member(C, Conds),
 	requirement_of(C, Req).
+
+%	Inside a search the index of plan_for/4 answers; outside one (a caller
+%	that never set it), every denial is a candidate, as before.
+requirement_conds(_P, A, Conds) :-
+	nb_current('$lps_plan_denials', dn(_, _, _, _, Reqs)), !,
+	indexed(Reqs, A, Cs),
+	member(Conds, Cs).
+requirement_conds(P, _, Conds) :-
+	p_d_pre(P, Conds).
 
 requirement_of(holds(not(F), _), state(F)) :- nonvar(F).
 requirement_of(not(G), goal(G)) :- nonvar(G), G \= holds(_, _), G \= happens(_, _, _).
@@ -654,8 +1040,22 @@ bind_condition_times([_|Cs], Now) :- bind_condition_times(Cs, Now).
 %!	blocked_now(+Action, +Denials) is semidet.
 %
 %	Row 2: an applicability denial forbids this action in this state.
-blocked_now(A, Denials) :-
-	member(denial(applicability(Template), Conds), Denials),
+blocked_now(A, dn(App, _, _, _, _)) :-
+	indexed(App, A, Ds),
+	blocked_by(A, Ds).
+
+relaxed_blocked_(D, A) :- relaxed_blocked(A, D).
+
+applied_before(Applied, A) :- get_assoc(A, Applied, _).
+mark_applied(A, Ap0, Ap) :- put_assoc(A, Ap0, t, Ap).
+
+%	Only the positive preconditions: the relaxation (relaxed_additions/3).
+relaxed_blocked(A, dn(_, Pos, _, _, _)) :-
+	indexed(Pos, A, Ds),
+	blocked_by(A, Ds).
+
+blocked_by(A, Ds) :-
+	member(denial(Template, Conds), Ds),
 	\+ Template \= A,
 	copy_term(Template-Conds, T1-C1),
 	T1 = A,
@@ -669,8 +1069,8 @@ bind_action_literal(Conds, A) :-
 bind_action_literal(_, _).
 
 %	Row 1: an action-only denial forbids a *set*, not an action.
-interferes(Set, Denials) :-
-	member(denial(interference, Conds), Denials),
+interferes(Set, dn(_, _, Interf, _, _)) :-
+	member(Conds, Interf),
 	copy_term(Conds, C),
 	%  Not findall/3: findall copies, and the copies would not share their
 	%  variables with the other conditions. `O1 \= O2` in
@@ -701,8 +1101,8 @@ subsumes_set([A|As], Set) :- member(A, Set), subsumes_set(As, Set).
 
 %	Row 3: prospective denials talk about the state the set would produce,
 %	so they are checked against the successor rather than the current state.
-prospectively_rejected(_P, Set, Next, Denials) :-
-	member(denial(prospective, Conds), Denials),
+prospectively_rejected(_P, Set, Next, dn(_, _, _, Prosp, _)) :-
+	member(Conds, Prosp),
 	copy_term(Conds, C),
 	action_literals_match(C, Set),
 	with_state(Next, conditions_hold(C)), !.

@@ -298,8 +298,10 @@ to examine.
 shortest plan. This search can be slow. If the search takes too much time, the
 engine changes to a faster search. The faster search finds a good plan, but not
 always the shortest plan. In a puzzle where you must stack seven blocks again, the
-fast search takes 0.4 seconds. The full search takes 25 seconds. The difference
-increases quickly when the puzzle becomes larger.
+fast search examines 7 states. The full search examines 617. The difference
+increases quickly when the puzzle becomes larger. A third search, A\* search, finds
+the shortest plan and examines fewer states than the full search: 143 in the same
+puzzle.
 
 **A plan is a sequence of *sets* of actions.** Two actions that do not conflict can
 occur in the same cycle. The goat puzzle needs this: the farmer rows and carries at
@@ -818,9 +820,10 @@ action does becomes a causal law. The goal becomes `achieve`. No part of the
 planner is special to PDDL. It is the same `achieve` that the goat puzzle uses.
 
 A separate program examines each plan with the meaning that PDDL gives. The planner
-solves thirteen of the fourteen test problems, and the separate program accepts
-these thirteen plans. Twelve of the thirteen plans are the shortest possible. The
-fourteenth problem is too large for the planner as it is now (§23).
+solves all fourteen test problems, and the separate program accepts the fourteen
+plans. A shortest plan is known for twelve of the problems, and the planner finds
+it for all twelve. The largest problem, `logistics-p1`, takes about three minutes
+(§23).
 
 **A PDDL file opens as any other file does.** File ▸ Open accepts the domain and the
 problem together. It gives you an LPS program with a note at the top. The note tells
@@ -1107,10 +1110,10 @@ are selected
 
 ## 23. What is not there yet
 
-- **The planner is not always fast, and not always the shortest.** For one of the
-  standard PDDL test problems, the search continued after forty minutes. For a
-  different problem, the fast search finds a plan of 15 steps, but a plan of 11
-  steps is possible. The planner causes this limit, not the translation.
+- **The planner is not fast on large problems.** The largest standard PDDL test
+  problem takes about three minutes. A planner made only for PDDL takes less than
+  a second. The fast search also does not always find the shortest plan. A\*
+  search finds it, but it takes more time.
 - **Old drawings on a dark background.** The editor has a dark theme. Some examples
   of LPS1 draw black text, because they expected a white page. To solve the
   problem, change to the light theme.

@@ -662,7 +662,11 @@ report_run(S, Trace, Options) :-
 	;   print_trace(Trace)
 	),
 	lps_session_status(S, Status),
-	format('~n~w (~w)~n', [Outcome, Status]).
+	format('~n~w (~w)~n', [Outcome, Status]),
+	(   lps_planner:plan_summary(Trace, PlanText)
+	->  format('planner: ~w~n', [PlanText])
+	;   true
+	).
 
 print_trace(Trace) :-
 	forall(member(stage(Stage, Cycle, Items), Trace),
@@ -710,10 +714,15 @@ pddl_report(Domain, Problem, _S, Trace, Options) :-
 		( member(stage(events, C, Items), Trace), Items \== [],
 		  C > 1, Step = Items ),
 		Plan),
+	(   lps_planner:plan_summary(Trace, PlanText) -> true ; PlanText = '' ),
 	(   Plan == []
-	->  format('no plan found~n', []), halt(1)
+	->  format('no plan found~n', []),
+	    ( PlanText == '' -> true ; format('; ~w~n', [PlanText]) ),
+	    horizon_hint(Options),
+	    halt(1)
 	;   length(Plan, N),
 	    format('; plan for ~w (~w steps)~n', [Problem, N]),
+	    ( PlanText == '' -> true ; format('; ~w~n', [PlanText]) ),
 	    forall(( nth1(I, Plan, Actions), member(A, Actions) ),
 		   ( pddl_action_text(A, Text), J is I - 1, format('~w: ~w~n', [J, Text]) )),
 	    lps_pddl:pddl_plan_valid(Domain, Problem, Plan, Verdict),
@@ -721,6 +730,13 @@ pddl_report(Domain, Problem, _S, Trace, Options) :-
 	    ( option(json, Options) -> true ; true ),
 	    ( Verdict == valid -> true ; halt(1) )
 	).
+
+%	The review's point 9: a search that ends without a plan within the
+%	horizon has usually hit the horizon, not proved the goal unreachable.
+horizon_hint(Options) :-
+	( option(horizon(H), Options) -> true ; H = 20 ),
+	H2 is H * 2,
+	format('; the horizon was ~w cycles: if the plan may be longer, try --horizon ~w~n', [H, H2]).
 
 %	`--facts "fire(kitchen), sprinkler(kitchen, off)"` — the initial working
 %	memory, since a DRL file does not carry one.

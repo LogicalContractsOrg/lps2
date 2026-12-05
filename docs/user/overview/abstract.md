@@ -67,7 +67,7 @@ between one third and one half of the memory.
 
 | | LPS1 | LPS2 |
 |---|---|---|
-| **planning** | goal reduction | `achieve`, with one of two searches: breadth-first (each short plan before a longer plan) or greedy best-first (always the step that looks best). The engine selects the search that is better for the problem, without an instruction. The engine can do more than one action in one cycle. When a plan fails, the engine makes a new plan |
+| **planning** | goal reduction | `achieve`, with one of three searches: breadth-first (each short plan before a longer plan), greedy best-first (always the step that looks best) or A\* (the shortest plan, guided by an estimate). The engine selects the search that is better for the problem, without an instruction. The engine can do more than one action in one cycle. When a plan fails, the engine makes a new plan |
 | **explanation** | — | each run keeps a record of how the engine found each conclusion. You can ask five kinds of question about this record. *Why not* finds the difference between six reasons. One of these reasons is a request that a constraint refused |
 | **trying something out** | — | you can copy a session, and the copy then continues separately. A session is one run of a program, with all the things that occurred in it until now. The copy takes approximately 5 microseconds, for a session of any size |
 | **running without end** | yes | and now events can come over the network while the program runs. Each channel can send only some events. The engine keeps only a limited quantity of history. A click of the mouse can be an event |
