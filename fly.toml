@@ -19,11 +19,11 @@ primary_region = 'lhr'
   LPS_LE2_NETWORK = '0'
   LPS_PORT = '3060'
 
-# One machine, and one only — deploy with `--ha=false`, as buildPush.sh does.
-# Sessions, programs, assistant jobs and live sessions all live in one process's
-# memory, so a second machine does not share the load, it loses half of it.
-# There is no `count` key for a Machines app: the number of machines is fly-side
-# state, kept in step with `fly scale count 1`. Check it with `fly status`.
+# Deployed with `--ha=false`, as buildPush.sh does: a deploy keeps the number
+# of machines that `fly scale count N` set (fly-side state; check it with
+# `fly status`). Several machines work: a request goes back to the machine
+# that holds its session (fly-replay, src/edges/lps_ids.pl). What to know
+# first: docs/dev/deploy.md, "More than one machine".
 [http_service]
   internal_port = 3060
   force_https = true

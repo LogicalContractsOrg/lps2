@@ -427,7 +427,7 @@ never reads `… is different from 5` in a template as a time.)
 
 **What the system accepts as a `<time>`.** The system reads the words after the
 last `at`, `from` or `to` of a sentence as a time only when the words are one of
-these three things:
+these four things:
 
 1. A whole number, for example `3`.
 2. A name with the noun `time`, for example `a time`, `the other time`,
@@ -448,15 +448,37 @@ them:
     if I press the alarm signal button from T1 to T2.
 ```
 
-An identifier that the rule did not already contain is not a time. An identifier
-that a template uses is also not a time. For example, a rule names two places as
-`a place B` and `a place C`, and a template is `the train goes from *a place* to
-*an other place*`. Then in `the train goes from B to C`, the words `from B to C`
-stay in the sentence, and `B` and `C` are the two places. If the words after
-`from` or `to` are not a time, the system does not remove them from the sentence.
-The sentence then usually agrees with no template, and the editor shows the
-warning `undeclared_name` for `unknown_template`. (Before 19 November 2026, the third form was not a time, and
-the second rule above got that warning.)
+4. A new identifier alone, for example `T1` or `T`, that the rule did not contain
+   before this sentence. The system reads the new identifier as a time only when
+   these two conditions are true:
+   - The sentence without the ending is a sentence of a declared fluent, event or
+     action.
+   - No template takes the identifier as one of its values.
+
+Thus you can write the first rule above with no noun `time`:
+
+```
+    I alert the driver to an emergency from T1 to T2
+    if I press the alarm signal button from T1 to T2.
+```
+
+An identifier that a template uses is not a time. For example, a template is
+`the train goes from *a place* to *an other place*`. Then in `the train goes from
+B to C`, the words `from B to C` stay in the sentence, and `B` and `C` are the two
+places. This is true when the rule already names `a place B` and `a place C`, and
+also when `B` and `C` are new. If the words after `from` or `to` are not a time,
+the system does not remove them from the sentence. The sentence then usually
+agrees with no template, and the editor shows the error `missing_template` or the
+warning `undeclared_name`.
+
+An identifier at the end of a sentence of a declared fluent, event or action is
+the time, not a part of the last value. For example, a template is `the train is
+in *a location*`. Then `the train is in a station at T2` says where the train is
+at the time `T2`. The station is not `T2`.
+
+(Before 19 November 2026, the third form was not a time. Before 6 December 2026,
+the fourth form was not a time, and the system read `a station at T2` as the
+station `T2`.)
 
 A sentence without such an ending gets its time from its position:
 

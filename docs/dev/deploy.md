@@ -75,97 +75,84 @@ back and moves the page there, once. Nothing needs configuring; it is here
 because the symptom (405 on every operation, "Failed to fetch dynamically
 imported module: …/editor.worker.js") says nothing about its cause.
 
-### One machine, and one only
+### More than one machine
 
-`buildPush.sh` deploys with `--ha=false`, and the app is pinned to a single
-machine:
+LPS2 can run on several machines. A *machine* is one fly.io virtual computer
+that runs one copy of the server. LE2's `docs/dev/scaling.md` has the
+instructions for both servers, with every caveat. In short:
 
-```sh
-fly scale count 1
-fly status                              # check it after any manual deploy
-```
+1. **First make the machine bigger.** LE2's `eventScale.sh up` makes the
+   machines of both servers bigger for an event and turns off auto-stop;
+   `eventScale.sh down` puts back the sizes of `fly.toml`. An LPS run is one
+   thread on one processor, so more processors serve more visitors at the
+   same time, and more memory keeps more sessions.
+2. **Then add machines:**
 
-This is not thrift, it is correctness. Every handle the server hands out — a
-compiled program, a run session, an assistant job, a live session — names a term
-in the memory of the process that minted it. There is no shared store and no
-sticky routing, so a second machine does not share the load; it takes half the
-requests to a process that has never heard of the thing they name.
+   ```sh
+   fly scale count 2 -a lps2
+   fly status -a lps2
+   ```
 
-What that looks like from a browser, because it took a while to recognise: you
-run a program, and the 2D pane says `error(lps_no_such_session(s1), _)`. Or you
-press *Animate in 2D* and the assistant replies `no such job` — the job is
-running perfectly well on the other machine, and nobody is listening to it.
-Intermittent, absent from the logs (nothing failed; the request was answered
-correctly by a machine that genuinely had no such session), and not reproducible
-whenever only one machine happens to be awake — which, with
-`auto_stop_machines = 'stop'`, is most of the time.
+   `buildPush.sh` deploys with `--ha=false`, so a deploy keeps the number of
+   machines that `fly scale count` set. To keep machines running when few
+   visitors are there, set `min_machines_running` in `fly.toml`.
 
-`fly deploy` creates two machines by default, for availability. For this app
-that default is simply wrong, and `fly launch` will reintroduce it given the
-chance.
+How a request finds its machine. Every handle the server gives out (a
+compiled program, a run session, an assistant job, a live session, a world of
+`/mcp`) names something in the memory of the process that made it. On fly.io
+each handle ends with `m` and the machine's identifier (`FLY_MACHINE_ID`):
+`s3-m148e21ea7d4e89` (`src/edges/lps_ids.pl`). A request to `/lpsapi` or
+`/mcp` that names a handle of another machine, anywhere in its JSON, is
+answered with the header `fly-replay: prefer_instance=<machine>`, and fly.io's
+proxy sends the same request again to that machine. A request that the proxy
+has already sent again (`fly-replay-src`: that machine no longer exists) is
+answered here, honestly: "this run is gone". `LPS_MACHINE_ID` replaces the
+machine's identifier (to test two servers on one computer);
+`LPS_MACHINE_REPLAY=off` turns the sending back off. Off fly.io the tag is
+random, six hexadecimal digits, and names no machine. Test:
+`tools/machine_test.pl`.
 
-Ids carry a per-process tag — `s1-cd863e`, not `s1` (`src/edges/lps_ids.pl`) —
-so that if the fleet ever grows again the symptom stays honest. Untagged, both
-machines mint `s1`, and the *worse* outcome is the one where the other machine
-does have an `s1`: no error at all, just somebody else's session answering.
-The tag is not a capability and does not authorise anything; that is
-`LPS_TOKEN`'s job.
+Caveats:
 
-### Scaling, if the one machine stops being enough
+- **More machines give capacity, not continuity.** A machine that stops or
+  crashes takes its sessions, its assistant jobs and its live animations with
+  it. Its visitors see "this run is gone" and run the program again.
+- **A request sent back costs a second trip through the proxy.** With two
+  machines, about half the requests of a session arrive first at the wrong
+  machine. A live animation asks for news several times each second, and
+  each of those requests can go back. Should that cost too much, the IDE
+  could store the machine's identifier and send it back as
+  `Fly-Force-Instance-Id`, so that most requests go straight to the right
+  machine; the replay would then only be the safety net. That is not built.
+- **A body over 1 MB is not sent back** (fly.io does not replay it).
+- **The limits of each visitor, and the budget of the server's keys, are
+  counted on each machine**: N machines allow up to N times as much.
+- **A live session nobody watches can be stopped.** fly.io counts requests,
+  not threads: a live session runs in a thread, so a machine whose visitors
+  have closed the panel can stop with the session still running on it. This
+  is true with one machine too.
 
-Written down because the question comes back, and because the obvious answer —
-add a machine — is the wrong one here for reasons that are not obvious.
+Before this section was written (6 December 2026) the deployment was pinned
+to one machine, because a second machine without the sending back answered
+half the requests with `lps_no_such_session(s1)` or "no such job". If those
+errors appear, check that the handle in the request carries the `m` tag
+(`FLY_MACHINE_ID` set) and that the reply carries `fly-replay`.
 
-**Scale up before you scale out.** An LPS run is CPU-bound and shares nothing: a
-planner searching is one thread burning one core, and two users doing it are two
-independent computations. `cpus = 2`, or a `performance-1x` VM, therefore buys
-the same capacity as a second machine with none of the routing problem, because
-there is no routing problem — the state is all in the one process either way.
-Memory is the other axis: sessions and live sessions are retained traces, and
-`keep_cycles/1` in `src/edges/lps_live.pl` bounds each one, but nothing bounds
-how many there are.
+### The budget of the server's keys
 
-**Scaling out needs `fly-replay`.** Should a second machine ever be wanted, the
-mechanism is fly's dynamic request routing rather than anything cookie-shaped:
-a response carrying `fly-replay: instance=<machine-id>` is re-delivered by the
-proxy to that machine, transparently to the browser. The routing key already
-exists — it is the per-process tag on every id (`src/edges/lps_ids.pl`), which
-would become `FLY_MACHINE_ID` where one is set:
-
-- `server_nonce/1` returns the machine id on fly, and stays random elsewhere, so
-  a laptop behaves exactly as it does now.
-- The four places that resolve an id — `program_of/2`, `session_of/3`,
-  `live_id/2`, `assistant_status/2` — split the tag off it. A tag naming another
-  machine throws `replay_to(M)` instead of failing, and the `lpsapi` handler
-  turns that into the header.
-- `fallback=prefer_self`, so an id whose machine is gone comes back to us and
-  gets the honest "no such session" rather than hanging.
-- `compile` carries no id, lands anywhere, and is therefore where the balancing
-  happens: a user is pinned by their first compile and stays put.
-
-That much is around forty lines. What makes it more than a weekend is the tax:
-**a replay is an extra proxy hop, and it does not go away.** Half the users are
-pinned to the machine not receiving their requests, and the IDE polls hard — a
-running live animation is several requests a second, every one of them replayed.
-Making that acceptable means the client storing the machine id and sending it
-back as `Fly-Force-Instance-Id`, so the common path routes directly and
-`fly-replay` is only the net. Which puts a piece of the routing contract in the
-browser, where forgetting it on one newly added API call reintroduces exactly
-the bug this section exists to explain — intermittently, and invisibly in the
-logs.
-
-**And it is not high availability.** A machine dying still takes its sessions,
-its assistant jobs and its live animations with it; the users on it get errors
-and reload. Two machines buy throughput, not continuity. Continuity needs the
-session state out of the process — a real project, and a different one.
-
-Note also that `auto_stop_machines = 'stop'` and a live session are in tension,
-and this is true at one machine as much as at two. The driver is a thread, not
-a request, and fly counts *requests* — so a live session nobody is watching does
-not register as activity at all, and the machine stops with the session still
-running on it. What keeps a machine awake is the browser polling `live_status`,
-which is to say the panel being open. A session left to run unattended is a
-session that will be collected.
+The server's language-model keys (`ANTHROPIC_API_KEY` and the others) are
+fly.io secrets, set by LE2's `eventScale.sh` from `normal-keys.env` (every
+day) or `event-keys.env` (an event). `LE_SERVER_LLM_MODELS` limits them to some
+models; `LE_SERVER_LLM_BUDGET_USD` is the most, in US dollars, that this
+server may spend with them. The server adds up the approximate cost of each
+call made with the server's keys (`src/edges/lps_llm_budget.pl`, a copy of
+LE2's `llm/llm_budget.pl`) and, once the total reaches the budget, refuses
+the requests that would use them (`llm_budget/3` in `lps_http.pl`). A visitor
+with a key of their own is not counted and not stopped, and no visitor sees
+the amounts. The log has them: `fly logs -a lps2 | grep "LLM budget"`. The
+count starts again at each `eventScale.sh up` or `down`, and at each restart
+of the machine unless it is kept on a volume (`LE_MCP_STATE_DIR` or
+`LE_SERVER_LLM_BUDGET_FILE`): LE2's `docs/dev/scaling.md`, section 3.
 
 ## A budget for each client
 

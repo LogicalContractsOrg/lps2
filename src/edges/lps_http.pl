@@ -88,6 +88,7 @@
 :- use_module(lps_models).
 :- use_module(lps_ids).
 :- use_module(lps_throttle).
+:- use_module(lps_llm_budget, []).
 :- use_module('../syntax/lps_pddl').
 :- use_module('../syntax/lps_plus').
 :- use_module('../syntax/lps_surface_write').
@@ -957,6 +958,12 @@ lpsapi(Request) :-
 	format('Content-type: text/plain~n~n').
 lpsapi(Request) :-
 	http_read_json_dict(Request, Dict),
+	(   replay_machine(Request, Dict, Machine)
+	->  reply_replay(Machine, _{ok: false, error: "This session is on another machine of the server. Run the program again."})
+	;   lpsapi_here(Request, Dict)
+	).
+
+lpsapi_here(Request, Dict) :-
 	(   authorised(Dict),
 	    llm_budget(Request, Dict, refuse(Wait, Message))
 	->  Reply = _{ok: false, error: Message, throttled: true, retry_after: Wait}
@@ -969,6 +976,15 @@ lpsapi(Request) :-
 	),
 	cors_headers,
 	reply_json_dict(Reply).
+
+/*  A request whose handle lives on another machine (lps_ids.pl): the
+    header sends it there; the body is what this machine would say without
+    fly.io's proxy in front of it. */
+reply_replay(Machine, Body) :-
+	print_message(informational, format("replay to machine ~w", [Machine])),
+	format("fly-replay: prefer_instance=~w~n", [Machine]),
+	cors_headers,
+	reply_json_dict(Body).
 
 /*  How long a request may take.
 
@@ -1186,6 +1202,14 @@ llm_budget(Request, Dict, Verdict) :-
 	    (   catch(le_i18n:le_msg(llm_model_not_served, [models-Allowed, model-Model], M), _, fail)
 	    ->  Message = M
 	    ;   format(string(Message), "On this server, the assistants can use the server's keys only with these models: ~w. Select one of them in the assistant's settings, or enter your own key there for the provider of ~w.", [Allowed, Model])
+	    ),
+	    Verdict = refuse(0, Message)
+	;   catch(lps_assistant:llm_payer(Dict, _, server), _, fail),
+	    lps_llm_budget:llm_budget_spent
+	->  /* the server has spent LE_SERVER_LLM_BUDGET_USD (lps_llm_budget.pl) */
+	    (   catch(le_i18n:le_msg(llm_server_budget_spent, [], M), _, fail)
+	    ->  Message = M
+	    ;   Message = "This server has used all the money it may spend on language models for now. To continue, enter your own key for the model's provider in the assistant's settings."
 	    ),
 	    Verdict = refuse(0, Message)
 	;   catch(lps_assistant:llm_payer(Dict, Cost, server), _, fail)

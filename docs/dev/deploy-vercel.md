@@ -9,7 +9,7 @@ There are two ways to deploy LPS2, and they are not versions of each other.
 | What runs the engine | one SWI-Prolog process on fly.io | SWI-Prolog compiled to WebAssembly, in each visitor's tab |
 | What the host does | runs a container | serves files |
 | Programs and sessions live | in that one process's memory | in the tab that made them |
-| Scaling | **one machine, and one only** — the reason is in [`deploy.md`](deploy.md#one-machine-and-one-only) | nothing to scale: every visitor brings an engine |
+| Scaling | a bigger machine first, then several machines; requests go back to the machine of their session — [`deploy.md`](deploy.md#more-than-one-machine) | nothing to scale: every visitor brings an engine |
 | The assistant | on a thread, streaming | in the request: same answers, no streaming, no *Stop* |
 | Live sessions | yes | no (§ What is not there) |
 | Logical English | `LPS_LE2_LIB`, in process | yes, when the build was made `--with-le` |

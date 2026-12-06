@@ -117,25 +117,36 @@ stdio_loop :-
 mcp_http(Request) :-
 	(   memberchk(method(post), Request)
 	->  http_read_json_dict(Request, Msg),
-	    %  Who asks, and so the budget of the call and what it may use
-	    %  (lps_throttle.pl, LE2's le_throttle.pl).
-	    lps_throttle_identity(Request, Identity),
-	    session_header(Request, Msg),
-	    (   is_dict(Msg), get_dict(id, Msg, Id)
-	    ->  (   called_tool(Msg, Tool, Args),
-		    lps_throttle_admit(Identity, Tool, Args, refuse(_, _, Message))
-		->  refusal(Id, Message, Reply)
-		;   lps_throttle_run(Identity, mcp_message(Msg, Reply0), Outcome),
-		    outcome_reply(Outcome, Id, Reply0, Reply)
-		),
-		reply_json_dict(Reply)
-	    ;   ignore(mcp_message(Msg, _)),
-		reply_json_dict(_{result: "ok"})
+	    (   replay_machine(Request, Msg, Machine)
+	    ->  %  a world of another machine (lps_ids.pl): fly.io's proxy
+		%  sends the request there; this body is for no proxy at all
+		format("fly-replay: prefer_instance=~w~n", [Machine]),
+		( is_dict(Msg), get_dict(id, Msg, RId) -> true ; RId = null ),
+		reply_json_dict(_{jsonrpc: "2.0", id: RId,
+				  error: _{code: -32002, message: "This world is on another machine of the server."}})
+	    ;   mcp_post(Request, Msg)
 	    )
 	;   memberchk(method(get), Request)
 	->  reply_json_dict(_{error: "SSE not implemented, use POST JSON-RPC"},
 			    [status(405)])
 	;   reply_json_dict(_{error: "method not allowed"}, [status(405)])
+	).
+
+mcp_post(Request, Msg) :-
+	%  Who asks, and so the budget of the call and what it may use
+	%  (lps_throttle.pl, LE2's le_throttle.pl).
+	lps_throttle_identity(Request, Identity),
+	session_header(Request, Msg),
+	(   is_dict(Msg), get_dict(id, Msg, Id)
+	->  (   called_tool(Msg, Tool, Args),
+		lps_throttle_admit(Identity, Tool, Args, refuse(_, _, Message))
+	    ->  refusal(Id, Message, Reply)
+	    ;   lps_throttle_run(Identity, mcp_message(Msg, Reply0), Outcome),
+		outcome_reply(Outcome, Id, Reply0, Reply)
+	    ),
+	    reply_json_dict(Reply)
+	;   ignore(mcp_message(Msg, _)),
+	    reply_json_dict(_{result: "ok"})
 	).
 
 %	The reply to `initialize` names a new MCP session (`Mcp-Session-Id`),
