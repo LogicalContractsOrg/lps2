@@ -50,6 +50,7 @@
 :- use_module(lps_scene).
 :- use_module(lps_le).
 :- use_module(lps_ids).
+:- use_module(lps_llm_budget, []).
 :- use_module(lps_docs_search).
 
 :- dynamic job/2.              % Id, Dict of state
@@ -86,10 +87,45 @@ assistant_models(Models) :-
  *  non-empty when it does not.
  */
 assistant_models(Keys, Models) :-
+	models_by_keys(Keys, Models0),
+	convlist(served_model(Keys), Models0, Models).
+
+/*  Who pays for each model, and which models a visitor without a key of
+    their own may use at all. With the visitor's key for the provider: every
+    model, `paid_by: "you"`. With only the server's key: the models of
+    LE_SERVER_LLM_MODELS (all, when it is unset), `paid_by: "server"`, and
+    none once the server's budget is spent (LE_SERVER_LLM_BUDGET_USD,
+    lps_llm_budget.pl). The settings dialog says this to the visitor. */
+served_model(Keys, M0, M) :-
+	get_dict(provider, M0, ProvS), atom_string(Prov, ProvS),
+	(   user_key(Prov, Keys, _)
+	->  M = M0.put(paid_by, "you")
+	;   \+ lps_llm_budget:llm_budget_spent,
+	    get_dict(name, M0, Name),
+	    lps_llm:server_key_allows(Name)
+	->  M = M0.put(paid_by, "server")
+	).
+
+%!	server_key_state(-Dict) is det.
+%
+%	What the settings dialog may say about the server's own keys: the
+%	providers it has a key for, the models those keys serve when the server
+%	limits them, and whether its budget is spent. Never an amount.
+server_key_state(State) :-
+	findall(P, ( member(Prov, [anthropic, openai, gemini, groq, together]),
+		     catch(lps_llm:api_key(Prov, _), _, fail),
+		     atom_string(Prov, P) ), Providers),
+	catch(lps_llm_budget:llm_budget_state(Budget), _, Budget = none),
+	(   lps_llm:server_key_models(Items)
+	->  State = _{server_keys: Providers, server_models: Items, server_budget: Budget}
+	;   State = _{server_keys: Providers, server_budget: Budget}
+	).
+
+models_by_keys(Keys, Models) :-
 	catch(lps_models:models_available(Keys, Models0), _, fail),
 	Models0 \== [], !,
 	Models = Models0.
-assistant_models(Keys, Models) :-
+models_by_keys(Keys, Models) :-
 	findall(_{name: NameS, provider: ProvS, source: "builtin"},
 		( llm_list_models(Rows), member(row(Name, Prov, _), Rows),
 		  have_key(Prov, Keys, _),

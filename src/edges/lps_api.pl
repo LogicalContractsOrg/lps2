@@ -2000,7 +2000,8 @@ operation("assistant_models", Dict, Reply) :- !,
 	%  was read at startup — for the case where a key was just pasted in.
 	( get_dict(refresh, Dict, true) -> catch(models_refresh(Keys), _, true) ; true ),
 	lps_assistant:assistant_models(Keys, Models),
-	Reply = _{ok: true, models: Models}.
+	lps_assistant:server_key_state(State),
+	Reply = State.put(_{ok: true, models: Models}).
 operation("assistant_command", Dict, Reply) :- !,
 	assistant_start(Dict, Job),
 	Reply = _{ok: true, job: Job}.

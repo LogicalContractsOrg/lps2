@@ -46,6 +46,35 @@ export function mountAssistant({ state, api, setStatus, openDialog, closeDialog,
   };
 
   let MODELS = [];
+  /*  What the server says about its own keys (`assistant_models`): the
+   *  providers it has a key for, the models those keys serve when it limits
+   *  them (LE_SERVER_LLM_MODELS), and whether its budget of money is spent
+   *  (LE_SERVER_LLM_BUDGET_USD: 'none', 'available' or 'spent'; never an
+   *  amount). */
+  let SERVER = { keys: [], models: null, budget: 'none' };
+  const keepServerState = (r) => {
+    SERVER = {
+      keys: Array.isArray(r.server_keys) ? r.server_keys : [],
+      models: Array.isArray(r.server_models) ? r.server_models : null,
+      budget: typeof r.server_budget === 'string' ? r.server_budget : 'none',
+    };
+  };
+  /*  One or two sentences on the server's keys, for the dialog and for the
+   *  panel when no model can be used. */
+  function serverKeysText() {
+    if (!SERVER.keys.length) {
+      return 'This server has no language-model keys of its own. To use the assistant, enter a key of your own.';
+    }
+    if (SERVER.budget === 'spent') {
+      return 'The server has used all the money it may spend on language models for now. '
+        + 'To use the assistant, enter a key of your own.';
+    }
+    const what = SERVER.models
+      ? `these models: ${SERVER.models.join(', ')}`
+      : `all the models of these providers: ${SERVER.keys.join(', ')}`;
+    return `Without a key of your own, the assistant can use the server’s keys with ${what}. `
+      + 'The server’s keys have limits. With a key of your own, you can use every model of its provider, without limits.';
+  }
 
   /*  The list is the server's, and it is the *live* one: `assistant_models`
    *  asks each provider whose key is present what it actually offers, so a
@@ -56,6 +85,7 @@ export function mountAssistant({ state, api, setStatus, openDialog, closeDialog,
     try {
       const r = await api.api({ operation: 'assistant_models', api_keys: keys() });
       MODELS = r.models || [];
+      keepServerState(r);
       fillModelSelect(modelSel);
       showKeyState();
     } catch {
@@ -88,12 +118,19 @@ export function mountAssistant({ state, api, setStatus, openDialog, closeDialog,
     let no = document.getElementById('assistant-nokey');
     if (!no && head) {
       no = el('span', { id: 'assistant-nokey' },
-        el('span', { text: 'This needs a key from an LLM provider.' }),
+        el('span', { class: 'nokey-text', text: 'This needs a key from an LLM provider.' }),
         el('button', {
           text: 'Set one',
           onclick: () => window.dispatchEvent(new Event('lps-open-settings')),
         }));
       head.insertBefore(no, head.querySelector('.spacer'));
+    }
+    //  Why there is no model: the server has no key, or its budget is spent.
+    const nt = no && no.querySelector('.nokey-text');
+    if (nt) {
+      nt.textContent = SERVER.keys.length && SERVER.budget === 'spent'
+        ? 'The server’s keys cannot be used now. This needs a key of your own.'
+        : 'This needs a key from an LLM provider.';
     }
   }
 
@@ -407,8 +444,15 @@ export function mountAssistant({ state, api, setStatus, openDialog, closeDialog,
       });
       inp.dataset.provider = p.id;
       const state2 = el('span', { class: 'key-state muted' });
-      const have = MODELS.some((m) => m.provider === p.id);
-      state2.textContent = have ? `${MODELS.filter((m) => m.provider === p.id).length} models` : 'no key';
+      //  Whose key serves this provider's models now: the visitor's, the
+      //  server's (and for how many models), or nobody's.
+      const ms = MODELS.filter((m) => m.provider === p.id);
+      const have = ms.length > 0;
+      const byServer = ms.length && ms.every((m) => m.paid_by === 'server');
+      state2.textContent = !have
+        ? (SERVER.keys.includes(p.id) && SERVER.budget === 'spent' ? 'server’s key used up' : 'no key')
+        : byServer ? `server’s key: ${ms.map((m) => m.name).join(', ')}` : `your key: ${ms.length} models`;
+      state2.title = byServer ? 'Enter a key of your own to use every model of this provider, without limits.' : '';
       state2.classList.toggle('ok', have);
       return el('div', { class: 'key-row' }, el('label', { text: p.label }), inp, state2);
     });
@@ -423,7 +467,7 @@ export function mountAssistant({ state, api, setStatus, openDialog, closeDialog,
     refresh.addEventListener('click', async () => {
       refresh.disabled = true; refresh.textContent = 'asking…';
       await api.api({ operation: 'assistant_models', api_keys: keys(), refresh: true })
-        .then((r) => { MODELS = r.models || []; })
+        .then((r) => { MODELS = r.models || []; keepServerState(r); })
         .catch(() => {});
       fillModelSelect(dlgSel); fillModelSelect(modelSel);
       refresh.disabled = false; refresh.textContent = 'Re-read from providers';
@@ -432,9 +476,12 @@ export function mountAssistant({ state, api, setStatus, openDialog, closeDialog,
     openDialog('API keys, models & Assistant settings',
       el('div', { class: 'keys' },
         el('p', {
+          class: 'server-keys-status' + (SERVER.budget === 'spent' || !SERVER.keys.length ? ' warn' : ''),
+          text: serverKeysText(),
+        }),
+        el('p', {
           class: 'muted',
-          text: 'A key you enter here is used instead of the server’s own key, and with it the assistant has no limit. '
-            + 'Without one, the server’s key is used, within a daily budget. '
+          text: 'A key you enter here is used instead of the server’s own key. '
             + 'Your keys stay in this browser’s local storage and are sent with each request.',
         }),
         ...rows,

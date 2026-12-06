@@ -473,6 +473,11 @@ svg .askable:hover { filter: brightness(1.4); }
 .about a:hover { filter: brightness(1.2); }
 .key-state { min-width: 9ch; text-align: right; font-size: 11px; }
 .key-state.ok { color: var(--ok); }
+/*  What the server says about its own language-model keys (assistant.js,
+    serverKeysText): green when they can be used, amber when not. */
+.server-keys-status { font-size: 12px; line-height: 1.4; margin: 0 0 8px; padding: 6px 9px;
+                      border-radius: 6px; border: 1px solid var(--line); color: var(--ok); }
+.server-keys-status.warn { color: var(--warn); }
 .model-pick { flex: 1; }
 pre.code {
   background: var(--input); border: 1px solid var(--line); border-radius: 6px;
