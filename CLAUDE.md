@@ -162,7 +162,7 @@ node wasm/runtime/serve.mjs wasm/dist 8090 &   # serve it with the deployment's 
 NODE_PATH=/usr/lib/node_modules node tools/ide_check.cjs build/ide-shots-wasm 8090
 
 ./lps ide --port 3060 &                        # then, in another shell:
-NODE_PATH=/usr/lib/node_modules node tools/ide_check.cjs 3060
+NODE_PATH=/usr/lib/node_modules node tools/ide_check.cjs build/ide-shots 3060   # folder first, then port
 ```
 
 **The documentation screenshots.** `docs/user/tutorials/lps-tutorial.md` and
