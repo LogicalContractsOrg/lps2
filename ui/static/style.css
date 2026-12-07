@@ -419,6 +419,10 @@ pre.internal { font-family: ui-monospace, monospace; font-size: 12px; white-spac
 /* ---- dialog -------------------------------------------------------------- */
 .dialog { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; }
 .dialog.on { display: flex; align-items: center; justify-content: center; }
+/* The explanation of a right-click opens with "asking…" and grows when the answer
+   arrives; centred, it jumped up the screen as it grew. Its top and width stay put. */
+.dialog.on:has(.why) { align-items: flex-start; padding-top: 8vh; }
+.dialog.on:has(.why) .dialog-box { width: min(1100px, 82vw); }
 .dialog-box {
   background: var(--bg2); border: 1px solid var(--line); border-radius: 10px;
   min-width: 460px; max-width: 82vw; max-height: 80vh; display: flex; flex-direction: column;
