@@ -1,139 +1,77 @@
 # Inform 7 and LPS
 
-*Kind: integration guide · Audience: users · Status: current (2026-09-16)*
+*Kind: migration guide · Audience: Inform 7 authors · Status: current (checked 2026-12-08)*
 
-Inform 7 is the language that most people use to write interactive fiction.
-Interactive fiction is a type of game that people usually call a text adventure. An
-Inform source is written in English. The source is a `.ni` file, the `story.ni` of an
-Inform project. *Assertions*, such as `The Kitchen is a room.`, make the world.
-*Rules*, such as `Instead of …` or `Every turn: …`, tell what occurs when the player
-types.
-
-LPS2 reads the assertions of an Inform source. It then writes the Logical English
-story that these assertions describe. The story uses the LPS2 library for interactive
-fiction (`examples/if/world.le`) and its clock (`examples/if/turns.le`). You can then
-run the story, play it, get explanations from it and fork it. Fork means: make a
-different version from one point in the story. You can do these things as with all
-other LPS (Logic Production System) programs.
-
-The rules are the one part that LPS2 does not translate. LPS2 tells you about each
-rule and its line. You must then write that rule again in Logical English yourself.
-The translation goes in one direction only, from Inform into LPS. Nothing writes
-Inform from LPS.
-
-In the IDE, you open an Inform source with **File ▸ Open example from server…**, in
-the *Inform 7* folder. The IDE is the editor in which you write and run programs. On
-the command line, the commands are `./lps inform`, `./lps run` and `./lps play`. The
-stories are in Logical English. Thus LE2, the Logical English editor, must be
-installed next to LPS2 (`LPS_LE2_LIB`). The hosted service has this installation.
-
-This document is the reference for the translation and for its traps. A trap is a
-problem that is easy to miss. For full examples of stories, read the tutorial
-[LPS for Inform users](../tutorials/inform-users.md). The tutorial translates the
-Inform story *IQ Test* and then completes it by hand. It also forks the story *Alice*
-at the bottle.
-
-## Contents
-
-- [At a glance](#at-a-glance)
-- [How to use it](#how-to-use-it)
-  - [In the IDE](#in-the-ide)
-  - [On the command line](#on-the-command-line)
-  - [What the generated story looks like](#what-the-generated-story-looks-like)
-  - [Making it play](#making-it-play)
-- [How Inform 7 maps to LPS](#how-inform-7-maps-to-lps)
-  - [Sentences and names](#sentences-and-names)
-  - [Kinds and properties](#kinds-and-properties)
-  - [Where things are](#where-things-are)
-  - [The map and doors](#the-map-and-doors)
-  - [Descriptions](#descriptions)
-  - [The test script](#the-test-script)
-  - [What is reported, not translated](#what-is-reported-not-translated)
-- [Traps](#traps)
-- [See also](#see-also)
+This guide is for authors who write in Inform 7 and want to see what their source
+text becomes in LPS, the Logic Production System. We assume that you know Inform
+well, its assertions, kinds, either/or properties, rulebooks and the Standard Rules,
+and we explain only the LPS side. LPS2 reads the *assertions* of a story: rooms,
+things, kinds, properties, the map, doors, where everything starts, and the
+`Test me with` script. From them it writes a *story*, a document in Logical English
+for LPS that includes LPS2's library for interactive fiction, which you can run, play,
+question and fork at any turn. The *rules* (`Before`, `Instead`, `After`,
+`Every turn`, persuasion, `Understand` and the rest) are not translated: each is
+reported on its line, for you to write again in Logical English. Nothing writes Inform
+from LPS. The tutorial [LPS for Inform users](../tutorials/inform-users.md) takes one
+story across and finishes it by hand; this guide is the reference for the translation.
 
 ## At a glance
 
-| Direction | Where (menu item) | Files | What you get | Checked against |
-|---|---|---|---|---|
-| Inform 7 into LPS | **File ▸ Open…** (a `.ni` from your computer) or **File ▸ Open example from server…**, folder *Inform 7*; `./lps inform`, `./lps run`, `./lps play` | one `.ni` source (the command line also accepts `.inform`) | a Logical English story that includes `world` and `turns`. The story has rooms, things, kinds, properties, the map, the initial positions, and the `Test me with` script as its scenario. On the command line, you also get a `.lps` companion file with the descriptions. Each rule is a warning on its line. | eleven Inform programs (`tools/inform_test.sh`). Each translated story must run its script to success. Its initial state must contain the facts that a person read by hand from the assertions. Three programs have no rules of their own. These three must also give the same sequence of events as the hand-written story. A test compares the hand-written story with the ideal transcript of Inform. |
-| LPS into Inform | — | — | not available | — |
+| | |
+|---|---|
+| Reads | One Inform 7 source text: a `.ni` file, the `story.ni` of a project (the command line also takes `.inform`) |
+| Writes | A Logical English story on the library `examples/if/world.le` and its turn clock `examples/if/turns.le`, with the `Test me with` script as its scenario. On the command line, also a companion file `.lps` that holds the descriptions |
+| Needs | Nothing from Inform: LPS2 reads the source text and does not run Inform. The story is Logical English, so LE2 (Logical English 2) must be beside LPS2; the hosted service has it, and on your own installation LPS2 finds it through `LPS_LE2_LIB` |
+| Checked against | The facts of each source's assertions, read by hand; and, for three programs, the events of a hand-written story that was checked against the ideal transcript that comes with Inform's test case. Inform itself was not run |
+| Result | All 11 Inform programs translate, run their script to the end and start in a state that holds all 81 facts read by hand; the three event comparisons agree; 7 of 7 checks of single sentences pass (8 December 2026). Details in [How the translation was checked](#how-the-translation-was-checked) |
+| Where the stories are | Not stored: LPS2 writes the story each time it opens a source. The 11 sources are in `examples/if/inform/`; finished stories written by hand are in `examples/if/` |
+| Licence | The sources: Artistic License 2.0, as Inform. The library and the hand-written stories: Apache-2.0, as LPS2 |
 
-## How to use it
+## A small example
 
-### In the IDE
+*IQ Test* is an example from Inform's Recipe Book, in which Ogg opens a locked case
+when the player asks him for the donuts inside. This is the source text as LPS2 keeps
+it, with the Recipe Book's prose removed:
 
-Do these steps:
-
-1. Select **File ▸ Open example from server…**.
-2. Open the *Inform 7* folder below interactive fiction. The folder contains eleven
-   Inform programs. We copied them exactly from the published files of Inform. Eight
-   are test cases of Inform. Three are examples from *Writing with Inform* and *The
-   Recipe Book*.
-3. Select one program, for example `IQTest`.
-
-The server translates the source. The editor opens the story in a new tab. The name
-of the tab is the name of the source in lower case, with `_ni` added
-(`iqtest_ni.le`). The added `_ni` makes sure that the tab does not get the name of
-the hand-written story (`iqtest.le`).
-
-The status line gives the number of conversion notes. Possibly the test script uses a
-command that the library does not have. That command then becomes a comment at the
-bottom of the scenario (`% not translated: …`). The status line also counts the other
-notes: one note for each rule, and one note for each sentence that matched no
-assertion form. To read the notes one at a time, each with its line in the source,
-run `./lps inform` on the source. Refer to the next section.
-
-Then you can use these items:
-
-- **View ▸ The original this was converted from** shows the Inform source.
-- **Run** runs the test script again as the scenario. The panes show the run.
-- **Play** opens the play panel and starts the story. Then you type commands. The
-  **Play** button is available because the story includes the library.
-
-You can also select a `.ni` file from your computer with **File ▸ Open…**. The server
-then translates the file in the same way. The story opens as `<name>_ni.le`, with the
-notes at the top. The source is available with
-**View ▸ The original this was converted from**.
-
-### On the command line
-
-All three commands need `LPS_LE2_LIB`. This setting must give the location of a copy
-of LE2 on the computer.
-
-```sh
-./lps inform examples/if/inform/IQTest.ni                    # print the story, then the companion
-./lps inform examples/if/inform/IQTest.ni --out build/story  # write iqtest_ni.le and iqtest_ni.lps beside a copy of world.le
-./lps run    examples/if/inform/IQTest.ni                    # translate and replay the Test-me script
-./lps play   examples/if/inform/NegatedRP.ni                 # translate and play on the terminal
+<!-- from: examples/if/inform/IQTest.ni -->
 ```
+"IQ Test"
 
-`./lps inform` prints each note on the error channel, standard error. It prints one
-note on each line, with the line of the source that the note is about:
+The Donut Shop is a room. "Vibrantly decorated in donut colors: pink, brown, and cream."
 
-```
-not translated (rule): the rule register is not assertions — Before someone opening a locked thing (called the sealed chest):
-```
+Ogg is a man in the Donut Shop. "Ogg is slumped in the corner[if Ogg carries something] with [a list of things carried by Ogg][end if]. He wears a nametag which says 'HELLO MY NAME IS OG.'" Understand "og" as Ogg. Ogg wears a nametag. The description of the nametag is "Sadly misspelled."
 
-With `--out DIR`, the command writes the story and its companion file into `DIR`. If
-`DIR` does not contain `world.le`, the command also adds a copy of `world.le`. A
-document looks for the files that it includes in its own folder. Thus, if you move a
-story, copy `world.le` and `turns.le` from `examples/if/` into the new folder of the
-story.
-
-### What the generated story looks like
-
-From `examples/if/inform/IQTest.ni`:
-
-```
 The Donut Shop contains a transparent closed openable locked lockable container called a case. The case contains some cake donuts. The donuts are edible.
 
 The matching key of the case is a silver key. The silver key is carried by Ogg.
+
+A persuasion rule for asking someone to try doing something:
+	persuasion succeeds.
+
+Before someone opening a locked thing (called the sealed chest):
+	if the person asked is carrying the matching key of the sealed chest, try the person asked unlocking the sealed chest with the matching key of the sealed chest;
+	if the sealed chest is locked, stop the action.
+
+Before someone taking something which is in a closed container (called the shut chest):
+	try the person asked opening the shut chest;
+	if the shut chest is closed, stop the action.
+
+The block giving rule is not listed in the check giving it to rules.
+
+Test me with "open case / get donuts / og, get donuts / og, give me the donuts / eat donuts".
 ```
 
-the story (shortened):
+`./lps inform examples/if/inform/IQTest.ni` printed the following story on
+8 December 2026. It is the whole story, 45 lines; the story is not stored, so this
+block has no file to be compared with:
 
 ```
+the target language is: lps.
+
+% iqtest_ni.le — generated from IQTest.ni by src/syntax/lps_inform.pl: Inform's
+% assertions as a story on world.le. The rule register is reported, not
+% translated; the Test-me script is the scenario.
+
 the maximum time is 24.
 
 the knowledge base iqtest ni includes these resources: world, turns.
@@ -167,11 +105,15 @@ scenario one is:
     the turn begins from 1 to 2.
     the command is to open case from 1 to 2.
     the turn ends from 3 to 4.
-    ...
+    the turn begins from 5 to 6.
+    the command is to take cake_donuts from 5 to 6.
+    the turn ends from 7 to 8.
     % not translated: "og, get donuts" is not a command of the library
+    % not translated: "og, give me the donuts" is not a command of the library
+    % not translated: "eat donuts" is not a command of the library
 ```
 
-The companion file (on the command line only):
+The same command wrote the companion file, which holds the three quoted texts:
 
 ```
 description(donut_shop, "Vibrantly decorated in donut colors: pink, brown, and cream.").
@@ -179,286 +121,389 @@ description(ogg, "Ogg is slumped in the corner[if Ogg carries something] with [a
 description(nametag, "Sadly misspelled.").
 ```
 
-### Making it play
+and six notes, one for each sentence that it did not take as an assertion or took
+with a reservation (shortened here; each note quotes its sentence in full):
 
-A translated story has a world, but it has no rule register. Thus it has no rules.
-To make the story operate as the Inform original does, write the rules again in
-Logical English:
+```
+IQTest.ni:5: text substitutions kept as written, not evaluated: [if Ogg carries something], [a list of things carried by Ogg], [end if]
+IQTest.ni:5: not translated (grammar): … Understand "og" as Ogg
+IQTest.ni:11: not translated (rule): … A persuasion rule for asking someone to try doing something:
+IQTest.ni:14: not translated (rule): … Before someone opening a locked thing (called the sealed chest):
+IQTest.ni:18: not translated (rule): … Before someone taking something which is in a closed container (called the shut chest):
+IQTest.ni:22: not translated (rule): … The block giving rule is not listed in the check giving it to rules
+```
 
-- Write each `Instead`, `Before`, `Check`, `Carry out`, `After` and `Every turn` rule
-  again. Write it as a causal law (`when … then …`), as a constraint
-  (`it must not be true that …`) or as a reactive rule (`if … then …`). A causal law
-  tells what an event does to the state. A constraint tells what must never be true.
-  A reactive rule tells what to do when a condition becomes true. An every-turn rule
-  uses `the turn ends`.
-- Write each verb that the story adds (`eat`, `drink`) as a command template,
-  `the command is to eat *a thing*`, with the two clauses of
-  `player tries to eat the thing`.
-- Write each order to a character (`og, get donuts`) with the `fetches` plan of the
-  library, or with a composite event of your own.
+Each part of the source has its counterpart in the story:
 
-The tutorial does all of these steps for *IQ Test*, one line at a time
-([§4](../tutorials/inform-users.md#4-worked-example-informs-iq-test)). The
-hand-written stories in `examples/if/` (`iqtest.le`, `boston_cream.le`, `mre.le`,
-`negated_rp.le` …) are completed versions of some of the eleven sources.
+- The four assertion paragraphs became two blocks. Facts that never change, such as
+  `case is lockable`, are *timeless*. Facts that play can change, such as where
+  things are and whether the case is locked, are *fluents* (facts that hold over an
+  interval of time; see the [glossary](../reference/glossary.md)), stated after
+  `initially`. The library's templates already cover rooms, containers, keys and
+  where things are; `edible` and `transparent` are not in the library, so the story
+  declares a template for each.
+- Each name lost its article and became one word joined by underscores: `the Donut Shop` is `donut_shop`, and
+  `some cake donuts` is `cake_donuts`. `The donuts are edible.` found `cake_donuts`
+  because a later sentence may use the end of a name, as in Inform.
+- The player was not placed, so the player starts in the first room, as in Inform.
+- The script became `scenario one`: each command that the library knows is one turn
+  of four *cycles* (the engine's steps). The three commands that the library does
+  not know, a request to Ogg and the verb `eat`, stayed as comments, and their turns
+  are empty. `the maximum time is 24` is four cycles for each of the five commands,
+  and four more.
+- The rules are missing. Without them the story is IQ Test's world, not IQ Test's
+  game: Ogg does nothing when asked.
+
+You can play the story as it is. This is the start of a session with
+`./lps play examples/if/inform/IQTest.ni`, on 8 December 2026:
+
+```
+Donut shop
+Vibrantly decorated in donut colors: pink, brown, and cream.
+You can see a case here.
+Ogg is here.
+
+> open case
+You can't open the case: the case is locked.
+
+> get donuts
+You can't take the cake donuts: you cannot reach the cake donuts.
+
+> x case
+You see nothing special about the case. It is closed and locked.
+
+> og, get donuts
+let me see if I understand...
+I don't understand that.
+```
+
+The ideal transcript that comes with the example in Inform's repository opens with
+"Ogg is slumped in the corner with a silver key." and "You can also see a case
+(closed) (in which are some cake donuts) here.", answers `open case` with "It seems
+to be locked.", and has Ogg unlock the case, open it and pick up the donuts at
+`og, get donuts`. The differences come from the missing rules and from the
+[differences in meaning](#differences-in-meaning) below. Each refusal of the library
+names the condition that caused it ("the case is locked"), which is the integrity
+constraint (a sentence of the form `it must not be true that …`) that blocked the
+action.
+
+## Try it
+
+On the hosted service, opening an Inform source needs no sign-in (see
+[the sign-in](index.md#the-ideas-you-will-meet)). To open a source of your own:
+
+1. Select **File ▸ Open…** and choose the `story.ni` of your project. To open an
+   example instead, select **File ▸ Open example from server…** and open the folder
+   `if`, then `inform`.
+2. Read the comment at the top of the story. It lists the notes, each with its line
+   in your source, and the status line counts them ("6 conversion note(s) — see the
+   comments at the top").
+3. Click **Run** to replay your `Test me with` script as the scenario.
+4. Click **Play** to open the play panel, and type commands.
+5. Select **View ▸ The original this was converted from** to see your source text
+   beside the story.
+
+The story opens in a tab named after the source, in lower case, with `_ni` added:
+`IQTest.ni` opens as `iqtest_ni.le`, so that it never takes the name of a story
+written by hand from the same source (`iqtest.le`). To open the example above in one
+step, follow [this link](https://lps2.logicalcontracts.com/ide?example=if/inform/IQTest.ni).
+
+The editor opens one document, so the companion file with the descriptions is not
+written there, and **Play** in the editor prints no room description. On the command
+line you have all of it; LPS2 needs `LPS_LE2_LIB`, the folder of a copy of LE2:
+
+```sh
+export LPS_LE2_LIB=/path/to/LogicalEnglish2
+./lps inform examples/if/inform/IQTest.ni                    # print the story, the companion, and the notes
+./lps inform examples/if/inform/IQTest.ni --out build/story  # write iqtest_ni.le and iqtest_ni.lps beside a copy of world.le
+./lps run    examples/if/inform/IQTest.ni                    # translate and replay the script
+./lps play   examples/if/inform/IQTest.ni                    # translate and play in the terminal
+```
+
+A story finds the documents it includes (`world`, `turns`) in its own folder. If you
+move a story, copy `world.le` and `turns.le` from `examples/if/` beside it.
 
 ## How Inform 7 maps to LPS
 
-| Inform 7 | LPS (Logical English on `world.le`) |
-|---|---|
-| `The Donut Shop is a room.` | `donut_shop is a room.` (timeless) |
-| `Ogg is a man in the Donut Shop.` | `ogg is a person.` and, below `initially`, `ogg is in donut_shop` |
-| `… a transparent closed openable locked lockable container called a case` | `case is a container.` `case is openable.` `case is lockable.` `case is transparent.`, and `case is closed`, `case is locked` below `initially` |
-| `The case contains some cake donuts.` | `cake_donuts is in case` below `initially` |
-| `The silver key is carried by Ogg.` / `Ogg wears a nametag.` | `ogg carries silver_key` / `ogg wears nametag` below `initially` |
-| `The matching key of the case is a silver key.` | `the key of case is silver_key.` |
-| `The Twisty Passage is east of the Twisted Passage.` | `east from twisted_passage goes to twisty_passage.` |
-| `West of the Twisty Passage is nowhere.` | `west from twisty_passage goes nowhere.` |
-| a door `east of the Hall and west of the Study` | `… leads east from hall to study.` |
-| `A box is a kind of container which is closed and openable.` | no sentence of its own: each box becomes `… is a container.` with the properties of the kind |
-| `The donuts are edible.` (a property that the library does not have) | a new template `*a thing* is edible.` and `cake_donuts is edible.` |
-| `"Vibrantly decorated …"` after a room; `The description of X is "…"` | `description(donut_shop, "…").` in the `.lps` companion file |
-| `Test me with "open case / get donuts / …".` | `scenario one is:` with four cycles for each command |
-| the player (with no position) | `player is in donut_shop`, in the first room that the source declares |
-| `Before …`, `Instead of …`, `Every turn: …`, `Understand …`, `Table of …`, scenes, `… when …` | a warning on the line; nothing in the story |
+The table follows the order in which an Inform source usually builds its world.
+"Timeless" means a fact stated once; "initially" means a fluent under
+`initially`, which play can change.
 
-### Sentences and names
+| Inform 7 | LPS (Logical English on `world.le`) | Note |
+|---|---|---|
+| `The Donut Shop is a room.` `X, Y and Z are rooms.` `There is a room called X.` | `donut_shop is a room.` (timeless) | |
+| `Ogg is a man in the Donut Shop.` | `ogg is a person.`, and initially `ogg is in donut_shop` | `man`, `woman` and `animal` become `person` |
+| `… a transparent closed openable locked lockable container called a case` | `case is a container.` `case is openable.` `case is lockable.` `case is transparent.`; initially `case is closed`, `case is locked` | See [Kinds and properties](#kinds-and-properties) |
+| `A box is a kind of container which is closed and openable.` | no sentence of its own: each box becomes a container with the kind's properties | |
+| `The donuts are edible.` (a property the library does not have) | the template `*a thing* is edible.` and `cake_donuts is edible.` | No effect until a rule of yours reads it |
+| `X is in Y`, `X is on Y`, `In Y is X`, `Y contains X and Z`, `X is here` | initially `X is in Y`, `X is on Y` | What holds something is a container, what supports something a supporter, unless it is a room or already has a kind, as in Inform |
+| `X is carried by P`, `P carries X`, `X is worn by P`, `P wears X` | initially `P carries X`, `P wears X` | |
+| `The matching key of the case is a silver key.` | `the key of case is silver_key.` | |
+| `The Twisty Passage is east of the Twisted Passage.` and its variants | `east from twisted_passage goes to twisty_passage.` | The library makes each connection run both ways, as Inform does |
+| `West of the Twisty Passage is nowhere.` | `west from twisty_passage goes nowhere.` | No exit that way, and none inferred from the opposite connection |
+| a door: `It is east of the Hall and west of the Study.` | `the oak door leads east from hall to study.` | A door given on one side only leads to a room named `beyond_` and the door's name |
+| `"…"` alone after a room or a thing; `The description of X is "…"` | `description(X, "…").` in the companion file | See [Differences in meaning](#differences-in-meaning) |
+| `Test me with "open case / get donuts"` | `scenario one is:`, one turn of four cycles for each command | See [The script](#the-script) |
+| the player, not placed | initially `player is in` the first room the source declares | |
+| rules, `Understand`, tables, scenes, values, new actions and verbs | a note on the line; nothing in the story | See [What is not translated](#what-is-not-translated) |
 
-The reader divides the source into sentences. The reader is the part of LPS2 that
-reads the Inform source. A sentence ends at a full stop outside quotes, at an empty
-line, or at a closing quote followed by a capital letter. For example,
-`"…" Understand "og" as Ogg.` is two sentences.
+### Names
 
-A line that ends in a colon starts a rule. The text from that line to the next empty
-line is the body of the rule. The reader ignores all of that text. Text in square
-brackets outside quotes is a comment. The reader removes each comment before it
-reads other text. This includes a comment inside a different comment. Square brackets
-inside quotes are text substitutions, and the reader keeps them (refer to
-[Descriptions](#descriptions)).
-
-The reader compares each sentence with the assertion forms, in a fixed sequence. The
-first form that matches is the one that the reader uses.
-
-The name of an object is made of the words of the object, in lower case, with
-underscores between them. The article is not part of the name. Thus `the Donut Shop`
-becomes `donut_shop`, and `some cake donuts` becomes `cake_donuts`. A later sentence
-can use only the end of a name. `The donuts are edible.` finds `cake_donuts`, because
-that name ends in `donuts`. The test script uses the same method: `get donuts`
-becomes `the command is to take cake_donuts`. `It` means the last thing that the
-source declared. `here` means the last room that the source declared.
+An object's name is its words in lower case, joined by underscores, without the
+article. A later sentence may name an object by the last words of its name, as
+`The donuts are edible.` names `cake_donuts`; the script is read the same way, so
+`get donuts` becomes `the command is to take cake_donuts`. Where two names end in the
+same words (`silver key`, `brass key`), the short form `key` takes the first one
+declared. `It` is the last object declared, and `here` the last room.
 
 ### Kinds and properties
 
-The reader knows these kinds of Inform: `room`, `thing`, `container`, `supporter`,
-`door`, `person`, `man`, `woman`, `animal`, `device`, `backdrop`, `vehicle` and
-`region`. It knows them in the singular or the plural. It also knows each kind that
-the source declares with `A … is a kind of …`. The article can be absent:
-`Food is a kind of thing.`
+LPS2 knows Inform's kinds `room`, `thing`, `container`, `supporter`, `door`,
+`person`, `man`, `woman`, `animal`, `device`, `backdrop`, `vehicle` and `region`, in
+the singular or the plural, and every kind that the source declares with
+`… is a kind of …`. The library has fewer kinds, so `device` and `backdrop` become
+plain things and `vehicle` a container. A declared kind becomes the library's kind
+it is based on, with its properties (`A sealed box is a kind of box which is not
+openable.` gives a closed container that is not openable). Where two properties
+contradict each other, the later one wins.
 
-In the story, `man`, `woman` and `animal` all become `person`. `device` and
-`backdrop` become usual things, and `vehicle` becomes `container`. A kind that the
-source declares becomes the kind that it is based on, with the properties of that
-kind. Thus `A sealed box is a kind of box which is not openable.` gives a container
-that is closed and not openable. When two words have opposite meanings, the later
-word is the one that the reader uses.
+Properties fall into three groups:
 
-The reader puts properties into three groups:
-
-- `openable`, `lockable`, `enterable` and `fixed in place` (also `scenery`) are
-  timeless facts that the library reads.
-- `closed` and `locked` are fluents of the library. A fluent is a fact that can
-  change over time. Thus the story gives them below `initially`, and they can change
-  during play. `open`, `unlocked`, `portable` and `unopenable` each say that a
-  property is absent. Thus they give no sentence.
+- `openable`, `lockable`, `enterable` and `fixed in place` (or `scenery`) are
+  timeless facts that the library's actions read.
+- `closed` and `locked` are fluents of the library, stated under `initially`, and
+  play can change them. `open`, `unlocked`, `portable` and `unopenable` are their
+  absence, and give no sentence.
 - `edible`, `transparent`, `opaque`, `lit`, `dark`, `wearable`, `male`, `female` and
-  `undescribed` are not in the library. The story gives each of these properties
-  that the source uses a template of its own. It gives the property as a timeless
-  fact. Your own rules can then read it.
+  `undescribed` get a template of their own and a timeless fact, which a rule of
+  yours can read. Any other adjective (`The ball is blue.`) is reported as a
+  sentence that matched no assertion form.
 
-The reader uses two of the default values of Inform. A door is closed and openable,
-unless the source says that the door is open. The player starts in the first room
-that the source declares, unless the source puts the player in a different place.
+Two of Inform's defaults are reproduced: a door is closed and openable unless the
+source says it is open, and the player starts in the first room.
 
-### Where things are
+### The script
 
-`X is in Y`, `X is on Y`, `In Y is X`, `On Y is X`, `Y contains X and Z`,
-`X is here`, `X is carried by P`, `P carries X`, `X is worn by P` and `P wears X`
-all become fluents below `initially`: `… is in …`, `… is on …`, `… carries …`,
-`… wears …`. A thing that holds something becomes a container. A thing that
-supports something becomes a supporter. This is not true if the thing is a room, or
-if the source already gave the kind of the thing. Inform makes the same conclusions.
+`Test me with "a / b / c"` becomes the scenario, one command for each turn. Turn *k*
+observes `the turn begins` and the command in cycles 4*k*−3 to 4*k*−2, and
+`the turn ends` in cycles 4*k*−1 to 4*k*, so four cycles are allowed for the
+consequences of each command. The commands that the library knows are `look` (`l`),
+`inventory` (`i`, `inv`), `wait` (`z`), the directions (`n`, `go north` …),
+`examine` (`x`), `take` (`get`), `drop`, `open`, `close`, `enter`, `exit` (`out`,
+`leave`), `put X in Y`, `put X on Y`, `unlock X with Y` and `lock X with Y`. Any
+other command, including `get all`, a request to a character and a verb your story
+adds, becomes a comment, and its turn stays empty. If a rule of yours needs more than
+four cycles to settle, raise `the maximum time is`. **Play** uses neither the
+scenario nor the maximum time.
 
-### The map and doors
+### Rules: what you write yourself
 
-`X is DIR of Y`, `DIR of Y is X`, `DIR is X` (from the last room), `X is DIR` (of the
-last room) and `X is DIR of Y and DIR2 of Z` all become `DIR from Y goes to X.` The
-library makes each connection go in the two directions, as Inform does. The reader
-reads `above` and `below` as `up` and `down`.
+Inform's rules have no translation, but they have counterparts in LPS: a *causal law*
+(`when … then …`) says which fluents an action starts or ends, an *integrity
+constraint* (`it must not be true that …`) forbids a state or an action, a *reactive
+rule* (`if … then …`) makes something happen when a condition becomes true, and an
+every-turn rule reacts to `the turn ends`. The two `Before someone` rules of IQ Test,
+for example, are a plan in the library: a character asked to fetch something opens
+what is in the way, and unlocks it first if it carries the key. The engine finds the
+steps; the story only asks.
 
-`DIR of Y is nowhere` (and `DIR is nowhere`, from the last room) becomes
-`DIR from Y goes nowhere.` This means that there is no exit in that direction. The
-library also does not calculate an exit from a connection in the opposite direction.
-The reader does not make a room with the name `nowhere`. `X is nowhere` declares a
-thing that has no position.
+<!-- from: examples/if/world.le lines 611-630 -->
+```
+a person fetches a thing from a first time to a second time if
+    the person can reach the thing at the first time
+    and the person takes the thing from the first time to the second time.
 
-A door between two rooms (`It is east of the Hall and west of the Study`) becomes
-`the door leads east from hall to study.` Possibly the source gives only one side.
-Then the other side becomes a room with the name `beyond_` followed by the name of
-the door.
+a person fetches a thing from a first time to a third time if
+    the thing is in a container at the first time
+    and the container is closed at the first time
+    and the person opens up the container from the first time to a second time
+    and the person takes the thing from the second time to the third time.
 
-### Descriptions
+a person opens up a thing from a first time to a second time if
+    it is not the case that the thing is locked at the first time
+    and the person opens the thing from the first time to the second time.
 
-A quoted sentence alone describes the last thing that the source declared. After
-`Y contains X and Z`, a quoted sentence describes Y. Thus
-`The case contains some donuts. "The case gleams."` describes the case, not the
-donuts. `The description of X is "…"` describes X. A quoted sentence before the first
-declaration is the title of the story, and the reader ignores it. The descriptions go
-into a companion `.lps` file as `description/2` facts. The narrator of `./lps play`
-reads these facts.
+a person opens up a thing from a first time to a third time if
+    the thing is locked at the first time
+    and the key of the thing is a key
+    and the person carries the key at the first time
+    and the person unlocks the thing with the key from the first time to a second time
+    and the person opens the thing from the second time to the third time.
+```
 
-Some substitutions inside the quotes are for a single character or for a break. The
-reader writes these substitutions as Inform writes them: `[bracket]` and
-`[close bracket]`, `[apostrophe]` and `[']`, `[quotation mark]`, `[line break]`,
-`[paragraph break]`, `[no line break]`. A single quote that is not an apostrophe
-inside a word becomes a double quote (`'HELLO'` becomes `"HELLO"`). All other
-substitutions (`[if …]`, `[end if]`, `[a list of …]`, `[the noun]`) must read the
-state of the story to get their value. Thus the reader keeps such a substitution
-exactly as it is. It reports the sentence as
-`text substitutions kept as written, not evaluated`, with the list of the
-substitutions. The narrator then prints them as they are.
+What the persuasion rule allows, the finished story says with one reactive rule,
+which reacts to a request by starting the plan:
 
-### The test script
+<!-- from: examples/if/iqtest.le lines 59-60 -->
+```
+if a person is asked to get a thing from a first time to a second time
+then the person fetches the thing from the second time to a third time.
+```
 
-`Test me with "a / b / c"` becomes the scenario, with one command for each turn and
-four cycles for each turn. The story observes `the turn begins`, then the command,
-then `the turn ends`, at cycles 1–2, 1–2 and 3–4. Then it observes them at 5–6, 5–6
-and 7–8, and continues in the same way. The maximum time is four times the number of
-commands, plus four.
+The finished story, `examples/if/iqtest.le`, also adds the verb `eat` and the giving
+of the donuts; the tutorial [LPS for Inform users](../tutorials/inform-users.md)
+writes it one sentence at a time. The finished story was written by hand before the
+reader existed, and it names things its own way (`shop`, `donuts`); a story that you
+finish from a translation keeps the translation's names.
 
-The reader knows the commands of the library and their short forms: `look`/`l`,
-`inventory`/`i`/`inv`, `wait`/`z`, directions (`n`, `go north` …), `examine`/`x`,
-`take`/`get`, `drop`, `open`, `close`, `enter`, `exit`/`out`/`leave`,
-`put X in/into Y`, `put X on/onto Y`, `unlock X with Y` and `lock X with Y`. Each
-other command becomes a comment line, and its turn stays empty.
+## Differences in meaning
 
-### What is reported, not translated
+The reader recognises assertions by the words of a sentence, not by Inform's
+grammar, and the library is a small part of the Standard Rules. Where the story and
+Inform differ, it is for one of these reasons.
 
-Some sentences start with a rule word, a grammar word or a structure word of Inform.
-The reader does not read such a sentence. It gives a warning with the kind of the
-sentence. These words are `Before`, `Instead`, `After`, `Every turn`, `Check`,
-`Carry out`, `Report`, `When`, `At`, `To`, `Definition:`, `Rule for`, persuasion
-rules, `Unsuccessful attempt`, `This is the`, `Understand`, `Table of`, `Use`,
-`Include`, `Release along with`, and the headings (`Volume`, `Book`, `Part`,
-`Chapter`, `Section`).
+**A quoted sentence after a thing.** In Inform, a quoted sentence standing alone
+after a room is the room's description, but after a thing it is the thing's initial
+appearance (Writing with Inform, §3.11). LPS2 files both as a description, so Ogg's
+"Ogg is slumped in the corner …" becomes his description. The player prints only the
+description of a room, when it describes the room; it prints neither an initial
+appearance nor the description of a thing: `examine` on a thing that has a
+description still gives "You see nothing special about …"
 
-The reader also reports some sentences because of their shape, with any words:
+**Text substitutions.** Substitutions that stand for a character or a break
+(`[bracket]`, `[close bracket]`, `[apostrophe]`, `[']`, `[quotation mark]`,
+`[line break]`, `[paragraph break]`, `[no line break]`) are written out, and a single
+quote that is not an apostrophe becomes a double quote. Every other substitution
+(`[if …]`, `[a list of …]`, `[the noun]`) needs the state of play; LPS2 keeps it as
+written and reports the sentence, and the player then prints the brackets. A
+description in the companion file is fixed text; words that should follow the state
+of play belong to an action, and the companion's `narrate/2` gives the words an
+action says (see `examples/if/alice.lps`).
 
-- a line that ends in a colon (the preamble of a rule)
-- `… rule is (not) listed …`
-- a scene (`… is a scene`, `… begins when …`, `… ends … when …`)
-- each other sentence with `when` outside its quotes (a condition: an assertion never
-  has a condition)
-- new actions (`… is an action …`)
-- verbs (`… is a verb`)
-- properties (`… can be …`, `… has a …`)
-- a value (`The hunger of Ogg is 0.`, `The maximum score is 1.`: a sentence with a
-  number as its complement)
-- kinds of value.
+**Properties the library does not use.** `transparent`, `lit` and the like are
+stated but change nothing until a rule of yours reads them. The library has no light
+and darkness, no plurals and no pronouns, and about a dozen actions.
 
-A sentence that matches no assertion form gets the report
-`not translated: no assertion form matched`. The reader never makes an approximate
-translation. Each warning means that the story does not contain the related
-sentence.
+**Defaults.** Only the two defaults named under
+[Kinds and properties](#kinds-and-properties) are reproduced. A container is open
+unless the source says closed, which is Inform's default too. A `usually` sentence
+(`Food is usually edible.`), which changes a kind's default, is reported and not
+read.
 
-## Traps
+**Words that look like a rule.** A sentence that starts with a rule word is
+reported as a rule, even when it is an assertion: `To look is a verb` is reported as
+a rule, and so is an assertion that starts with `At`, `When` or `To`.
 
-- **The reader translates only the assertions.** You must write each rule again. You
-  must also write again each verb that the story adds, and each order to a
-  character. A translated story can run its script "to success". But then it has done
-  only what the library does alone.
-- **In the IDE, the notes are a comment at the top.** The status line gives the
-  number of conversion notes and says "see the comments at the top". The comment
-  gives the rules and the sentences that did not match. It gives each one with its
-  line in the `.ni` file. This is the same for a story from the list of examples and
-  for a `.ni` file of your own that you open with **File ▸ Open…**.
-- **The IDE does not keep the descriptions.** A story that you open from the server
-  is a single document. Only `./lps inform --out` writes the `description/2`
-  companion file. Only `./lps run` and `./lps play` use that file.
-- **The reader keeps text substitutions, but it does not calculate them.**
-  `"Ogg is slumped in the corner[if Ogg carries something] with [a list of things carried by Ogg][end if]."`
-  goes into the companion file without change, and the narrator prints the brackets.
-  The reader writes only the substitutions for a single character or a break. The
-  reader reports each sentence that contains a different substitution. Thus you know
-  which descriptions you must write again as `narrate/2`.
-- **The reader reads a sentence that looks like an assertion as an assertion.** The
-  assertion forms match words. They do not use the grammar of Inform. The reader
-  finds scenes, conditions (`when`), properties and values from their shape, and it
-  reports them. But a sentence that none of those shapes finds can still match an
-  assertion form. Then the story gets an incorrect fact. Read the `initially` section
-  and the map in the result before you trust them.
-- **The reader thinks that sentences that start with a rule word are rules.** The
-  reader reports `To look is a verb` as a rule. It does the same for an assertion that
-  starts with `At`, `When` or `To`.
-- **The reader does not read some things that Inform knows.** These are: scenes
-  (`Starting is a scene`, `… begins when …`), `usually` (`Food is usually edible`),
-  either/or properties of an object (`The player is hungry`), relations, numbers and
-  times, tables, and `Understand` synonyms. The reader reports all of these. The
-  reader reads a kind that a sentence gives to things that are declared in a different
-  place (`The apple, the candy bar, and the pasta are food`). But a kind of thing adds
-  nothing more than a thing, unless the declaration gives the properties of the kind
-  with `which is …`.
-- **Names that are the same, and short names.** The reader matches a short name to
-  the first known name that ends in the same words. When two objects match
-  (`silver key` and `brass key`), `key` selects one of the two. In *TakingInventory*,
-  `Inventory` is an object. But the test command `inv` still becomes
-  `the command is to take inventory`. This is the command of the library, not the
-  object.
-- **The library is small.** `world.le` contains only a part of the Standard Rules of
-  Inform: about twelve actions, no light and darkness, no plurals, no pronouns. The
-  story still gives a property that the library does not know (`transparent`,
-  `lit`). But the property has no effect until a rule of yours reads it. Refer to the
-  [current limitations](../tutorials/inform-users.md#8-current-limitations) in the
-  tutorial.
-- **LPS2 runs the script again as cycles. Nobody types it.** Four cycles for each
-  command are sufficient for the actions of the library. Possibly a rule of yours
-  takes more than one turn. Then make `the maximum time is` larger than the number
-  that the translation gave. **Play** ignores the scenario and the maximum time.
-- **Tab names.** The story gets the name of the source in lower case. Each character
-  that is not a letter or a digit becomes an underscore, and `_ni` is added.
-  `BostonCream.ni` gives `bostoncream_ni.le`, and `IQTest.ni` gives `iqtest_ni.le`.
-  The added `_ni` keeps a converted story separate from the hand-written story of the
-  same program (`iqtest.le`). The knowledge base gets its name in the same way
-  (`the knowledge base iqtest ni includes …`).
-- **Eleven programs is a small sample.** We made and tested the reader with only
-  eleven Inform sources. Longer stories will use sentences that the reader does not
-  know. Expect many `no assertion form matched` warnings, and read each of them.
-- **The tests compare events, not text.** The comparison with the transcripts of
-  Inform compares the sequence of events. Nothing compares the text that the narrator
-  prints with the text that Inform prints.
+**Sentences that look like assertions.** The other way round, a sentence of a
+construct that LPS2 does not know may still match an assertion form, and the story
+then gets a wrong fact. Read the timeless facts, the `initially` block and the map of
+a new translation before you trust them.
+
+**Short names.** The short form of a name takes the first object whose name ends in
+those words. In the test case *TakingInventory*, `Inventory` is an object, but the
+script's `inv` becomes `the command is to take inventory`, the library's command and
+not the taking of the object.
+
+## What is not translated
+
+A sentence is reported, and contributes nothing to the story, when it starts with
+one of these words: `Before`, `Instead`, `After`, `Every turn`, `Check`,
+`Carry out`, `Report`, `When`, `At`, `To`, `Definition:`, `Rule for`, a persuasion
+rule, `Unsuccessful attempt`, `This is the`, `Understand`, `Table of`, `Use`,
+`Include`, `Release along with`, or a heading (`Volume`, `Book`, `Part`, `Chapter`,
+`Section`). It is also reported, whatever its first word, when it has one of these
+shapes:
+
+- a line that ends in a colon, the preamble of a rule (its body, up to the next
+  blank line, is skipped);
+- `… rule is (not) listed …`;
+- a scene (`… is a scene`, `… begins when …`, `… ends … when …`);
+- any other sentence with `when` outside its quotes, since an assertion has no
+  condition;
+- a new action (`… is an action …`), a verb (`… is a verb`), a property
+  (`… can be …`, `… has a …`), a kind of value;
+- a value: a sentence whose complement is a number (`The hunger of Ogg is 0.`,
+  `The maximum score is 1.`).
+
+Any other sentence that matches no assertion form is reported as
+`not translated: no assertion form matched`. LPS2 never writes an approximate
+translation, so each note means that the story lacks that sentence. Relations, either/or
+properties of a single object (`The player is hungry`), numbers and times reach the
+story only through rules you write.
+
+Unlike the translators of other systems, the Inform reader writes no ledger and no
+residue blocks (see [the ideas you will meet](index.md#the-ideas-you-will-meet)): its
+notes take their place. In the editor the notes are the comment at the top of the
+story; on the command line they are printed one to a line with the file and the line,
+as in the [small example](#a-small-example). What to do with them is the subject of
+[Rules: what you write yourself](#rules-what-you-write-yourself).
+
+## How the translation was checked
+
+The check is `tools/inform_test.sh`, which runs each program in its own process. It
+was run on 8 December 2026, on LPS2 at commit `6e7393a` with LE2 at commit
+`e1f49ab5`. Inform was not run: what the stories are compared with was read from
+the sources by hand, or recorded from stories that were checked against Inform's
+ideal transcripts. Those transcripts are the `--I.txt` files of Inform's repository
+(commit `5c7ba42` of 24 June 2026, build 6Y13); the transcript of *IQ Test*, for
+example, was made by Inform build 6M22.
+
+Each of the 11 programs is translated, and its story is run with its script.
+Three things are then checked:
+
+1. The run ends in success: the story compiles, and the engine plays every turn of
+   the script.
+2. The first state and the timeless facts include every fact read by hand from the
+   source's assertions (81 facts over the 11 programs).
+3. For three programs, the events of the run, cycle by cycle, are those of the story
+   written by hand from the same source, whose own events were checked against
+   Inform's ideal transcript (`examples/if/expected/`). These are the programs whose
+   rules make no event: *ImplicitConnections* and *NegatedRP* have no rule, and
+   *NothingAsTerm* has one every-turn rule that only prints text.
+
+| Program | From | Notes | Facts read by hand | Events compared |
+|---|---|---|---|---|
+| ImplicitConnections | test case | 0 | 6 | yes, 12 cycles |
+| NothingAsTerm | test case | 1 | 5 | yes, 12 cycles |
+| NegatedRP | test case | 1 | 11 | yes, 9 cycles |
+| NPCGoingTwistily | test case | 1 | 6 | no |
+| Regarding | test case | 3 | 5 | no |
+| GoingSouthIn | test case | 2 | 4 | no |
+| TakingInventory | test case | 2 | 3 | no |
+| C9SceneEndSequence | test case | 7 | 4 | no |
+| IQTest | documentation example | 6 | 15 | no |
+| BostonCream | documentation example | 31 | 17 | no |
+| MRE | documentation example | 15 | 5 | no |
+
+All 11 programs pass all three checks that apply to them. "Cycles" counts the cycles
+in which at least one event happens. The same script also runs 7 checks of single
+sentences, each on a small source of its own: a table and a scene are reported and
+add nothing, a sentence with `when` is not an assertion, square brackets are comments
+outside quotes and substitutions inside, names and properties are not special to the
+sample programs, `nowhere` is no exit and not a room, and a story is not named like a
+hand-written one. All 7 pass.
+
+Two limits follow from the method. The comparison is of events, never of the text
+that the player prints against the text that Inform prints. And 11 programs are a
+small sample: a longer story will use sentences that LPS2 does not know, so expect
+`no assertion form matched` notes and read each one.
+
+## The published twins
+
+No story is stored: LPS2 writes it from the source each time. The sources are in
+`examples/if/inform/`: eight test cases of Inform (`inform7/Tests/Test Cases/`) and
+three examples of its documentation (*IQ Test*, *Boston Cream*, *MRE*), copied from
+[Inform's repository](https://github.com/ganelson/inform) with their prose removed.
+They are © Graham Nelson 2006–2022, under the Artistic License 2.0
+(`examples/if/inform/NOTICE.md`). The library `world.le`, the clock `turns.le` and
+the stories finished by hand (`iqtest.le`, `boston_cream.le`, `mre.le`,
+`negated_rp.le` and others) are in `examples/if/`, under Apache-2.0 as LPS2. The
+reader itself, how it is checked and its history are in
+[`src/syntax/README_inform.md`](../../../src/syntax/README_inform.md).
 
 ## See also
 
-- In this documentation:
-  - [LPS for Inform users](../tutorials/inform-users.md): a comparison of the two
-    systems, [what each construct becomes](../tutorials/inform-users.md#2-what-each-inform-construct-becomes),
-    [where the examples are](../tutorials/inform-users.md#3-where-the-examples-are-and-how-to-run-them),
-    [*IQ Test* step by step](../tutorials/inform-users.md#4-worked-example-informs-iq-test),
-    [how to translate a source](../tutorials/inform-users.md#5-bringing-an-inform-source-across)
-    and [*Alice* forked at the bottle](../tutorials/inform-users.md#6-worked-example-alice-forked-at-the-bottle).
-  - [Introducing LPS2, §19 Interactive fiction](../overview/introducing-lps2.md#19-interactive-fiction).
-  - [Using the editor: the layout](../guide/ide.md#the-layout) (the play panel)
-    and [the menus](../guide/ide.md#the-menus).
-  - [Logical English for LPS](../reference/le-for-lps.md), specially
-    [integrity constraints](../reference/le-for-lps.md#37-it-must-not-be-true-that---integrity-constraints)
-    and [causal laws](../reference/le-for-lps.md#34-when--then---causal-laws).
-    You use them to write the rules again.
-  - [Integrations](index.md): all the other systems that LPS2 reads or writes.
-- In the other IDE:
-  - [Logical English with LPS as target](https://le2.logicalcontracts.com/docs/user/reference/lps-target).
-  - [Logical English integrations](https://le2.logicalcontracts.com/docs/user/integrations/index).
-- The documentation of Inform 7:
-  - [The Inform 7 website](https://ganelson.github.io/inform-website/)
-  - [Writing with Inform](https://ganelson.github.io/inform-website/book/WI_1_1.html)
-  - [The Inform Recipe Book](https://ganelson.github.io/inform-website/book/RB_1_1.html)
-  - [Inform's source, on GitHub](https://github.com/ganelson/inform) (the test
-    cases of the examples are in `inform7/Tests/Test Cases/`)
+- Inform: [the Inform website](https://ganelson.github.io/inform-website/),
+  [Writing with Inform](https://ganelson.github.io/inform-website/book/WI_1_1.html),
+  [The Inform Recipe Book](https://ganelson.github.io/inform-website/book/RB_1_1.html),
+  [Inform's source](https://github.com/ganelson/inform).
+- [LPS for Inform users](../tutorials/inform-users.md): IQ Test brought across and
+  finished, and *Alice* forked at the bottle.
+- [Logical English for LPS](../reference/le-for-lps.md), in particular
+  [causal laws](../reference/le-for-lps.md#34-when--then---causal-laws),
+  [reactive rules](../reference/le-for-lps.md#35-if--then---reactive-rules) and
+  [integrity constraints](../reference/le-for-lps.md#37-it-must-not-be-true-that---integrity-constraints).
+- [Using the editor](../guide/ide.md): [the layout](../guide/ide.md#the-layout), with
+  the play panel, and [the menus](../guide/ide.md#the-menus).
+- [Other systems and LPS](index.md), and [the gallery](gallery.md) of all the
+  translators.
