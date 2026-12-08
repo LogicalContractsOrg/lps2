@@ -37,8 +37,9 @@ the `migration/` folder of the LogicalEnglish2 repository. The translations of
 their published examples are in
 [`examples/migration/`](./examples/migration/). The PDDL, Drools and Inform 7
 readers, and the translator that writes a program as a Solidity contract, are
-part of this repository. On the hosted site the translators are free for
-every visitor who has signed in.
+part of this repository. On the hosted site the translators are available
+to every visitor who has signed in; the sign-in lets the site count its
+usage limits per account.
 
 [The privacy notice](docs/user/privacy.md) says what the hosted site keeps
 about you: nothing, unless you sign in and hold a licence or a password
