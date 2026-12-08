@@ -14,7 +14,7 @@ This companion gives the details the tour leaves out:
 Each section names the section of the tour that it expands. The
 [glossary](../reference/glossary.md) defines the terms, and the development plan,
 including the parts that do not exist yet, is the
-[plan of record](../../project/plan-of-record.md).
+[plan of record](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/project/plan-of-record.md).
 
 ---
 
@@ -49,7 +49,7 @@ The hard part of an LPS engine is deciding what happens when several rules want
 things that cannot all happen. LPS1 had an answer, in its code, but nobody ever wrote
 it down, and without it the instruction "implement LPS again" is underspecified.
 
-[`selection-spec.md`](../../dev/semantics/selection-spec.md) is that missing
+[`selection-spec.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/semantics/selection-spec.md) is that missing
 document: twenty numbered points where the engine must choose, each recording the
 choice it actually makes. SP1 to SP15 came from a study of LPS1; SP16 to SP20 were
 found while LPS2 was being built.
@@ -436,7 +436,7 @@ What the demonstration shows is simply that the remaining half loads, and it loa
 because `tools/lint_core.pl` enforced the separation from the first milestone;
 nothing was arranged specially for it. The whole editor can also be built as a static
 site, with no server:
-[deploy-vercel.md](../../dev/deploy-vercel.md).
+[deploy-vercel.md](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/deploy-vercel.md).
 
 ## 11. Logical English, inside
 
@@ -444,7 +444,7 @@ site, with no server:
 
 The Logical English 2 (LE2) project turns Logical English into the LPS internal form
 and runs the result on this engine. The contract between the two projects is
-[`le-lps-interface.md`](../../dev/le-lps-interface.md), which LE2 links to rather than
+[`le-lps-interface.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/le-lps-interface.md), which LE2 links to rather than
 copies.
 
 ![Logical English on LPS2](../images/le2-lps.png)
@@ -692,7 +692,7 @@ The packaged image is built in two stages: Node.js builds the editor from `ui/` 
 `src/ide/dist/`, then SWI-Prolog serves the engine, the web interface and the editor
 on one port. The running image does not contain Node.js.
 
-`fly.toml` and `buildPush.sh` deploy the image. [`deploy.md`](../../dev/deploy.md)
+`fly.toml` and `buildPush.sh` deploy the image. [`deploy.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/deploy.md)
 explains how to run LPS2 alongside LE2; since one browser must reach both servers,
 the cross-origin settings must be right.
 

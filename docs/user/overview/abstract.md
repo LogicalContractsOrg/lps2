@@ -121,7 +121,7 @@ notation. Nobody writes the internal form by hand.
 The program that reads the English and works out what each sentence says belongs to
 a separate project, Logical English 2 (LE2), which LPS2 loads and runs inside
 itself. A written agreement, now at version 3, governs what the two projects pass to
-each other ([`le-lps-interface.md`](../../dev/le-lps-interface.md)), and
+each other ([`le-lps-interface.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/le-lps-interface.md)), and
 [`le-for-lps.md`](../reference/le-for-lps.md) describes the language one construct
 at a time. Each term keeps a record of the sentence it came from, so errors and
 explanations point to the English. A document with no LPS meaning is refused as a
@@ -215,5 +215,5 @@ cd ui && npm install && npm run build      # build the editor, once
   [`le-for-lps.md`](../reference/le-for-lps.md), the same reference in Logical
   English.
 - [`inform-users.md`](../tutorials/inform-users.md): interactive fiction on LPS.
-- [`plan-of-record.md`](../../project/plan-of-record.md): the development plan, the
+- [`plan-of-record.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/project/plan-of-record.md): the development plan, the
   one place where the state of the project is recorded.

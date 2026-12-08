@@ -1364,11 +1364,11 @@ the zero of its type; any other default is refused.
 **This implementation**
 
 - [`glossary.md`](glossary.md) — the terms of these documents.
-- [`plan-of-record.md`](../../project/plan-of-record.md) — the development plan: the engine, the
+- [`plan-of-record.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/project/plan-of-record.md) — the development plan: the engine, the
   agent, and the other input languages.
-- [`selection-spec.md`](../../dev/semantics/selection-spec.md) — the twenty rules that say where
+- [`selection-spec.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/semantics/selection-spec.md) — the twenty rules that say where
   the engine has a choice, and which choice it makes.
-- [`conformance_lps2.md`](../../dev/conformance/conformance_lps2.md) — LPS2 measured against the
+- [`conformance_lps2.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/conformance/conformance_lps2.md) — LPS2 measured against the
   test recordings of LPS1.
 - [`le-for-lps.md`](le-for-lps.md) — Logical English, for the same
   language.

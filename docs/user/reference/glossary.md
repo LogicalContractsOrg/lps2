@@ -170,7 +170,7 @@ parts that are not English, such as `display/2` clauses and Prolog helpers.
 what passes from one to the other: text in the internal form, and a list that
 says which sentence each term came from. The agreement has a version number
 (version 3 added `defaults/1`) and is in
-[`docs/dev/le-lps-interface.md`](../../dev/le-lps-interface.md).
+[`docs/dev/le-lps-interface.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/docs/dev/le-lps-interface.md).
 
 **Twin**, or **migration twin** — a program of another system (a Solidity
 contract, a Daml template, a set of Drools rules) written again as a Logical
