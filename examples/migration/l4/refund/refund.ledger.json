@@ -1,0 +1,55 @@
+{
+  "counts": {"approximated":0,"encoded":5,"residue":0},
+  "entries": [
+    {
+      "element":"refund process, obligation 1",
+      "in_program":"refund process",
+      "kind":"obligation",
+      "mapping":"an obligation -> a fluent; met -> a law of its action; missed -> a law of any later event",
+      "note":"",
+      "verdict":"encoded"
+    },
+    {
+      "element":"refund process, obligation 2",
+      "in_program":"refund process",
+      "kind":"obligation",
+      "mapping":"an obligation -> a fluent; met -> a law of its action; missed -> a law of any later event",
+      "note":"",
+      "verdict":"encoded"
+    },
+    {
+      "element":"#TRACE `refund process` (line 29)",
+      "in_program":"trace_29",
+      "kind":"trace",
+      "mapping":"a #TRACE -> a scenario (its events one per cycle)",
+      "note":"",
+      "verdict":"encoded"
+    },
+    {
+      "element":"#TRACE `refund process` (line 32)",
+      "in_program":"trace_32",
+      "kind":"trace",
+      "mapping":"a #TRACE -> a scenario (its events one per cycle)",
+      "note":"",
+      "verdict":"encoded"
+    },
+    {
+      "element":"#TRACE `refund process` (line 35)",
+      "in_program":"trace_35",
+      "kind":"trace",
+      "mapping":"a #TRACE -> a scenario (its events one per cycle)",
+      "note":"",
+      "verdict":"encoded"
+    }
+  ],
+  "fidelity":null,
+  "meta": {
+    "artifacts": ["refund.l4" ],
+    "date":"2026-12-08",
+    "program":"refund",
+    "source":"an L4 file written for the guide docs/user/integrations/l4.md of LE2",
+    "translator":"the L4 translator"
+  },
+  "pending_expectations":0,
+  "source_tests":0
+}

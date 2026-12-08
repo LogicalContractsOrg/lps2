@@ -1,0 +1,114 @@
+% refund.l4
+%
+% The Logical English (for LPS) twin of the contracts of an L4 file (refund.l4), written
+% by the L4 translator (the design notes l4.md, step 3). Each obligation, permission or
+% prohibition is a fluent that holds while it is open; the events are L4's, with the day
+% L4 gives them as their last place. As L4's evaluator does, a missed deadline is
+% noticed when something next happens, and that event does not count towards what
+% follows. Each #TRACE of the file is a scenario; the comment above it is L4's result.
+%
+% DISCLAIMER. This program was written by a translator from a program of another
+% system. It is provided "as is", without warranty of any kind, express or
+% implied, including any warranty that it is accurate, complete or fit for a
+% particular purpose. The translation may be wrong: check it against its source
+% before relying on it. It is not legal, tax, insurance, financial or other
+% professional advice. Its authors accept no liability for any loss or damage
+% arising from its use.
+
+the target language is: lps.
+
+the maximum time is 4.
+
+the events are:
+    the contract refund process starts on day *a day*; known as contract_refund_process_starts.
+    *a party* does return the goods on day *a day*; known as does_return_the_goods.
+    something happens on day *a day*; known as something_happens_on_day.
+    *a party* does something on day *a day*; known as does_something_on_day.
+    the clock reaches day *a day*; known as the_clock_reaches_day.
+    *a party* does refund with amount *an amount* on day *a day*; known as does_refund.
+
+the fluents are:
+    refund process permits *a party* to return the goods by day *a due day* as its first obligation; known as o_refund_process_1.
+    refund process obliges *a party* to refund with amount *an amount* by day *a due day* as its second obligation; known as o_refund_process_2.
+    the contract is fulfilled; known as the_contract_is_fulfilled.
+    the contract is breached by *a party* because *a reason*; known as the_contract_is_breached_by_because.
+
+the knowledge base refund includes:
+
+the text of "the L4 source refund.l4" is at "sources/refund.l4".
+
+something happens on day a day from a time to a second time if
+    the clock reaches day the day from the time to the second time.
+
+something happens on day a day from a time to a second time if
+    a party does return the goods on day the day from the time to the second time.
+
+a party does something on day a day from a time to a second time if
+    the party does return the goods on day the day from the time to the second time.
+
+something happens on day a day from a time to a second time if
+    a party does refund with amount an amount on day the day from the time to the second time.
+
+a party does something on day a day from a time to a second time if
+    the party does refund with amount an amount on day the day from the time to the second time.
+
+% The contract refund process starts: its first obligations.
+when the contract refund process starts on day a day
+    and a due day = day + 30
+then refund process permits buyer to return the goods by day the due day as its first obligation.
+
+% The first obligation of refund process: met, or its deadline missed.
+when a party does return the goods on day a day
+    and refund process permits the party to return the goods by day a due day as its first obligation
+    and the day <= the due day
+    and a second due day = day + 14
+then refund process obliges seller to refund with amount 100 by day the second due day as its second obligation
+    and it is not the case that refund process permits the party to return the goods by day the due day as its first obligation.
+
+when something happens on day a day
+    and refund process permits a party to return the goods by day a due day as its first obligation
+    and the day > the due day
+    and a second due day = day + 14
+then refund process obliges seller to refund with amount 100 by day the second due day as its second obligation
+    and it is not the case that refund process permits the party to return the goods by day the due day as its first obligation.
+
+% The second obligation of refund process: met, or its deadline missed.
+when a party does refund with amount an amount on day a day
+    and refund process obliges the party to refund with amount the amount by day a due day as its second obligation
+    and the day <= the due day
+then the contract is fulfilled
+    and it is not the case that refund process obliges the party to refund with amount the amount by day the due day as its second obligation.
+
+when something happens on day a day
+    and refund process obliges a party to refund with amount an amount by day a due day as its second obligation
+    and the day > the due day
+then the contract is breached by seller because "did not refund"
+    and it is not the case that refund process obliges the party to refund with amount the amount by day the due day as its second obligation.
+
+scenario trace_29 is:
+    % #TRACE `refund process` (line 29): L4's evaluator ends with
+    %     FULFILLED
+    the contract refund process starts on day 0 from 1 to 2.
+    buyer does return the goods on day 5 from 2 to 3.
+    seller does refund with amount 100 on day 12 from 3 to 4.
+
+scenario trace_32 is:
+    % #TRACE `refund process` (line 32): L4's evaluator ends with
+    %     DEONTIC BREACHED:
+    %       BREACH
+    %       BY Seller
+    %       BECAUSE "did not refund"
+    the contract refund process starts on day 0 from 1 to 2.
+    buyer does return the goods on day 5 from 2 to 3.
+    seller does refund with amount 100 on day 25 from 3 to 4.
+
+scenario trace_35 is:
+    % #TRACE `refund process` (line 35): L4's evaluator ends with
+    %     PARTY Seller
+    %     MUST refund 100
+    %     WITHIN 14
+    %     HENCE FULFILLED
+    %     LEST BREACH BY Seller BECAUSE "did not refund"
+    the contract refund process starts on day 0 from 1 to 2.
+    seller does refund with amount 100 on day 40 from 2 to 3.
+
