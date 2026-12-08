@@ -1,0 +1,32 @@
+a linguagem alvo é: lps.
+
+% A mais pequena regra reativa com interesse, em Português Lógico.
+% Versão portuguesa de ../le/fire_simple.le.
+
+o tempo máximo é 5.
+
+os eventos são:
+    o incêndio é combatido; conhecido como deal_with_fire.
+
+as ações são:
+    o incêndio é extinto; conhecido como eliminate.
+    todos fogem; conhecido como escape.
+
+os fluentes são:
+    há um incêndio; conhecido como fire.
+
+a base de conhecimento incêndio inclui:
+
+inicialmente há um incêndio.
+
+se há um incêndio em um primeiro momento
+então o incêndio é combatido do primeiro momento até um segundo momento.
+
+o incêndio é combatido de um primeiro momento até um segundo momento se
+    o incêndio é extinto do primeiro momento até o segundo momento.
+
+o incêndio é combatido de um primeiro momento até um segundo momento se
+    todos fogem do primeiro momento até o segundo momento.
+
+quando o incêndio é extinto
+então não é o caso que há um incêndio.

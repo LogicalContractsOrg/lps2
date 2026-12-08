@@ -2,9 +2,10 @@
 
    A program for LPS says the same thing in every language of Logical
    English: only the keywords and the author's own words change. So the test
-   is exact. Each program of examples/de/ (Logisches Deutsch) is the
-   translation of a program of examples/le/, with the same names after
-   `bekannt als` / `known as`, and LE2 must read both into the same program:
+   is exact. Each program of examples/de/ (Logisches Deutsch) and of
+   examples/pt/ (Português Lógico) is the translation of a program of
+   examples/le/, with the same names after `bekannt als` / `conhecido como`
+   / `known as`, and LE2 must read both into the same program:
    the same declarations, rules, laws, constraints and observations, term by
    term (up to the names of variables).
 
@@ -35,9 +36,10 @@
 :- dynamic failures/1.
 failures(0).
 
-%   pair(German, English): the same program in the two languages.
+%   pair(Translation, English): the same program in the two languages.
 pair('examples/de/feuer.le',        'examples/le/fire_simple.le').
 pair('examples/de/ueberweisung.le', 'examples/le/bank_transfer.le').
+pair('examples/pt/incendio.le',      'examples/le/fire_simple.le').
 
 main :-
 	(   lps_le_available(lib(_))

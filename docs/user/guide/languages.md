@@ -212,9 +212,11 @@ the decimal comma: `1,5` is one and a half. A point divides the thousands:
 
 - `examples/de/`: two programs in Logisches Deutsch, `feuer` and `ueberweisung`.
   Each is the translation of a program of `examples/le/`.
+- `examples/pt/`: one program in Português Lógico, `incendio`, the translation
+  of `examples/le/fire_simple.le`.
 - `examples/le/`: the programs in English.
 
-There are no example LPS programs in Portuguese, Spanish, French or Italian yet.
+There are no example LPS programs in Spanish, French or Italian yet.
 
 ## See also
 
