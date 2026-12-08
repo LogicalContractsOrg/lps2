@@ -1,453 +1,471 @@
 # Drools and LPS
 
-*Kind: integration guide · Audience: users · Status: current (2026-10-18)*
+*Kind: migration guide · Audience: Drools developers who write DRL · Status: current (checked 2026-12-08)*
 
-Drools is a production rule system for Java. A production rule system is a program
-that changes a set of facts with "when … then …" rules. You write Drools rules in
-DRL, the Drools Rule Language. A rule has a `when` part and a `then` part. The `when`
-part matches facts in a *working memory*. The working memory is the store of facts
-that Drools keeps. The `then` part is in Java, and it inserts, changes and deletes
-facts.
-
-Drools is open-source software of the Apache KIE (incubating) project of the Apache
-Software Foundation. KIE is an abbreviation of *Knowledge Is Everything*. LPS2 and
-Logical English are not part of that project. That project did not examine the reader
-or the translator that this document describes.
-
-You can bring a DRL rule base into LPS (Logic Production System) in two ways. A rule
-base is a set of rules. The two ways read DRL in the same way.
-
-**LPS2's own reader** changes a `.drl` file into an LPS program in the written form
-of LPS. **File ▸ Open…** in this IDE uses the reader on a `.drl` file. The IDE
-(Integrated Development Environment) is the editor where you write and run programs.
-The reader does not need other software. The reader is part of LPS2, and it is open
-source. On the hosted service, you must sign in before you can use the reader. The
-sign-in is free.
-
-**The Logical English translator** changes the same file into a Logical English
-program for LPS. When a rule base only inserts facts, the translator also writes a
-timeless decision service. A decision service is a program that gives a decision for
-each question and keeps no state between questions. The translator operates in the
-Logical English editor, under **File ▸ Open…** or **File ▸ Import from Another
-System…** in that editor. The translator is open source. The translator is in the
-`migration/` folder of the Logical English 2 repository. On the hosted service, you
-must sign in before you can use the translator. The examples of this IDE include the
-result of the translator for five rule bases.
-
-The two ways go in one direction only: no part of the system writes DRL.
+This guide is for developers who write rules in DRL, the Drools Rule Language, and
+want to run a rule base as a program of LPS, the Logic Production System, or read it
+as Logical English. You open a `.drl` file and get its *twin*: each rule becomes a
+reactive rule of LPS, and each `insert`, `modify` and `delete` in a consequence
+becomes an event with a causal law that says what it changes. LPS2 then runs the
+twin cycle by cycle on your facts, shows the working memory after each cycle, and
+explains why each fact is there. A rule base that only inserts facts also becomes a
+timeless decision service in Logical English. There is no way back to DRL. Java in
+the consequences, the order that salience and agenda groups impose, and several
+kinds of condition are not translated; see [What is not translated](#what-is-not-translated).
 
 ## Contents
 
 - [At a glance](#at-a-glance)
-- [How to use it](#how-to-use-it)
-  - [LPS2's own reader](#lps2s-own-reader)
-  - [The Logical English translator](#the-logical-english-translator)
-  - [Which one to use](#which-one-to-use)
-- [How Drools maps to LPS](#how-drools-maps-to-lps)
-  - [The world, not the working memory](#the-world-not-the-working-memory)
-  - [Firing once](#firing-once)
-  - [Words and names: the wording table](#words-and-names-the-wording-table)
-  - [Truth maintenance, salience and Java](#truth-maintenance-salience-and-java)
-  - [The decision-service reading](#the-decision-service-reading)
-- [Traps](#traps)
+- [A small example](#a-small-example)
+- [Try it](#try-it)
+- [How Drools maps to Logical English for LPS](#how-drools-maps-to-logical-english-for-lps)
+- [Differences in meaning](#differences-in-meaning)
+- [What is not translated](#what-is-not-translated)
+- [How the translation was checked](#how-the-translation-was-checked)
+- [The published twins](#the-published-twins)
 - [See also](#see-also)
 
 ## At a glance
 
-| Direction | Where (menu item) | Files | What you get | Checked against |
-|---|---|---|---|---|
-| DRL into LPS | **File ▸ Open…** in this IDE; the example list; `./lps drools` on the command line | `.drl` (with a `.wording` file next to it in the example list and on the command line; in File ▸ Open…, select the two files together) | an LPS program in the written form, with a header that tells what the reader did not translate | the rules that each rule base must fire, cycle by cycle. A person wrote these rules from the documented behaviour of the rule base. The newer rules are checked against Drools. Also the readings of nine constructs (`tools/drools_test.pl`, 18 cases and 11 readings) |
-| DRL into Logical English for LPS | **File ▸ Open…** or **File ▸ Import from Another System…** in the Logical English editor | `.drl` | a Logical English program for LPS, a ledger, and `sources/` with the DRL | Drools: a Drools session runs on the same working memory with the same driver steps. The session must end in the same working memory as the program under LPS2 (5 of 5) |
-| DRL into a decision service | the same, when the rules only insert facts | `.drl` | `<name>_decision.le`, a timeless Logical English program | the facts that Drools inserted, as the expected answers of the scenario |
+| | |
+|---|---|
+| Reads | a `.drl` file: `declare` blocks (without them, the fields that the rules use); rules with their attributes, patterns and constraints, `not`, `exists`, `or`, `accumulate` (`sum`, `count`, `min`, `max`), `insert`, `insertLogical`, `modify`, `delete` and `retract`. Optionally, a wording table `<name>.wording` beside it (see [Words](#words-the-wording-table)) |
+| Writes | Logical English for LPS (a `.le` document that LPS2 runs) and a ledger, `<name>.ledger.md`, with a verdict for each rule. For a rule base that only inserts facts, also `<name>_decision.le`, a timeless Logical English program. LPS2's own reader writes the same reading in LPS's own notation (`.lps`) |
+| Needs | For the Logical English: Logical English 2 (LE2) with LPS2 beside it, as on the hosted service. For LPS2's own reader: LPS2 alone. No Java: the translators read the DRL text and do not run Drools |
+| Checked against | A KIE session of Drools 10.2.0 (Apache KIE, incubating) on Java 21, running each published rule base on its working memory and its driver's steps |
+| Result | The five published twins end, under LPS2, with the working memory that Drools ends with (5 of 5 rule bases); the one decision service gives the two facts that Drools inserted. Drools re-run, and the twins re-checked, on 8 December 2026 |
+| Twins | `examples/migration/drools/` in LPS2: five twins, and five simplified rule bases in `drl/` for LPS2's own reader |
+| Licence of the twins | Apache License 2.0. Two rule bases and their Java classes are examples of Drools, unchanged, with Apache KIE's notices in `sources/NOTICE.txt` |
 
-## How to use it
+There are two translators, and they read DRL the same way. The *Logical English
+translator* is in LE2's repository, `migration/drools/`; it is what this guide
+mostly describes, and its twins are the ones compared with runs of Drools. It builds on *LPS2's own
+reader*, `src/syntax/lps_drools.pl` in LPS2, which turns a `.drl` into an LPS
+program directly (see [LPS2's own reader](#lps2s-own-reader)). Both are open source
+under the Apache License 2.0. Developer detail (the files, the Drools harness, how
+to run the tests, the history) is in the translator's
+[README](https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/migration/drools/README.md).
+The words *twin*, *ledger*, *residue block* and the three verdicts are defined in
+[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet);
+*fluent*, *event*, *action*, *causal law*, *reactive rule* and *cycle* are in the
+[glossary](../reference/glossary.md). Drools is a project of Apache KIE
+(incubating), which took no part in this work and did not review it.
 
-### LPS2's own reader
+## A small example
 
-**From the example list.** **File ▸ Open example from server…** and the start page
-both show the folder *Drools rule bases* (`examples/migration/drools/drl/`). The
-folder contains `discount.drl`, `fire-alarm.drl`, `insurance.drl`, `shipping.drl`
-and `traffic-light.drl`. Select one. The file opens after conversion, in a tab with
-the name `<name>.lps`. The reader reads `fire-alarm.drl` together with
-`fire-alarm.wording`. That file is next to the DRL file, and it gives the names of
-the facts and changes of the rule base.
+`shipping.drl` ships an order when there is stock, then drops the order once its
+shipment exists. It uses `declare`, an `insert`, two `modify` blocks and a
+`delete`, and it is valid DRL that Drools 10 compiles and runs:
 
-These five files were written for LPS2 in a simplified DRL. The values have no
-quotation marks, and the statements of the `then` part are not full Java. The reader
-of LPS2 reads these files, but Drools does not accept them.
+<!-- from: examples/migration/drools/shipping/sources/shipping.drl -->
+```drl
+// shipping.drl — LPS2's rule base (examples/migration/drools/drl/shipping.drl in
+// LPS2), written out as valid DRL so that Drools runs it: insert, modify and delete.
+package shipping;
 
-**From your own file.** Do these steps:
+declare Order
+    id : String
+    state : String
+end
 
-1. Select **File ▸ Open…**.
-2. Select the `.drl` file.
+declare Stock
+    item : String
+    level : String
+end
 
-The server converts the file and opens the result as `<name>.lps`. The status line
-tells how many conversion notes there are.
+declare Shipment
+    order : String
+end
 
-**What the header says.** Each converted program starts with a comment:
-
-```
-% Converted from fire-alarm.drl by LPS2 on 2026-09-16 15:59.
-```
-
-After that line, there is a paragraph about how the reader read the DRL. Then there
-is a reminder that a rule base needs facts. Then, under `What did not carry over:`,
-there is one line for each note of the reader. A note can be about a salience, a Java
-statement, a field that the reader did not keep, or a rule that the reader did not
-translate. The program follows. For `fire-alarm.drl`, the program is:
-
-```
-fluents sprinkler(_), sprinkler_on(_), fire(_), alarm.
-actions alarm_goes_off, alarm_goes_on, sprinkler_turns_on(_).
-
-if   fire(A) at T1, sprinkler(A) at T1, not sprinkler_on(A) at T1
-then sprinkler_turns_on(A) from T1 to T2.
-
-sprinkler_turns_on(A) from T1 to T2 initiates sprinkler_on(A).
-
-if   fire(A) at T1, not alarm at T1
-then alarm_goes_on from T1 to T2.
-
-alarm_goes_on from T1 to T2 initiates alarm.
-```
-
-The program ends with `maxTime(8).`
-
-**Adding the facts.** A DRL file has rules but no facts. Thus the program does
-nothing until you give it facts. Add an `initially` line. Write the line with the
-fluents from the `fluents` line of the program, not with the Java objects (refer to
-[Traps](#traps)). A fluent is a fact that can change with time. The note in the
-header shows the form of these fluents, with a name for each field:
-
-```
-initially fire(kitchen), sprinkler(kitchen).
-```
-
-Then run the program. In this example, the sprinkler in the kitchen turns on and the
-alarm goes on. The two events occur at cycle 2.
-
-**Seeing the DRL.** **View ▸ The original this was converted from** shows the file
-that the reader converted for the tab. Sometimes you open an example from the list
-together with a wording file. Then the menu item shows the two files, each under its
-own name.
-
-**On the command line.**
-
-```sh
-./lps drools examples/migration/drools/drl/fire-alarm.drl --facts "fire(kitchen), sprinkler(kitchen)"
-```
-
-The command first prints its notes. Then it prints the run, cycle by cycle. The
-command uses a `.wording` file when that file is next to the `.drl` file.
-`--max-time` changes the default of 8 cycles.
-
-### The Logical English translator
-
-This translator reads the DRL with the reader of LPS2. Then it writes the result as
-Logical English. Thus a person who cannot read LPS can still examine the result. The
-translator is part of Logical English: the `migration/drools/` folder of the Logical
-English 2 repository. The translator is open source.
-
-**In the Logical English editor.** Do these steps:
-
-1. Select **File ▸ Open…** or **File ▸ Import from Another System…**.
-2. Select the `.drl` file.
-
-The editor opens `<name>.le`. This program declares
-`the target language is: lps.` A note tells these numbers:
-
-- How many rules the translator encoded.
-- How many rules it approximated (a salience, a rule attribute, a value that Java
-  calculates).
-- How many rules it kept as residue. Residue is a part that the translator did not
-  translate: a consequence that is only in Java, or a rule that the reader of LPS2
-  does not translate.
-- How many other approximations the reading made (a type with no `declare`, an
-  `insertLogical` read as a plain insert).
-
-When the rules only insert facts, the note also tells you about
-`<name>_decision.le`. That file is next to the program, and it is the timeless
-reading of the rule base. A ledger (`<name>.ledger.md`) gives each rule with its
-verdict. The folder `sources/` keeps the DRL. To run the program, select **Misc ▸ Run
-in LPS**. This command needs an LPS2 server. To see the DRL, select **File ▸ Show the
-Original…**. When you give no working memory, the two programs have no facts and no
-scenario. Thus add an `initially` sentence to the LPS program, or a scenario to the
-decision service.
-
-**The twins among this IDE's examples.** A twin is the result of the translator for
-one rule base. The folder `examples/migration/drools/` contains the twins of five rule
-bases, one folder for each twin. The example list shows them as *drools twin: …*.
-`fire_alarm` and `honest_politician` are two examples from the Drools distribution,
-with their Java fact models. `insurance`, `discount` and `shipping` are the rule bases
-of `drl/`, written as valid DRL. Each folder contains `<name>.le`, its ledger, and
-`sources/`. The `sources/` folder contains the DRL, the Java classes (if there are
-Java classes), and the record of the Drools run (`<name>.drools.json`). `discount`
-also has `discount_decision.le`.
-
-A twin contains more than a `.drl` file that you open with File ▸ Open. It contains
-the working memory of the Drools run, written as `initially`. It also contains the
-steps of the Java driver between two runs of the rules. These steps are a scenario of
-events, ten cycles apart. The last comment of the twin gives the working memory at
-the end of the Drools run.
-
-To open a `.le` twin in this IDE, you need Logical English next to LPS2
-(`LPS_LE2_LIB`). Refer to [the editor guide](../guide/ide.md#logical-english).
-`fire_alarm.le` runs to this timeline:
-
-```
-events/11   [fire_starts(kitchen),fire_starts(office)]
-events/12   [sprinkler_turns_on(office),sprinkler_turns_on(kitchen),alarm_goes_on]
-events/21   [fire_is_put_out(kitchen),fire_is_put_out(office)]
-events/22   [sprinkler_turns_off(kitchen),sprinkler_turns_off(office),alarm_goes_off]
-```
-
-**View ▸ The original this was converted from** shows the files in the `sources/`
-folder of the twin. `discount_decision.le` is a timeless program
-(`the target language is: prolog.`). To ask questions of this program, open it in the
-Logical English editor.
-
-### Which one to use
-
-The two ways read DRL in the same way. Thus the limits of that reading (refer to
-[Traps](#traps)) apply to the two ways. The two ways are different in what they give
-you, and in where they operate:
-
-| | LPS2's own reader | The Logical English translator |
-|---|---|---|
-| Where | this IDE, the command line | the Logical English editor |
-| Output | the written form of LPS | Logical English for LPS, a ledger, and a decision service when the rules only insert |
-| Words | predicate names (`alarm_goes_on`) | sentences (`an alarm goes on`) |
-| Java in a consequence | an external action, `java_leaf(RuleName)`, in place of the Java, with a warning | a comment on the rule; a residue block with the Java when the consequence is only Java |
-| `insertLogical` | an intensional fluent | an intensional fluent |
-| `accumulate` | an aggregate over the state | an aggregate sentence (`a total is the sum of each a value such that …`) |
-| `not` over a pattern with a comparison | the negation of the pattern and the comparison | a residue block with the DRL (refer to [Traps](#traps)) |
-| Rule attributes | `no-loop` becomes a condition; with `enabled false`, the reader does not keep the rule; each other attribute gets a warning | the same; also a comment on the rule and an *approximated* ledger entry for each attribute that the translator does not translate |
-| Salience | a comment above the rule, and a warning | a comment and an *approximated* ledger entry; in the decision service, the order of the rules, and the conditions that a rule of lower salience leaves to a rule of higher salience |
-| Checked against | expected firings that a person wrote | Drools |
-
-In this IDE, **File ▸ Open…** on a `.drl` file always uses the reader of LPS2, also
-where the translator is installed. To get the Logical English, open the file in the
-Logical English editor. Use the reader of LPS2 to run a rule base quickly and to work
-in LPS. Use the translator in these conditions:
-
-- A person who knows the business, but does not know LPS, must read the program.
-- You want a ledger of what the translator translated.
-- The rule base is a decision service.
-
-## How Drools maps to LPS
-
-| Drools | LPS (LPS2's reader) | Logical English for LPS (the translator) |
-|---|---|---|
-| `declare Fire room : String end`, or a Java class | a fluent over the fields that make facts different: `fire(_)` | `there is a fire in *a room*; known as fire.` |
-| a boolean field (`Sprinkler.on`) | a separate fluent: `sprinkler_on(_)` | `the sprinkler in *a room* is on; known as sprinkler_on.` |
-| `rule "…" when P1 P2 then … end` | a reactive rule: `if P1 at T1, P2 at T1 then … from T1 to T2.` | `if … then …`, with no times |
-| `not Alarm()` | `not alarm at T1` | `it is not the case that an alarm is on` |
-| `not Person( age > 65 )` | `not [person(A,B) at T1, B>65] at T1` | a residue block |
-| `A() or B()`; `not( A() or B() )`; `age < 18 \|\| age > 65` | one rule for each alternative, because Drools makes one subrule for each alternative; `not A` and `not B` | the same |
-| `$t : Number( intValue > 100 ) from accumulate( Order( $v : value ), sum( $v ) )`, or `accumulate( …; $t : sum( $v ); $t > 100 )` | `findall(V, [holds(order(_,V), T1)], L) at T1, sum_list(L, T), T > 100` (`sum`, `count`, `min`, `max`) | `a total is the sum of each a value such that there is an order with id an id and value the value and the total > 100` |
-| `exists Fire()` | `fire(A) at T1` | `there is a fire in a room` |
-| `age > 25`, `!=`, `<`, `>=`, `<=` | a comparison in the conditions | the same |
-| `insert(new Alarm(…))` | an event `alarm_starts` with `… initiates alarm` | `an alarm goes on` with `when an alarm goes on then an alarm is on.` |
-| `retract(o)` / `delete(o)` | an event `order_ends(…)` with `… terminates order(…)` | `when … then it is not the case that …` |
-| `modify(s) { setOn(true) }` | `sprinkler_turns_on(A)` with `… initiates sprinkler_on(A)` | `the sprinkler in *a room* turns on` |
-| `modify(l) { colour = amber }` | `light_colour_becomes(B,amber)` with `updates green to amber in light(A,green)` | `the … of … becomes *a …*` |
-| a value that Java calculates: `new Big( $total.intValue() )`, `setCount( $c.getCount() + 1 )`, `new Label( $p.getName() )` | the variable, or a goal in the conditions that calculates the value: `B is A+1` | `a second count = count + 1` |
-| a value that the reader cannot calculate (`$p.getName().toUpperCase()`, `Math.max(…)`, a string concatenation) | the reader does not keep the change: `java_leaf(RuleName)` and a warning | a comment on the rule, or a residue block |
-| `no-loop` | the condition that the change of the rule is not already done: `B \= 100` for `setBalance( 100 )` | `and the balance is different from 100` |
-| `enabled false` | the reader does not keep the rule, and writes a note | a comment that tells this |
-| `lock-on-active`; `agenda-group`, `activation-group`, `ruleflow-group`, `auto-focus`; `date-effective`, `date-expires`, `calendars`; `timer`, `duration` | read as `no-loop`; the reader ignores the others: it reads the rule as always active, immediately, on each match; a warning for each | the same, named in the comment of the rule and in its ledger entry |
-| `insertLogical(new Hope())` | an intensional fluent: `hope at T1 if politician_honest(A) at T1.` | an intensional fluent: `there is a hope at a time if …` |
-| `salience 10` | a comment; the rule records the priority | a comment; the order of the rules in the decision service |
-| Java in the consequence | the action `java_leaf(RuleName)` next to the events of the rule, and a warning | a comment on the rule, or a residue block |
-| `eval`, `forall`, `collect`, `from`, `average`, a constraint that the reader does not know | the reader does not keep the rule, and gives a warning | a residue block with the DRL and the reason |
-| the facts in working memory | `initially …` (you add it) | `initially …` (from the Drools run, in the twins) |
-| a Java driver that inserts and deletes between runs | — | events in a scenario: `a fire starts in kitchen from 10 to 11.` |
-
-The shipping rule base shows `modify` and `retract` together. This is its DRL:
-
-```
 rule "an order with stock ships"
     when
-        o : Order( id : id, state == placed )
-        s : Stock( level == available )
+        $o : Order( $id : id, state == "placed" )
+        $s : Stock( level == "available" )
     then
-        insert(new Shipment(id))
-        modify( o ) { state = shipped }
-        modify( s ) { level = low }
+        insert(new Shipment($id));
+        modify( $o ) { setState("shipped") }
+        modify( $s ) { setLevel("low") }
+end
+
+rule "a shipped order is no longer pending"
+    when
+        $o : Order( $id : id, state == "shipped" )
+        Shipment( order == $id )
+    then
+        delete( $o );
 end
 ```
 
-LPS2 reads that DRL as:
+This is the twin that the translator wrote for it, with its header omitted (lines 1
+to 15: a title, and the disclaimer that every twin carries). The translator was
+given the working memory `Order("o1", "placed")`, `Stock("widget", "available")`,
+which it wrote as the `initially` sentence near the end:
+
+<!-- from: examples/migration/drools/shipping/shipping.le lines 16-68 -->
+```
+the target language is: lps.
+
+the maximum time is 10.
+
+the actions are:
+    the order with id *an id* and state *a state* ends; known as order_ends.
+    the state of the order with id *an id* becomes *a state*; known as order_state_becomes.
+    a shipment starts for *an order*; known as shipment_starts.
+    the level of the stock becomes *a level*; known as stock_level_becomes.
+
+the fluents are:
+    there is an order with id *an id* and state *a state*; known as order.
+    there is a stock with level *a level*; known as stock.
+    there is a shipment for *an order*; known as shipment.
+
+the knowledge base shipping includes:
+
+the text of the rule base is at "sources/shipping.drl".
+
+% Rule "an order with stock ships"
+if there is an order with id an id and state placed
+    and there is a stock with level available
+then a shipment starts for the id
+    and the state of the order with id the id becomes shipped
+    and the level of the stock becomes low.
+
+when a shipment starts for an order
+then there is a shipment for the order.
+
+when the state of the order with id an id becomes shipped
+then there is an order with id the id and state shipped
+    and it is not the case that there is an order with id the id and state placed.
+
+when the level of the stock becomes low
+then there is a stock with level low
+    and it is not the case that there is a stock with level available.
+
+% Rule "a shipped order is no longer pending"
+if there is an order with id an id and state shipped
+    and there is a shipment for the id
+then the order with id the id and state shipped ends.
+
+when the order with id an id and state shipped ends
+then it is not the case that there is an order with id the id and state shipped.
+
+initially there is an order with id o1 and state placed
+    and there is a stock with level available.
+
+% Drools (a KieSession on the same working memory and steps) fired 2 rule(s) and ended with
+% (its facts as this twin's fluents):
+%   - shipment(o1)
+%   - stock(low)
+% The twin's final state under LPS2 (`lps state`) is compared with it by test_drools.pl.
+```
+
+Read the twin from the declarations down:
+
+- Each declared type became a *fluent*, a fact that holds over an interval of time:
+  `there is an order with id *an id* and state *a state*`. The fields keep their
+  `declare` order. The `known as` name (`order`) is the one LPS2 uses internally and
+  in its run output.
+- `Stock` lost its `item` field. Every stock in this working memory has the item
+  `widget`, so the field distinguishes no two facts, and the translator leaves it
+  out; the ledger records this. Open the file without a working memory and the
+  field stays (see [Try it](#try-it)).
+- Each rule became a *reactive rule*: `if` its patterns hold, `then` the events of
+  its consequence happen together, because a consequence is one block.
+- Each change to working memory became an event with a *causal law*, a
+  `when … then …` sentence. The `insert` is a shipment that starts; each `modify` is
+  a field that becomes its new value, so the law both adds the new fact and ends the
+  old one; the `delete` is the order that ends.
+- The two rules are *encoded* in the ledger: nothing in them was approximated or
+  left out.
+
+### One run, compared with Drools
+
+The engine runs in cycles. The first rule fires in the first cycle, and its three
+events happen from cycle 1 to cycle 2; the second rule fires on the new state, and
+the order ends at cycle 3. This is the run on the command line
+(`./lps run examples/migration/drools/shipping/shipping.le`, cycles 4 to 10, which
+repeat cycle 3, omitted):
 
 ```
+fluents/0        [order(o1,placed),stock(available)]
+fluents/1        [order(o1,placed),stock(available)]
+events/2         [shipment_starts(o1),order_state_becomes(o1,shipped),stock_level_becomes(low)]
+fluents/2        [shipment(o1),order(o1,shipped),stock(low)]
+events/3         [order_ends(o1,shipped)]
+fluents/3        [shipment(o1),stock(low)]
+```
+
+Each `events/N` line lists the events that happened from cycle N−1 to cycle N, and
+the `fluents/N` line is the working memory at cycle N. Drools, given the same two
+facts in a KIE session and one call of `fireAllRules()`, fires the same two rules in
+the same order. The translator's Drools harness, an agenda listener that logs each
+firing, recorded the session in `sources/shipping.drools.json` in September 2026, and
+a re-run on 8 December 2026 gave the same record:
+
+| | Drools 10.2.0 | The twin under LPS2 |
+|---|---|---|
+| First firing | `an order with stock ships`: inserts `Shipment("o1")`, updates `Order("o1", "shipped")` and `Stock("widget", "low")` | cycle 1 to 2: `shipment_starts(o1)`, `order_state_becomes(o1,shipped)`, `stock_level_becomes(low)` |
+| Second firing | `a shipped order is no longer pending`: deletes `Order("o1", "shipped")` | cycle 2 to 3: `order_ends(o1,shipped)` |
+| Final working memory | `Shipment("o1")`, `Stock("widget", "low")` | `shipment(o1)`, `stock(low)` |
+
+The final working memories are the same facts once the dropped `item` field is set
+aside, and the final working memory is what the tests compare (see
+[How the translation was checked](#how-the-translation-was-checked)).
+
+LPS2 also explains each fact. Asked why there is a shipment for `o1` at cycle 3, it
+names the event, the causal law and the rule, each with its line in the twin:
+
+```
+$ ./lps explain examples/migration/drools/shipping/shipping.le --ask "why(holds(shipment(o1)),3)"
+[holds]
+shipment(o1) holds at cycle 3
+  initiated at cycle 1 and has persisted since — by happens(shipment_starts(o1),1,2)
+    initiated causal law at src(examples/migration/drools/shipping/shipping.le,42,0,le) — initiated(happens(shipment_starts(A),B,C),shipment(A),[])
+    from the goal created by a reactive rule (goal 1) — consequent [happens(shipment_starts(o1),1,A),happens(order_state_becomes(o1,shipped),1,B),happens(stock_level_becomes(low),1,C)]
+      rule at src(examples/migration/drools/shipping/shipping.le,36,0,le) — if [holds(order(A,placed),B),holds(stock(available),B)] then ...
+```
+
+The command line answers in LPS2's internal form, with the `known as` names. In the
+editor you ask the same question by right-clicking the bar of the fluent on the
+**Timeline**, and each line number is a link into the program.
+
+## Try it
+
+On the hosted service the translators are available to every signed-in visitor
+(see [the sign-in](index.md#the-ideas-you-will-meet)). On your own installation,
+start LPS2 with LE2 beside it ([Logical English](../guide/ide.md#logical-english) in
+the guide to the editor).
+
+To run the published example:
+
+1. Open <https://lps2.logicalcontracts.com/ide?example=migration/drools/shipping/shipping.le>,
+   or select **File ▸ Open example from server…** and open *drools twin: shipping*.
+2. Click **Run**, then open the **Timeline**. The lanes show the order, the stock and
+   the shipment cycle by cycle.
+3. Right-click the bar of the shipment and read the explanation.
+4. Select **View ▸ The original this was converted from** to see `shipping.drl`.
+
+On the command line, from an LPS2 checkout with LE2 checked out beside it:
+`LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/drools/shipping/shipping.le`.
+
+To translate a rule base of your own into Logical English:
+
+1. In the Logical English editor (<https://le2.logicalcontracts.com/editor/index.html>),
+   select **File ▸ Open…** or **File ▸ Import from Another System…**, and select the
+   `.drl` file.
+2. Read the comment at the top of the document that opens. It counts the rules
+   encoded, approximated and kept as residue, and names `<name>_decision.le` when the
+   rule base only inserts facts.
+3. Add your working memory as an `initially` sentence before the end of the
+   document. Use the fluents of the `the fluents are:` section, not your Java
+   classes: `there is a stock with item widget and level available`.
+4. Select **Misc ▸ Run in LPS**. LPS2 opens the program and runs it.
+
+A file that you open yourself differs from the published twin in three ways: it has
+no `initially` sentence, it has no record of a Drools run, and it keeps the `item` of
+the stock (`there is a stock with item *an item* and level *a level*`), because
+without a working memory the translator cannot see that the field distinguishes no
+two facts. **File ▸ Show the Original…** shows the DRL.
+
+### LPS2's own reader
+
+In the LPS2 IDE, **File ▸ Open…** on a `.drl` file uses LPS2's own reader, even
+where LE2 is installed, and opens `<name>.lps`, an LPS program in LPS's own
+notation. The reader is quicker to use when you want to run a rule base and do not
+need the Logical English or the ledger. For `shipping.drl` it writes:
+
+```
+fluents order(_,_), stock(_,_), shipment(_).
+actions order_ends(_,_), order_state_becomes(_,_), shipment_starts(_), stock_level_becomes(_,_).
+
 if   order(A,placed) at T1, stock(B,available) at T1
 then shipment_starts(A) from T1 to T2, order_state_becomes(A,shipped) from T1 to T3, stock_level_becomes(B,low) from T1 to T4.
 
 shipment_starts(A) from T1 to T2 initiates shipment(A).
 order_state_becomes(A,shipped) from T1 to T2 updates placed to shipped in order(A,placed).
 stock_level_becomes(A,low) from T1 to T2 updates available to low in stock(A,available).
+
+if   order(A,shipped) at T1, shipment(A) at T1
+then order_ends(A,shipped) from T1 to T2.
+
+order_ends(A,shipped) from T1 to T2 terminates order(A,shipped).
+
+maxTime(8).
 ```
 
-The three events start at the same time and occur in the same cycle, because a DRL
-consequence is one block.
+Above the program, a comment lists what the reader did not translate and gives the
+shape of the `initially` line that the rule base needs:
+`initially order(Id, State), stock(Item, Level), shipment(Order).` Write
+`initially order(o1, placed), stock(widget, available).` before `maxTime(8).` and
+click **Run**. On the command line the same is
 
-### The world, not the working memory
-
-In LPS, an action or an event is a thing that occurs in the world. It is not an
-operation on a store of facts. Thus the two ways read a rule base as the world that
-its working memory describes. The insertion of a `Fire` is the start of a fire. The
-deletion of the `Fire` is the end of the fire. A `modify` that sets `on` to true is
-the sprinkler that turns on. A `modify` of a different field is the change of that
-field to its new value.
-
-Sometimes each fact of the rule base gives the same value to a field. That field does
-not make two facts different. Thus the reading does not keep that field. In
-`fire-alarm.drl`, each alarm is `Alarm(yes)`. Thus the alarm is only `alarm`, and the
-header says:
-
-```
-%   info: every alarm has active yes, so the field tells no two of them apart: the reading leaves it out
+```sh
+./lps drools examples/migration/drools/shipping/sources/shipping.drl --facts "order(o1,placed), stock(widget,available)"
 ```
 
-The facts of Drools are objects, not named individuals. The reading does not make
-names for them.
+which prints the reader's warnings and then the run; `--max-time N` changes the
+default of 8 cycles. **File ▸ Open example from server…** also lists the folder
+*Drools rule bases* (`examples/migration/drools/drl/`): five small rule bases written
+for the reader in a simplified DRL, with unquoted values and without semicolons,
+which Drools itself does not accept. The `discount`, `insurance` and `shipping` twins
+are the same rule bases in valid DRL.
+
+The reader differs from the Logical English translator in two places. A statement of
+Java in a consequence becomes the action `java_leaf(RuleName)`, which changes
+nothing but shows on the **Timeline** where the Java would run; the translator
+writes a comment instead. And a `not` over a pattern with a comparison runs in the
+reader but is a residue block in the Logical English (see
+[What is not translated](#what-is-not-translated)).
+
+## How Drools maps to Logical English for LPS
+
+The table follows a DRL file from top to bottom. "The reader" is LPS2's reader, on
+which the Logical English translator is built; where the two differ, the note says so.
+
+| DRL | Logical English for LPS | Note |
+|---|---|---|
+| `package`, `import` | Nothing | |
+| `global`, `function`, `query` | Nothing | Left out without a note in the ledger: see [What is not translated](#what-is-not-translated) |
+| `declare Fire room : String end`, or a Java class | A fluent: `there is a fire in *a room*; known as fire.` | Fields in declaration order; see [Facts as states of the world](#facts-as-states-of-the-world) |
+| A `boolean` field (`Sprinkler.on`) | A fluent of its own: `the sprinkler in *a room* is on` | `on == false` is its negation |
+| `rule "…" when … then … end` | A reactive rule: `if … then …`, with a comment that gives the rule's name | |
+| `Type( field == "v", $x : other )` | `there is a type with field v and other an x` | A `$` binding is a variable of the sentence |
+| `age > 25`, `!=`, `<`, `>=`, `<=`; `&&` | A comparison among the conditions: `and the age > 25` | |
+| A field of another pattern's fact (`s.room`, `room == $r`) | The same variable in both sentences | |
+| `not Alarm()` | `it is not the case that an alarm is on` | |
+| `exists Fire()` | `there is a fire in a room` | |
+| `A() or B()`; `age < 18 \|\| age > 65`; `not( A() or B() )` | One reactive rule for each alternative; `not A` and `not B` | Drools also makes one subrule for each alternative |
+| `$t : Number( intValue > 100 ) from accumulate( Order( $v : value ), sum( $v ) )`, or `accumulate( …; $t : sum( $v ); $t > 100 )` | `a total is the sum of each a value such that there is an order with id an id and value the value and the total > 100` | Also `count`, `min`, `max` |
+| `salience 10` | A comment on the rule | *Approximated*: LPS has no conflict resolution; see [Differences in meaning](#differences-in-meaning) |
+| `no-loop`, `lock-on-active`, `enabled false`, agenda and calendar attributes | See [Rule attributes](#rule-attributes) | |
+| `insert(new Alarm())` | An event and its law: `an alarm starts` with `when an alarm starts then an alarm is on.` | The rule gets a condition that the fact is not there yet; see [Firing once](#firing-once) |
+| `insertLogical(new Hope())` | An intensional fluent: `there is a hope at a time if …` | See [Truth maintenance](#truth-maintenance) |
+| `modify( $s ) { setOn( true ) }` | `the sprinkler in *a room* turns on`, which starts `the sprinkler in the room is on` | `setOn( false )` stops it |
+| `modify( $o ) { setState( "shipped" ) }`, or `{ state = "shipped" }` | `the state of the order with id *an id* becomes *a state*`, which ends the old fact and starts the new one | |
+| `delete( $o )`, `retract( $o )` | `the order with id *an id* and state *a state* ends`, with `when … then it is not the case that …` | |
+| A value computed in Java (`$c.getCount() + 1`, `$total.intValue()`, `$p.getName()`) | Computed in the conditions: `a second count = count + 1` | See [Values computed in Java](#values-computed-in-java) |
+| Other Java in the consequence | A comment on the rule; a residue block when the whole consequence is Java | The reader: the action `java_leaf(RuleName)` |
+| The working memory that your Java code inserts | `initially …` | Written by the translator for the published twins; you add it for your own file |
+| `insert` and `delete` by your Java code between two calls of `fireAllRules()` | Events of the environment in a scenario, ten cycles apart: `a fire starts in kitchen from 10 to 11.` | Published twins only |
+
+### Facts as states of the world
+
+In LPS an event is something that happens in the world, not an operation on a store
+of facts, so the twin describes the world that the working memory describes. The
+insertion of a `Fire` is a fire that starts, its deletion is the fire that ends, and
+a `modify` that sets `on` to true is a sprinkler that turns on. The default words
+state what holds and what happens; a [wording table](#words-the-wording-table)
+gives better ones.
+
+A fact of the twin is identified by its field values. A Drools fact is an object, and
+two objects with the same field values are two facts in working memory, but in the
+twin they are one fluent. The translator does not invent names for objects.
+
+A field that every fact gives the same value distinguishes no two facts, and the
+translator leaves it out, with a ledger entry: in the Drools fire example every
+`Alarm` is `new Alarm( "house1" )`, so the twin's alarm is just *an alarm is on*.
+When the working memory is known (the published twins), the translator looks at its
+facts, at the facts the rules insert, and at the driver's steps. When it is not
+known (a file you open), it leaves out a field only for a type that the rules insert,
+and keeps every field that a condition compares with a value, such as
+`tier == "gold"`, because those facts come from outside the rule base.
+
+A type with no `declare` has only the fields that the rules mention: in constraints,
+in references from other patterns (`s.room`), and in getters in the Java
+(`politician.getName()`). The translator warns that two facts that differ only in
+another field become one. The published twins were made with their Java classes;
+for your own file, add a `declare` for each type that the warning names.
 
 ### Firing once
 
-Drools fires a rule one time for each match of the conditions of the rule. LPS fires a
-reactive rule in each cycle where the conditions of the rule are true. A reactive rule
-is a rule that does an action when its conditions are true. To keep the two systems
-in agreement, the reading adds a condition to a rule whose only change is an insert.
-The condition is that the inserted fact is not true yet: `not alarm at T1`, or in
-English `and it is not the case that an alarm is on`. A rule that changes or deletes
-the fact that it matched stops matching without help, when the change makes one of
-its conditions false.
+Drools fires an activation once: a rule does not fire again for the same facts
+unless a fact it matched changes, or the match is broken and made again. LPS evaluates
+every reactive rule on every cycle and fires it while its conditions hold. A rule
+that modifies or deletes a fact it matched usually stops matching by itself, in both
+systems. A rule whose only change is an insert does not, so the translator adds one
+condition: that the inserted fact is not there yet. In the fire example,
+`RaiseAlarm` gets `and it is not the case that an alarm is on`, and its comment says
+why. A rule that already has such a `not` in its DRL gets nothing more.
 
-### Words and names: the wording table
+### Truth maintenance
 
-A translator cannot know that an alarm "goes on". The default words only tell what is
-true and what occurs (`there is an alarm`, `an alarm starts`, `the alarm ends`). A
-wording table gives the words and the names that a person would select. The wording
-table is a file with the name `<name>.wording`, next to the DRL file. This is
-`examples/migration/drools/drl/fire-alarm.wording`:
+A fact inserted with `insertLogical` holds while the conditions that inserted it hold,
+which is what an *intensional fluent* is: a fluent defined by a rule from other
+fluents, and not started or ended by events. The honest-politician example of Drools
+becomes:
 
+<!-- from: examples/migration/drools/honest_politician/honest_politician.le lines 33-34 -->
+```
+there is a hope at a time if
+    the politician called a name is honest at the time.
+```
+
+An event cannot start or end an intensional fluent. So if another rule also inserts,
+modifies or deletes facts of the same type, or the working memory holds such facts
+at the start, the type is read as an ordinary insert, with a warning that the fact is
+never withdrawn.
+
+### Rule attributes
+
+| Attribute | In the twin |
+|---|---|
+| `no-loop` | The condition that the rule's change is not made already: for `modify( $a ) { setBalance( 100 ) }`, `and the balance is different from 100`. When the new value is computed from the old one (`setCount( $c.getCount() + 1 )`), the change is never already made, so `no-loop` is not translated, with a warning |
+| `lock-on-active` | Read as `no-loop`, with a warning: activations made by other rules' changes are not blocked |
+| `enabled false` | The rule is left out, and a comment says so |
+| `salience` | A comment; a salience that is an expression is read as no salience, with a warning |
+| `agenda-group` (other than `"MAIN"`), `ruleflow-group`, `auto-focus`, `activation-group` | Not translated, with a warning each: the rule is read as if its group always had the focus, and an activation group does not cancel the other activations of its group |
+| `date-effective`, `date-expires`, `calendars`, `timer`, `duration` | Not translated, with a warning each: the rule fires on each match, immediately |
+| `dialect` | No effect |
+
+Each attribute not translated is named in the rule's comment and makes its ledger
+entry *approximated*. What these readings were checked against is in
+[How the translation was checked](#how-the-translation-was-checked).
+
+### Values computed in Java
+
+The translator computes a value in a change when the value is a bound variable, a
+field of a bound fact read with a getter (`$p.getName()`, `$p.isOn()`), an
+`xValue()` of a number (`$total.intValue()`), or arithmetic on such values. For
+`modify( $c ) { setCount( $c.getCount() + 1 ) }` the new count is computed in the
+rule's conditions. Any other expression (`$p.getName().toUpperCase()`,
+`Math.max( a, b )`, `"Dear " + $name`) is Java: the change is left out, with a
+warning that names the value, and the translator never replaces it with a constant.
+
+### Words: the wording table
+
+A translator cannot know that an alarm "goes on". A wording table, a file
+`<name>.wording` beside the DRL, gives the words. Each line starts with the name that
+the default reading gives a fluent or an event (the twin's declarations list them),
+then the words, with a place `*a …*` for each value, and optionally `known as` and
+the LPS name. This is the table of LPS2's simplified fire alarm:
+
+<!-- from: examples/migration/drools/drl/fire-alarm.wording lines 3-5 -->
 ```
 alarm: an alarm is on
 alarm_starts: an alarm goes on; known as alarm_goes_on
 alarm_ends: the alarm goes off; known as alarm_goes_off
 ```
 
-Each line starts with the name that the default reading gives to a fluent or an
-event. Then come the words for that fluent or event, with a place `*a …*` for each of
-its values. If you want, you can then write `known as` and the LPS name. Some lines
-have an incorrect number of places, or refer to a thing that the rule base does not
-have. Such a line gets a warning, and the reader then ignores it. The reader of LPS2
-uses only the `known as` names. The Logical English translator also uses the words.
+A line with the wrong number of places, or for something that the rule base does not
+have, gets a warning and is ignored. LPS2's reader uses only the `known as` names. In
+the LPS2 IDE, select the `.drl` and the `.wording` together in **File ▸ Open…**; a
+`.wording` opened alone opens nothing. The Logical English editor's **File ▸ Open…**
+takes the `.drl` alone and uses the default words; the published twins were built
+with their tables.
 
-### Truth maintenance, salience and Java
+### The decision service
 
-**`insertLogical`** means that the fact is true while the facts that support it are
-true. An intensional fluent says exactly that. An intensional fluent is a fluent that
-rules define from other fluents. The two ways read `insertLogical` as an intensional
-fluent. The reader of LPS2 writes `hope at T1 if politician_honest(A) at T1.` The
-Logical English translator writes this text, in `honest_politician.le`:
+A rule base with no `modify` and no `delete` only draws conclusions, as a decision
+service does. For such a rule base the translator also writes `<name>_decision.le`, a
+timeless Logical English program (`the target language is: prolog.`) that LE2 runs
+and questions. Each DRL rule becomes one rule, in salience order, with its name and
+salience in the comment above it. The `not` that a rule uses to fire once for each
+case (`not Discount( customer == $customer )`) is left out, because a timeless rule
+draws its conclusion once. Where a rule's conditions do not already exclude those of a
+rule of higher salience, the translator adds `it is not the case that` with the other
+rule's own conditions, so that only the first rule by salience applies to a case.
+From the discount twin:
 
-```
-there is a hope at a time if
-    the politician called a name is honest at the time.
-```
-
-The fact then stops immediately when its conditions stop, as Drools removes it. An
-event cannot start or end an intensional fluent. Thus, in some conditions, the
-reading reads `insertLogical` as a usual insert. These conditions are: another rule
-inserts, changes or deletes facts of that type, or the working memory contains such
-facts at the start. In these conditions, the reading gives a warning that it will not
-remove the fact.
-
-**Salience** is the priority that Drools uses to select the rule that fires first.
-LPS has no salience, because LPS decides by constraints, not by priority. The two
-ways translate the rule and keep the salience as a comment. They give a warning that
-the order of firing can be different.
-
-**Rule attributes** tell when a rule can fire. Most of them depend on things that LPS
-does not have: an agenda with groups and a focus, a calendar, a clock, and a run of
-the rules that starts and ends. Each attribute was checked against Drools. The reading
-of each attribute is as follows.
-
-- `enabled false`: Drools never fires the rule. Thus the program does not keep the
-  rule, and gives a note (a comment in Logical English).
-- `no-loop`: Drools does not activate the rule again because of the change of the
-  rule itself. The reading adds the condition that the change is not already done.
-  An example is `modify( $a ) { setBalance( 100 ) }` on `Account( balance >= 100 )`.
-  For this rule, the condition is `B \= 100` (`the balance is different from 100`).
-  Thus the rule sets the maximum balance one time, as in Drools. In Drools, without
-  `no-loop`, this rule fires with no end. A change that the rule calculates from
-  the old value (`setCount( $c.getCount() + 1 )`) is never already done. Thus, in
-  that case, the reading does not translate `no-loop`, and a warning tells you this.
-- `lock-on-active` also stops activations that the changes of other rules make during
-  one run of the rules. The reading reads `lock-on-active` as `no-loop`, with a
-  warning.
-- `agenda-group` (other than `"MAIN"`) and `ruleflow-group`: Drools fires the rule
-  only while Java, or a process, gives the focus to the group of the rule. The rule
-  base alone never does that. `auto-focus` gives the focus, in a different order.
-  `activation-group` lets one activation of the full group fire, and cancels the
-  other activations. `date-effective`, `date-expires` and `calendars` are periods in
-  the calendar. `timer` and `duration` fire the rule later, on a clock. The reading
-  does not translate these attributes. It reads the rule as always active, and the
-  rule fires immediately on each match. Each of these attributes gets its own
-  warning.
-- `dialect` does not change the reading. A `salience` that is an expression is read
-  as no salience, with a warning.
-
-**Java** in a consequence is not translated. Sometimes the reader of LPS2 does not
-recognise a statement. Then the reader gives a warning with the name of the rule and
-the statement. The rule then does the external action `java_leaf(RuleName)` in place
-of that statement. The action has no causal law and changes nothing. But the run
-shows the action at the point where the Java would run. The reader can read a value
-in a change in these conditions:
-
-- The value is a variable.
-- The value comes from a field of a bound variable (`$p.getName()`, `$p.isOn()`,
-  `$total.intValue()`).
-- The value is arithmetic on such values and on numbers.
-
-Thus, for `modify( $c ) { setCount( $c.getCount() + 1 ) }`, the reader calculates the
-new count in the conditions of the rule. The reader never changes a different value
-(`$p.getName().toUpperCase()`, `Math.max( a, b )`, `"Dear " + $name`) into a fixed
-value. It reads the full statement as Java, does not keep the statement, and gives a
-warning with the name of the value. In Logical English, the Java becomes a comment on
-the rule. Sometimes the full consequence of a rule is Java, for example a
-`System.out.println`. That rule becomes a residue block:
-
-```
-% RESIDUE rule_OK BEGIN: OK
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% the rule's whole consequence is Java (no working-memory change): not translated
-%   java:
-%   | System.out.println( "Everything is ok" );
-% RESIDUE rule_OK END
-```
-
-### The decision-service reading
-
-A rule base with no `modify` and no `delete` only makes conclusions. A decision
-service does the same. (A decision service keeps no state between questions.) For
-such a rule base, the translator also writes a timeless reading. Each Drools rule
-becomes one Logical English rule, in the order of salience. A comment above the rule
-gives the name and the salience of the rule.
-
-Drools fires all the rules that match a case, in the order of salience. But in
-`discount.drl`, each rule has the condition `not Discount( customer == $customer )`.
-Thus, for one customer, only the first rule that matches, by salience, fires. The
-translator reads each rule base that only inserts in this way. Sometimes the
-conditions of a rule do not already exclude the conditions of a rule of higher
-salience. Then the translator adds `it is not the case that` with the conditions of
-that rule. In `discount.drl`, the second rule already says
-`not Customer( … tier == "gold" )`. Thus the translator does not add a condition.
-The translator does not keep the condition that stops a second firing
-(`not Discount( customer == $customer )`). A timeless rule makes its conclusion one
-time in all cases. From `discount_decision.le`:
-
+<!-- from: examples/migration/drools/discount/discount_decision.le lines 26-36 -->
 ```
 % Rule "Gold customers with a large order get the best rate" (salience 10)
 there is a discount for a customer with rate a rate if
@@ -462,117 +480,116 @@ there is a discount for a customer with rate a rate if
     and the rate is equal to standard.
 ```
 
-The scenario of the program is the working memory of the Drools run. The program
-`expects answers` the facts that Drools inserted.
+The second rule's DRL already says `not Customer( name == $customer, tier == "gold" )`,
+so no condition was added. In the published twin, the scenario is the Drools run's
+working memory, and the facts that Drools inserted are its expected answers. A
+decision service from your own file has an empty scenario: add the facts before you
+run its tests.
 
-## Traps
+## Differences in meaning
 
-- **Facts in the reading's shape, not Drools' shape.** The facts that you add must
-  agree with the `fluents` line of the program. A field that is true or false becomes
-  a separate fluent. A field that the reader did not keep is not there. For the fire
-  alarm, write `sprinkler(kitchen)` for a sprinkler that is off. Write
-  `sprinkler(kitchen), sprinkler_on(kitchen)` for a sprinkler that is on.
-  `sprinkler(kitchen, false)` matches nothing. The rules then never fire, and the
-  system gives no message. The header shows the form of the facts of this rule base
-  (`initially customer(Name, Tier), order(Customer, Size), …`). Replace each name
-  with a capital letter in that line with a value.
-- **A field every fact gives one value is left out.** The reader does not keep a
-  field that does not make two facts different. When you give no working memory, the
-  reader removes such a field only for a type whose facts the rules insert. (Each
-  alarm of `fire-alarm.drl` is `Alarm(yes)`, thus the alarm is only `alarm`.) For
-  other types, the reader keeps a field that a condition compares with a fixed value
-  (`tier == gold`). The reason is that the facts of that type come from outside the
-  rule base. When you give a working memory (in the twins, or with `--facts` on the
-  command line), the reader decides from the facts. If each customer that you give is
-  gold, the reader removes `tier`. The `info:` lines of the header tell which fields
-  the reader removed.
-- **The wording file must be chosen with its rule file.** In **File ▸ Open…**, select
-  `<name>.drl` and `<name>.wording` together. A `.drl` file that you open alone uses
-  the default words. A `.wording` file that you open alone opens nothing.
-- **DRL is read as a subset, and what is left out is said.** The reader reads
-  `declare`, `when`/`then`, patterns with `==`, the comparisons, `$` and `name :`
-  bindings, and fields of the fact of a different pattern (`s.room`). It also reads
-  `not`, `exists`, `or` (between patterns, and `||` between constraints), `&&`,
-  `accumulate` with `sum`, `count`, `min` or `max`, `insert`, `insertLogical`,
-  `retract`/`delete` and `modify` blocks. Some rules have a different kind of
-  condition: `eval`, `forall`, `collect`, `from` without `accumulate`, `average`,
-  `not` over more than one pattern, the prefix form `(or …)`, or a constraint that
-  the reader cannot read. The reader does not keep such a rule in the program, and
-  gives a warning with the name of that condition. The Logical English translator
-  keeps the DRL of such a rule in a residue block. Of the rule attributes, the reader
-  translates `no-loop` and `enabled false`. Each of the other attributes
-  (`agenda-group`, `activation-group`, a timer, a calendar period, …) gets a warning.
-  The reader reads the rule as if it can always fire (refer to
-  [Truth maintenance, salience and Java](#truth-maintenance-salience-and-java)).
-- **A reading LPS2 runs that Logical English for LPS does not write yet.** A `not`
-  over a pattern with a comparison (`not Person( age > 65 )`) runs in the reader of
-  LPS2. Logical English for LPS has no sentence for such a condition. Thus the
-  translator writes that rule as a residue block that contains its DRL. (But the
-  translator writes an `accumulate` as an aggregate sentence, and that sentence
-  compiles back to the `findall` of the reader.)
-- **`insertLogical` of a type that also changes otherwise** becomes a usual insert,
-  with a warning. Then the system does not remove the fact when its support stops.
-- **A type with no `declare` has only the fields the rules mention.** A rule base that
-  uses Java classes does not tell which fields its facts have. The reader gets the
-  fields from the constraints, from references in other patterns (`s.room`) and from
-  the Java in the consequences (`politician.getName()` is the name of the
-  politician). The reader then gives a warning: two facts that are different only in
-  a field that no rule mentions become one fact. The twins were made with the Java
-  fact model next to them. With your own file, add a `declare` for each type that the
-  warning names.
-- **Java is not carried out.** In LPS2, a Java statement becomes a warning and the
-  action `java_leaf(RuleName)`. In Logical English, it becomes a comment. In the two
-  cases, it changes nothing when the program runs. Sometimes the reader cannot
-  calculate a value (`$p.getName().toUpperCase()`). Then the full change becomes
-  Java. The reading does not keep that change, and gives a warning. The reading does
-  not make the change with an incorrect value.
-- **`no-loop` becomes a condition, not Drools' own record-keeping.** The rule does not
-  fire while its change is already done. Drools fires such a rule one time on a fact
-  where the change is already done: a modify that changes nothing. The reading does
-  not fire the rule. The state at the end is the same in the two cases.
-- **Salience is not a firing order.** LPS fires all the rules whose conditions are
-  true in a cycle, and fires them together. Sometimes the result of a rule base
-  depends on the rule that fires first. Then the final state can be different. The
-  five twins end in the same state as Drools, because none of them depends on the
-  order.
-- **Firing once per match is approximated by a condition.** The added condition stops
-  a rule that only inserts. The rule does not fire again while the inserted fact is
-  true. If a rule later deletes that fact, and the conditions of the rule are still
-  true, the rule fires again. A `println` in the rule would then print again at each
-  point where the conditions stay true.
-- **Several rules can fire in one cycle.** In `honest_politician`, Drools corrupts the
-  politicians one activation at a time. LPS corrupts all the politicians that match,
-  in the same cycle. The final state is the same, but the steps to it are different.
-- **Times.** A rule base has no clock. The LPS program runs for `maxTime(8)` cycles.
-  The twins run for 30 cycles, with the steps of the driver ten cycles apart. When
-  your facts need more time, increase the maximum time.
-- **The decision service needs its own check.** Salience decides which rule applies
-  to a case. The translator writes that selection as `it is not the case that` in
-  the rules of lower salience. Read the rules in the order of salience, with the
-  names in the comments above them. Compare them with the answers that the scenario
-  expects. Sometimes you open a decision service that the translator made from your
-  own file. Its scenario is then empty. Add the facts before you run its tests.
-- **Nothing goes back.** There is no export to DRL.
+- **Conflict resolution.** Drools fires one activation at a time, chosen by salience
+  and the agenda, and re-evaluates the agenda after each consequence. LPS fires every
+  rule whose conditions hold in a cycle, together, on the same state. A rule base whose
+  result depends on which rule fires first can end differently. In
+  `honest_politician`, Drools corrupts the four politicians one activation at a time;
+  the twin corrupts all four in cycle 2. The final state is the same.
+- **Firing once.** The condition that [Firing once](#firing-once) adds to a rule
+  whose DRL has no `not` of its own is not Drools' refraction. If another rule
+  deletes the inserted fact while the rule's conditions still hold, the twin fires
+  the rule again, where Drools, with the matched facts unchanged, does not.
+- **`no-loop`.** On a fact where the change is already made, Drools fires the rule
+  once (a `modify` that changes nothing); the twin does not fire it. The final state
+  is the same.
+- **Agenda groups, calendars and timers.** A rule in an agenda group that never gets
+  the focus never fires in Drools, but fires in the twin. A rule with a timer fires in
+  the twin at once.
+- **Facts.** See [Facts as states of the world](#facts-as-states-of-the-world): two
+  objects with the same field values are one fluent, and a field left out cannot take
+  another value until you translate again with facts that show it.
+- **The decision service.** The translator lets only the first rule by salience apply
+  to a case in every rule base that only inserts. If your rules do not guard
+  themselves with a `not` of the type they insert, Drools can insert one fact for each
+  rule that matches, where the decision service draws only the first conclusion.
+- **Time.** A rule base has no clock. A twin runs for the cycles that
+  `the maximum time is …` gives: 10, or 30 for `fire_alarm`, whose driver steps are ten
+  cycles apart; LPS2's reader writes `maxTime(8)`. Raise it if your facts need more
+  cycles.
+
+## What is not translated
+
+| In the DRL | What you see | What to do |
+|---|---|---|
+| A consequence that is only Java (`System.out.println(…)`) | A residue block, `% RESIDUE <id> BEGIN … END`, with the Java | Nothing, if the Java only reports; otherwise translate it by hand |
+| Java beside a change | A comment on the rule with the Java; in LPS2's reader, the action `java_leaf(RuleName)` | The changes of the rule are translated; check that the Java changes no fact |
+| A value that is not computed (see [Values computed in Java](#values-computed-in-java)) | The change is left out, with a warning | Compute the value in the conditions, or write the change by hand |
+| A setter followed by `update( $p )` | Java: a residue block, or a comment | Write it as `modify( $p ) { setAge( 18 ) }` |
+| `eval`, `forall`, `collect`, `from` without `accumulate`, `average`, an `accumulate` with its own `init`/`action`/`result`, `not` over more than one pattern, the prefix form `(or …)`, a constraint that the reader cannot read | The whole rule as a residue block with its DRL and the reason; LPS2's reader leaves the rule out, with a warning | Translate the rule by hand |
+| A `not` over a pattern with a comparison (`not Person( age > 65 )`) | A residue block with the DRL; LPS2's reader runs it | Use LPS2's reader, or write the condition by hand |
+| `global`, `function`, `query` | Nothing, and no note in the ledger or the warnings | Check that no rule's meaning depends on them |
+| The attributes that are not translated | A comment on the rule and an *approximated* ledger entry | See [Rule attributes](#rule-attributes) |
+
+A residue block is a comment, so the twin runs as if that rule did not exist.
+
+## How the translation was checked
+
+| Check | Against | What was compared | Result | When |
+|---|---|---|---|---|
+| The five twins | Drools 10.2.0 (a KIE session with an agenda listener, Java 21), on each twin's working memory and driver steps | The final working memory of Drools, read as fluents, against the twin's final state under LPS2 (`migration/drools/test_drools.pl`) | 5 of 5 rule bases end with the same facts | Drools first run September 2026; re-run 8 December 2026 with the same record, and the tests passed (SWI-Prolog 10.1.12) |
+| The decision service of `discount` | The same Drools run | The two facts that Drools inserted, as the expected answers of the scenario | 2 of 2 | 8 December 2026 |
+| LPS2's reader (LPS2's `tools/drools_test.pl`) | Firing sequences written by hand | 18 runs of 13 rule bases (the five of `drl/` and eight that each exercise one construct), cycle by cycle; and 11 checks of how the reader reads a construct (a field kept or left out, the warnings, `or`, `insertLogical`, `no-loop`, the attributes, values in Java) | 18 of 18 runs and 11 of 11 checks as expected | 8 December 2026 |
+
+The 18 rules of the five twins have these verdicts: 10 encoded; 3 approximated,
+because of their salience; and 5 left as residue, because their consequence is only a
+`System.out.println`. The comparison is of the final working memory, not of the
+firing sequence: Drools fired 11 activations in the fire example, among them the
+`println` rules that the twin does not have, and the steps of `honest_politician`
+differ as described in [Differences in meaning](#differences-in-meaning). None of the
+five rule bases depends on the order of firing.
+
+The hand-written firing sequences of the reader's tests are weaker than a run of
+Drools. The expected behaviour of the construct rule bases for `or`, `accumulate`,
+`insertLogical`, a `not` with a comparison, the rule attributes and values in Java
+was checked once against Drools 10, in September 2026, with valid-DRL versions of the
+same rules; the header of `attributes.drl` and `values.drl` says what Drools did.
+The five rule bases of `drl/` are not valid DRL, so their sequences were not checked
+against Drools; three of them were, in their valid form, as the `discount`,
+`insurance` and `shipping` twins.
+
+## The published twins
+
+The twins are in LPS2's `examples/migration/drools/`; **File ▸ Open example from
+server…** lists them as *drools twin: …*. Each folder holds the twin, its ledger,
+and in `sources/` the DRL, the Java classes if there are any, and the record of the
+Drools run (`<name>.drools.json`).
+
+| Folder | Source | What it shows |
+|---|---|---|
+| `fire_alarm/` | `fire/simple/Fire.drl` of the Drools examples, with its Java fact model and the steps of its Java driver (four rooms; fires start in two, then are put out) | Booleans as fluents of their own, the refraction condition, three `println` rules as residue, a dropped field, the driver as a scenario |
+| `honest_politician/` | `HonestPolitician.drl` of the Drools examples | `insertLogical` as an intensional fluent; salience; four politicians corrupted in one cycle |
+| `insurance/` | LPS2's rule base, as valid DRL | `modify` of a field |
+| `discount/` | LPS2's rule base, as valid DRL | Salience; the decision service, `discount_decision.le` |
+| `shipping/` | LPS2's rule base, as valid DRL | This guide's example |
+| `drl/` | Five rule bases written for LPS2's reader in simplified DRL, and `fire-alarm.wording` | LPS2's own reader; Drools does not accept these files |
+
+`Fire.drl`, `HonestPolitician.drl` and their Java classes are copied unchanged from
+the `drools-examples` module of Apache KIE, under the Apache License 2.0; the
+`NOTICE.txt` beside them gives their paths and repeats Apache KIE's attribution
+notices. The other rule bases were written for LPS2 and are under the Apache License
+2.0, as LPS2 is. `MAKING_OF.md` in the folder says who or what made each file.
 
 ## See also
 
-- In this documentation:
-  - [Integrations](index.md), and [PDDL and LPS](pddl.md). PDDL is the other file
-    type that LPS2 reads itself.
-  - [Introducing LPS2, §17 Drools](../overview/introducing-lps2.md#17-drools).
-  - [Using the editor: the menus](../guide/ide.md#the-menus) and
-    [Logical English](../guide/ide.md#logical-english).
-  - [Language reference: reactive rules](../reference/lps.md#6-reactive-rules),
-    [causal laws](../reference/lps.md#5-causal-laws) and
-    [intensional fluents](../reference/lps.md#8-intensional-fluents).
-  - [Logical English for LPS: causal laws](../reference/le-for-lps.md#34-when--then---causal-laws)
-    and [reactive rules](../reference/le-for-lps.md#35-if--then---reactive-rules).
-  - [Glossary](../reference/glossary.md).
-- In the Logical English editor:
-  - [Integrations of Logical English: opening another system's file](https://le2.logicalcontracts.com/docs/user/integrations/index#opening-another-systems-file)
-  - [Logical English for LPS](https://le2.logicalcontracts.com/docs/user/reference/lps-target)
-  - [Using the editor](https://le2.logicalcontracts.com/docs/user/guide/editor)
-- Drools:
-  - [Apache KIE (incubating), the project that makes Drools](https://kie.apache.org/)
-  - [DRL rule language reference](https://docs.drools.org/latest/drools-docs/drools/language-reference/index.html)
-  - [Source code](https://github.com/apache/incubator-kie-drools)
+- [Other systems and LPS](index.md) and [the Migration Gallery](gallery.md), with a
+  [video](https://www.youtube.com/watch?v=sdb3BJdb5jE) of a Drools twin
+- [Logical English for LPS](../reference/le-for-lps.md):
+  [causal laws](../reference/le-for-lps.md#34-when--then---causal-laws),
+  [reactive rules](../reference/le-for-lps.md#35-if--then---reactive-rules),
+  [intensional fluents](../reference/le-for-lps.md#36-intensional-fluents-and-composite-events);
+  the [LPS language reference](../reference/lps.md); the [glossary](../reference/glossary.md)
+- [Using the editor: the menus](../guide/ide.md#the-menus) and
+  [Asking why](../guide/ide.md#asking-why)
+- [Logical English for LPS, in LE2's documentation](https://le2.logicalcontracts.com/docs/user/reference/lps-target)
+- Drools: the [DRL language reference](https://docs.drools.org/latest/drools-docs/drools/language-reference/index.html),
+  [Apache KIE (incubating)](https://kie.apache.org/), and the
+  [source code](https://github.com/apache/incubator-kie-drools)
