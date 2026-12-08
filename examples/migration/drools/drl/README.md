@@ -12,8 +12,8 @@ changes read in English.
 
 The reader of DRL files is part of this repository (`src/syntax/lps_drools.pl`),
 and it is open source. `tools/drools_test.pl` checks what each of these files
-fires. On the hosted server, sign in before you open a DRL file; the sign-in is
-free.
+fires. On the hosted server, sign in before you open a DRL file: the sign-in lets the
+server count its usage limits per account.
 
 ## Start here
 - [Fire alarm](fire-alarm.drl): sprinklers and an alarm that follow fires.
