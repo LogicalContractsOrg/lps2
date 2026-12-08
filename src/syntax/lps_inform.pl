@@ -261,6 +261,7 @@ quoted_text(Text) :-
 assertion(Text) :- description_of(Text), !.
 assertion(Text) :- kind_declaration(Text), !.
 assertion(Text) :- matching_key(Text), !.
+assertion(Text) :- through_sentence(Text), !.
 assertion(Text) :- there_is(Text), !.
 assertion(Text) :- map_sentence(Text), !.
 assertion(Text) :- contains_sentence(Text), !.
@@ -298,6 +299,14 @@ matching_key(Text) :-
 	get_dict(1, Sub, L0), get_dict(2, Sub, K0),
 	object_name(L0, L), object_name(K0, K),
 	add(key(L, K)), ensure_thing(K).
+
+%	Through it is the Flat Landing.  Through the blue door is the Flat Landing.
+%	The far side of a door given on one side only (a one-sided door).
+through_sentence(Text) :-
+	re_matchsub("^Through (?:the )?(.+?) (?:is|are) (?:the )?(.+?)\\.?$", Text, Sub, [caseless(true)]),
+	get_dict(1, Sub, D0), get_dict(2, Sub, R0),
+	object_name(D0, Door), object_name(R0, To),
+	ensure_room(To), add(door_through(Door, To)).
 
 %	There is a room called X.  There is a room.
 there_is(Text) :-
@@ -461,7 +470,14 @@ property_sentence(Text) :-
 	get_dict(1, Sub, Subj0), get_dict(2, Sub, PropsS),
 	prop_words(PropsS, Props), Props \== [],
 	subject_list(Subj0, Subjs),
-	forall(member(S, Subjs), ( ensure_thing(S), forall(member(P, Props), add(prop(S, P))) )).
+	forall(member(S, Subjs), ( ensure_thing(S), forall(member(P, Props), set_prop(S, P)) )).
+
+%	A property stated of one object replaces the one it contradicts, which
+%	its kind may have given: `The jewel box is open.` after `A box is a kind
+%	of container which is closed`.
+set_prop(S, P) :-
+	forall(( negated(P, N) ; negated(N, P) ), retractall(w(prop(S, N)))),
+	add(prop(S, P)).
 
 %	--- pieces
 
@@ -688,11 +704,12 @@ door_link(Door, Dir, From, To) :-
 	w(door_side(Door, From, Back)), opposite(Back, Dir),
 	w(door_side(Door, To, _)), To \== From, !.
 door_link(Door, Dir, From, To) :-
-	%  Only one side stated: the far side is unknown; a room called
-	%  `beyond_<door>` stands for it.
+	%  Only one side stated (a one-sided door): the far side is the room
+	%  of `Through it is X`, or, if the source names none, a room called
+	%  `beyond_<door>`.
 	w(door_side(Door, From, Back)), opposite(Back, Dir),
 	\+ ( w(door_side(Door, Other, _)), Other \== From ),
-	atom_concat(beyond_, Door, To).
+	( w(door_through(Door, To)) -> true ; atom_concat(beyond_, Door, To) ).
 
 %	Properties that are fluents of the library, stated in `initially`.
 state_prop(closed). state_prop(locked). state_prop(open). state_prop(unlocked).
