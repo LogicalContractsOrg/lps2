@@ -1,212 +1,208 @@
 # Glossary
 
-*Kind: reference · Audience: users · Status: current (2026-09-29)*
+*Kind: reference · Audience: readers of the LPS2 documents · Status: current (checked 2026-12-08)*
 
-This glossary contains each term of the LPS2 documents that is not ordinary
-English. The terms are in groups by subject, not in alphabetical order. The
-reason is that the terms in a group explain each other. An alphabetical index is
-at the end.
+This glossary defines each term of the LPS2 documents that is not ordinary
+English. The terms are grouped by subject rather than in alphabetical order,
+because the terms of a group explain each other; an alphabetical index is at the
+end.
 
 ---
 
 ## The language
 
-**LPS** — Logic Production System. LPS is the language of Kowalski and Sadri. An
-LPS program says what is true at which time, and what occurs from one time to a
-different time. It also says what must be true and what must not be true.
+**LPS** — Logic Production System, the language of Robert Kowalski and Fariba
+Sadri. An LPS program says what is true at which time, what happens from one
+time to the next, what must be made true and what must never be true.
 
-**LPS1** — in these documents, LPS1 is the earlier implementation of LPS. The
-work on LPS1 started in 2015. LPS1 is kept here in `legacy_lps1/`. **LPS2** is
-this implementation.
+**LPS1** — in these documents, the earlier implementation of LPS, begun in
+2015 and kept here in `legacy_lps1/`. **LPS2** is this implementation.
 
-**Fluent** — a fact that is true during an interval of time. A fluent can start
-to be true and can stop being true. You write a fluent as `light(on)`. You ask
-about a fluent with `light(on) at T`.
+**Fluent** — a fact that is true during an interval of time: it starts to be
+true and can stop being true. You write a fluent as `light(on)`, and ask about it
+with `light(on) at T`.
 
 **Extensional fluent** — a fluent that the engine stores. An extensional fluent
 is true because something started it and nothing stopped it after that.
 
 **Intensional fluent** — a fluent that the engine calculates from the state each
-time that you ask about it. The engine does not store an intensional fluent. An
-intensional fluent never starts and never stops.
+time you ask about it. The engine does not store it, so it never starts and never
+stops.
 
-**External fluent** — a fluent that the engine finds with a call to an ordinary
-Prolog predicate. The engine does not look in the state for an external fluent.
+**External fluent** — a fluent that the engine finds by calling an ordinary
+Prolog predicate, without looking in the state.
 
-**Event** — something that occurs from one instant to a different instant. An
-event comes from outside the program.
+**Event** — something that happens from one instant to the next and comes from
+outside the program.
 
-**Action** — something that occurs from one instant to a different instant. The
-program itself selects to do an action.
+**Action** — something that happens from one instant to the next because the
+program itself chose to do it.
 
-**Composite event** — an event that is a sequence of other events. Thus one name
-refers to many occurrences. A composite event is the equivalent in the language
-of a subroutine. A subroutine is a part of a program that has a name, and the
-other parts of the program can use the subroutine by that name.
+**Composite event** — an event that is a sequence of other events, so that one
+name stands for many occurrences. It is LPS's equivalent of a subroutine: a
+named part of a program that other parts use by its name.
 
-**Causal law** — a sentence that says which fluents an event starts and which
-fluents the event stops. You write a causal law with `initiates`, `terminates`
-or `updates`.
+**Causal law** — a sentence that says which fluents an event starts and which it
+stops. You write it with `initiates`, `terminates` or `updates`.
 
-**Reactive rule** — a sentence with the form *if this is true and this occurs,
-then make that true*. The conclusion of the rule is a goal that stays. The
-conclusion is not a trigger that operates one time only. The engine continues
-to try to make the goal true until the goal succeeds or becomes impossible.
+**Reactive rule** — a sentence of the form *if this is true and this happens,
+then make that true*. Its conclusion is a goal that stays, not a trigger that
+fires once: the engine keeps trying to make the goal true until it succeeds or
+becomes impossible.
 
-**Integrity constraint**, **denial**, **`false` sentence** — three names for
-the same thing. Such a sentence says that a combination of conditions must never
-occur. Sometimes the sentence refers to an action. Then the sentence prevents
-that action, and the other name of the sentence is **precondition**.
+**Integrity constraint**, **denial**, **`false` sentence** — three names for a
+sentence that says that a combination of conditions must never hold. When the
+combination includes an action, the sentence prevents that action, and it is
+also called a **precondition**.
 
-**Timeless clause** — an ordinary Prolog clause in an LPS program. A timeless
-clause has no relation to time. A timeless clause says what something *means*.
-It does not say what occurs.
+**Timeless clause** — an ordinary Prolog clause in an LPS program. It has no
+relation to time: it says what something *means*, not what happens.
 
-**Observation** — an event that comes into the program from outside. The program
-can contain the event in a script, with `observe`. Alternatively, a program can
-send the event to a running session through the network.
+**Observation** — an event that comes into the program from outside, either
+from a script in the program itself (`observe`) or sent through the network to a
+running session.
 
-**Scenario** — the observations that a program writes for itself in a script.
-These observations are the events, with their times, that a run receives. In
-Logical English, a scenario is `scenario one is:` followed by events with times.
-In the written form, a scenario is a set of `observe` facts.
+**Scenario** — the observations that a program writes for itself in a script:
+the events, with their times, that a run receives. In Logical English a scenario
+is `scenario one is:` followed by events with times; in the written form it is a
+set of `observe` facts.
 
-**Refused** — the term for an observed event, or a *call*, that a precondition
-stopped. The conditions of the precondition were true in the state when the
-event came in. Thus the event did not occur. The other events that were
-observed for that cycle also did not occur. The engine records the refusal:
-`why_not` gives the answer `refused_by_constraint`, and the timeline shows the
-event with a line through it. In a program that is a model of a contract, a
-refused call is a call that reverts. Documents also use the word with its
-ordinary meaning, about a translation that the system does not make. Examples
-are a Logical English document with no LPS meaning, and a program with no
-Solidity translation. The word also refers to an event that the system
-discards because its channel cannot carry it.
+**Refused** — said of an observed event, or a *call*, that a precondition
+stopped because its conditions were true in the state when the event came in.
+The event did not happen, and neither did the other events observed for that
+cycle. The engine records the refusal: `why_not` answers
+`refused_by_constraint`, and the timeline shows the event struck through. In a
+model of a contract, a refused call is a call that reverts. The documents also
+use the word in its ordinary meaning, for a translation that the system does not
+make (a Logical English document with no LPS meaning, a program with no
+Solidity translation), and for an event that a session discards because its
+channel cannot carry it.
 
 **Default** — the value of a fluent for a key that has no stored value. You
-declare a default with `defaults([balance(_, 0)])`, or with `; 0 by default` in
-Logical English. The engine never stores the default. The default is an LPS2
-declaration, and LPS1 does not have it.
+declare it with `defaults([balance(_, 0)])`, or with `; 0 by default` in Logical
+English. The engine never stores a default; the declaration is new in LPS2, and
+LPS1 does not have it.
 
 **State** — the set of fluents that are true at one instant.
 
-**Cycle** — one turn of the loop of the engine. In each cycle the engine does
-these steps. It takes in the events and applies their effects. It starts the
-rules whose conditions are now true. It works on each goal, and it starts with
-the goals from earlier cycles. It selects the actions that no constraint
-prevents, and it delays the other actions. An action that the engine selects in
-cycle T occurs from T to T+1. The order of the steps is in
+**Cycle** — one turn of the engine's loop. In each cycle the engine takes in the
+events and applies their effects, starts the rules whose conditions are now
+true, works on each goal (the goals from earlier cycles first), and selects the
+actions that no constraint prevents, delaying the others. An action selected in
+cycle T happens from T to T+1. The order of the steps is in
 [`lps.md` §13a](lps.md#13a-how-a-program-runs-step-by-step).
 
-**Rule instance** — one way in which the antecedent of a reactive rule is true.
-The antecedent is the "if" part of the rule. For example, take the rule
-`if waiting(P) at T then …`, with two persons waiting. This rule has two rule
-instances in that cycle, and each rule instance makes its own goal.
+**Rule instance** — one way in which the antecedent (the "if" part) of a
+reactive rule is true. With two persons waiting, the rule
+`if waiting(P) at T then …` has two rule instances in that cycle, and each makes
+its own goal.
 
-**Goal** — something that the engine must make true. A goal is the consequent of
-a rule instance, with the values that the antecedent found. The consequent is
-the "then" part of the rule. The engine keeps a goal from cycle to cycle until
-the goal is true or fails. The engine keeps the goal also when the antecedent
-of the rule stops being true. The engine works on the goals from earlier cycles
-before the goals that it made in the current cycle.
+**Goal** — something that the engine must make true: the consequent (the "then"
+part) of a rule instance, with the values that the antecedent found. The engine
+keeps a goal from cycle to cycle until it is true or fails, even if the
+antecedent stops being true, and works on the goals of earlier cycles before
+those it made in the current one.
 
-**Waiting goal** — a goal that cannot continue in this cycle. There are three
-possible causes. The next condition of the goal is not true yet. Or the next
-action of the goal starts later. Or a constraint prevents the next action now,
-and the times of the goal let the action occur in a later cycle. The engine
-tries a waiting goal again in each cycle. A goal that is still waiting at the
-end of the run is not an error.
+**Waiting goal** — a goal that cannot continue in this cycle, because its next
+condition is not true yet, because its next action starts later, or because a
+constraint prevents the next action now and the goal's times let it happen in a
+later cycle. The engine tries a waiting goal again in each cycle. A goal that is
+still waiting at the end of the run is not an error.
 
 **Choosing an action** (developers say *committing*) — the moment when the
-engine decides that an action will occur from this cycle to the next cycle. The
-engine selects an action immediately when the times of the action let it. The
-exception is when a precondition prevents the action. The precondition uses
-the state, the observed events, and the actions that the engine selected
-before for the same step.
+engine fixes that an action will happen from this cycle to the next. The engine
+chooses an action as soon as the action's times allow it, unless a precondition
+prevents it; the precondition looks at the state, the observed events, and the
+actions already chosen for the same step.
 
-**Failure** (of a run) — the end of a run where the engine could not make a
-goal true any more. A reactive rule made the goal. There are three possible
-causes. The action of the goal had a fixed time, and a constraint prevented it.
-Or the deadline of the goal passed. Or each method to make the goal true
-failed. The editor and the command line show `failure`.
+**Failure** (of a run) — the end of a run in which the engine could no longer
+make true a goal that a reactive rule made: the goal's action had a fixed time
+and a constraint prevented it, or the goal's deadline passed, or every way of
+making the goal true failed. The editor and the command line show `failure`.
 
 **Instant**, **time** — a cycle number. Time in LPS is 1, 2, 3, and so on.
 
-**Trace** — the record of a run. The trace shows which fluents were true in
-which cycles and which events occurred. It also shows which composite events
-the engine found.
+**Trace** — the record of a run: which fluents were true in which cycles, which
+events happened, and which composite events the engine found.
 
 ---
 
 ## Ways of writing an LPS program
 
-**Written form** — the text that you type into a `.lps` file or a `.pl` file.
-Other documents sometimes use the names *external syntax* or *surface syntax*.
-Such a file is a Prolog file. The system reads the file with the LPS operators
-available.
+**Written form** — the text that you type into a `.lps` or `.pl` file, which
+other documents call the *external syntax* or *surface syntax*. Such a file is a
+Prolog file, which the system reads with the LPS operators declared.
 
-**Internal form** — the form into which the system changes the written form
-before the engine runs the program. Other documents sometimes use the name
-*internal syntax*. The internal form is a set of Prolog facts: `reactive_rule/2`,
-`initiated/3`, `l_events/2`, `l_int/2`,
-`l_timeless/2` and others. The names of files that contain the internal form end
-in `_.P` or `.lpsw`.
+**Internal form** — the form into which the system turns the written form before
+the engine runs the program; other documents call it the *internal syntax*. It is
+a set of Prolog facts (`reactive_rule/2`, `initiated/3`, `l_events/2`,
+`l_int/2`, `l_timeless/2` and others), and files that hold it end in `_.P` or
+`.lpsw`.
 
-**Translator** — the program that changes the written form into the internal
-form. The translator of LPS1 has the name `psyntax`. The translator of LPS2 is
-in `src/syntax/`.
+**Translator** — the program that turns the written form into the internal form.
+LPS1's translator is called `psyntax`; LPS2's is in `src/syntax/`. The translators
+of other systems are described under **Door** and **Twin**.
 
-**Logical English** — a controlled English notation. "Controlled" means that
-the English uses only a fixed set of sentence patterns. A different project
-makes Logical English. The system can change Logical English into the same
-internal form. The names of Logical English files end in `.le`. **LE2** is the
-implementation of Logical English that LPS2 communicates with.
+**Logical English** — a controlled English notation: English restricted to a
+fixed set of sentence patterns. It is developed in a separate project, and LPS2
+turns it into the same internal form. Logical English files end in `.le`.
+**LE2** (Logical English 2) is the implementation of Logical English that LPS2
+works with.
 
-**PDDL** — the Planning Domain Definition Language. The international planning
-competitions use PDDL. LPS2 can translate PDDL and run it.
+**PDDL** — the Planning Domain Definition Language of the international planning
+competitions. LPS2 can translate PDDL and run it.
 
 **Drools** — a rule engine for business rules, of the Apache KIE (incubating)
-project. Its rule language is DRL. LPS2 can translate a part of DRL.
+project. LPS2 can translate a part of its rule language, DRL.
 
-**Door** — a way in for a program that is in a different notation. Examples are
-a PDDL domain and problem, or a Drools rule file. When you open such a program,
-LPS2 translates it into the internal form. Then the program runs like each
-other program, and the engine explains it in the same way.
-`examples/planning/` contains the PDDL examples and `examples/migration/drools/drl/` contains the Drools examples.
+**Door** — a way in for a program written in another notation, such as a PDDL
+domain and problem or a Drools rule file. When you open such a program, LPS2
+translates it into the internal form, and it then runs, and is explained, like
+any other program. The PDDL examples are in `examples/planning/` and the Drools
+examples in `examples/migration/drools/drl/`.
 
-**Companion file** — the `.lps` file with the same name, next to a `.le`
-document (for example `badlight.le` and `badlight.lps`). The two files are one
-program. The system translates them together, and the `.le` document first. The
-companion file contains the parts that are not English: `display/2` clauses and
-Prolog helpers.
+**Companion file** — the `.lps` file of the same name next to a `.le` document
+(for example `badlight.le` and `badlight.lps`). The two files are one program,
+translated together with the `.le` document first; the companion file holds the
+parts that are not English, such as `display/2` clauses and Prolog helpers.
 
-**LE2 ↔ LPS2 interface** — the written agreement between the two projects. The
-agreement says what goes from one project to the other: text in the internal
-form, and a list that says which sentence each term came from. The agreement has
-a version number. Version 3 added
-`defaults/1`. The agreement is in
+**LE2 ↔ LPS2 interface** — the written agreement between the two projects about
+what passes from one to the other: text in the internal form, and a list that
+says which sentence each term came from. The agreement has a version number
+(version 3 added `defaults/1`) and is in
 [`docs/dev/le-lps-interface.md`](../../dev/le-lps-interface.md).
 
-**Twin**, or **migration twin** — a program of a different system, written again
-as a Logical English for LPS program. Examples are a Solidity contract, a Daml
-template, and a set of Drools rules. One of the translators of Logical English
-writes the twin. Thus the program runs here, and the engine can explain it
-here. These translators are open source, in the `migration/` folder of the
-Logical English 2 repository. The twins are in `examples/migration/`, in one
-directory for each source system. Each directory contains, in `sources/`, the
-original programs that the translator used.
+**Twin**, or **migration twin** — a program of another system (a Solidity
+contract, a Daml template, a set of Drools rules) written again as a Logical
+English for LPS program by one of LE2's translators, so that it runs, and is
+explained, here. LPS2's twins are in `examples/migration/`, one folder for each
+source system, with the originals in `sources/`. Defined in full in
+[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet).
+
+**Ledger** — the record of a translation, kept beside a twin as
+`<name>.ledger.md`: one row for each element of the source, with its verdict
+(*encoded*, *approximated* or *residue*). See
+[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet).
+
+**Residue block** — the place in a twin where an element of the source that was
+not translated is kept, word for word, as comments between `% RESIDUE` lines.
+See [the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet).
+
+**Pending expected answer** — an expected result of a source test that a twin
+does not check yet, kept in its scenario as a comment with the reason, and
+counted neither as an agreement nor as a difference. See
+[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet).
 
 **Legal view** — a timeless Logical English program that the system calculates
-from a Logical English for LPS document and from its run. The legal view has one
-rule for each action. That rule says who can do that action, and when. The legal
-view also has one rule for each causal law. That rule says what the law
-changes. The legal view also has a scenario for the state before each call of
-the scenario of the document. The editor of LE2 answers the questions of the
-view, not this engine. In the editor, select *View ▸ Legal view*.
+from a Logical English for LPS document and from its run. It has one rule for
+each action, saying who may do it and when; one rule for each causal law, saying
+what the law changes; and a scenario for the state before each call of the
+document's scenario. LE2's editor answers its queries, not this engine. In the
+editor, select **View ▸ Legal view: who may do what (Logical English)**.
 
-**Interactive fiction** — a text adventure. A text adventure is a world that
-receives a typed command at each turn. On LPS, a work of interactive fiction is
-a Logical English program that includes the library in `examples/if/`.
+**Interactive fiction** — a text adventure: a world that receives a typed
+command at each turn. On LPS, a work of interactive fiction is a Logical English
+program that includes the library in `examples/if/`.
 
 **Story** — a Logical English document that includes the interactive-fiction
 library (`includes these resources: world`). You can play a story.
@@ -216,37 +212,34 @@ library (`includes these resources: world`). You can play a story.
 ## Checking that LPS2 behaves like LPS1
 
 **Recorded run** — a file that records what LPS1 did on one program, cycle by
-cycle. Other documents call a recorded run a **golden** or a **golden trace**.
-There are 108 such files, and their names end in `.lpst`.
+cycle; other documents call it a **golden** or a **golden trace**. The
+conformance corpus has 108 of them, in `legacy_lps1/`, and their names end in
+`.lpst`.
 
-**Reproduces exactly** — this term means these conditions. LPS2 makes the same
-fluents, events and composite events as the recorded run. They occur in the same
-cycles, and the same terms describe them. Only the names of variables can be
-different. The order in a cycle is not important. Each other difference is
-important.
+**Reproduces exactly** — said of LPS2 when it makes the same fluents, events and
+composite events as the recorded run, in the same cycles and described by the
+same terms. Only the names of variables and the order within a cycle may
+differ; any other difference counts.
 
-**Trace equivalence** — the property that the previous entry describes. Trace
-equivalence is less strong than a proof that the two engines have the same
-meaning. But trace equivalence is much stronger than a check that the examples
-still give sensible answers.
+**Trace equivalence** — the property that the previous entry describes. It is
+weaker than a proof that the two engines mean the same thing, but much stronger
+than a check that the examples still give sensible answers.
 
-**Out-of-date recording** — a recorded run that was made before the last change
-to the behaviour of LPS1. Thus LPS1 also does not give the same result as the
-recording now. Other documents call it a **stale golden**. Nine of the 108
-recordings are out of date. `conformance/adjudicated.pl` gives the documentation
-for each of them separately.
+**Out-of-date recording** — a recorded run made before the last change to LPS1's
+behaviour, so that LPS1 itself no longer gives the same result; other documents
+call it a **stale golden**. Nine of the 108 recordings are out of date, and
+`conformance/adjudicated.pl` gives the reason for each.
 
-**Running the engines side by side** (`--engine cross`) — run LPS1 and LPS2 on
-the same program, and compare the results of the two engines with each other,
-not with the recording. When a recording is older than the behaviour that it
-recorded, only this direct comparison of the engines has a meaning.
+**Running the engines side by side** (`--engine cross`) — running LPS1 and LPS2
+on the same program and comparing their results with each other rather than with
+the recording. When a recording is out of date, only this direct comparison
+means anything.
 
-**Perturbation** — a change, made on purpose, to something that must not change
-the result. There are three perturbations. One reverses the order of the
-clauses. One reverses the initial state. One reverses the order in which the
-engine takes goals from its queue. The harness runs each test with each
-perturbation. Possibly the answer of a program depends on an accident. Then one
-of the perturbations finds that accident.
+**Perturbation** — a deliberate change to something that must not change the
+result. There are three: reversing the order of the clauses, reversing the
+initial state, and reversing the order in which the engine takes goals from its
+queue. The harness runs each test under each perturbation, so that an answer
+that depends on an accident is found.
 
 **The harness** — the program in `conformance/` that runs all of these checks.
 
@@ -254,10 +247,9 @@ of the perturbations finds that accident.
 
 ## How this implementation is organised
 
-**`src/core/`** — the engine. Nothing in the engine can use threads (many
-things that run at the same time), network connections, the clock, files,
-random values, or code in the C language. `tools/lint_core.pl` makes sure that
-nothing in the engine uses these things.
+**`src/core/`** — the engine. Nothing in it may use threads (several things
+running at the same time), network connections, the clock, files, random values
+or code in the C language, and `tools/lint_core.pl` checks that nothing does.
 
 **`src/syntax/`** — the translation between the written forms and the internal
 form.
@@ -265,128 +257,119 @@ form.
 **`src/edges/`** — all the parts that communicate with the outside world: files,
 the command line, HTTP, language models, and sessions that run continuously.
 
-**Session** — one run of one program. A session is an ordinary Prolog term, and
-nothing changes it. Because nothing changes a session, a copy of a session is
-one step. The cost of a copy is the same for each size of session. Thus it is
-cheap to ask "what will occur if".
+**Session** — one run of one program. A session is an ordinary Prolog term that
+nothing changes, so copying it is one step whatever its size, which makes it
+cheap to ask "what will happen if".
 
-**Milestone**, written **M0** to **M19** — a work item with a number in the
-development plan, `docs/project/plan-of-record.md`. The numbers are in comments in the
-source and in the plan. The numbers are only a filing system.
+**Milestone**, written **M0** to **M20** — a numbered work item of the
+development plan, `docs/project/plan-of-record.md`. The numbers appear in
+comments in the source and in the plan, and are only a filing system.
 
-**§I.3**, **§II.4**, and similar — a section of the same plan. The Roman numeral
-comes first, then the section number.
+**§I.3**, **§II.4**, and similar — a section of the same plan: the part's Roman
+numeral, then the section number.
 
 ---
 
 ## Running and drawing
 
-**Continuously running session** — a run that does not stop at `maxTime`. It
+**Continuously running session** — a run that does not stop at `maxTime`, but
 does its cycles in real time and accepts events while it runs. Other documents
 call it a **perpetual session** or a **live session**. You start it with
-`./lps live` or from the *Live* panel of the editor.
+`./lps live` or from the editor's *Live* panel.
 
 **Channel** — a name for the events that come into a continuously running
-session. A channel has a list of the event predicates that it can carry. The
-session discards an event that is not on the list of its channel, and it tells
-you about the discarded event.
+session, with a list of the event predicates that it can carry. The session
+discards an event that is not on its channel's list, and says so.
 
 **Fork** — a copy of a session that runs forward separately from the original.
-Nothing changes a session. Thus the cost of a fork is the same for each size of
-session.
+Because nothing changes a session, a fork costs the same whatever the session's
+size.
 
-**Play** — run a story as a game, with `./lps play` or with the *Play* panel of
-the editor. The engine compares the text that you type with the command
-templates of the story. *why* asks the engine why the last turn had its result.
-You can fork a game. *diff* tells you what occurred in one game and not in the
-other game.
+**Play** — running a story as a game, with `./lps play` or the editor's *Play*
+panel. The engine matches what you type against the story's command templates.
+*why* asks why the last turn had its result; you can fork a game, and *diff*
+shows what happened in one game and not in the other.
 
-**`display/2`** — the declaration where a program says how the system must draw
-its fluents and events. `display3d/2` is the same idea in three dimensions.
+**`display/2`** — the declaration in which a program says how its fluents and
+events are drawn. `display3d/2` is the same idea in three dimensions.
 
-**Timeline** — the diagram that shows which fluents were true in which cycles,
-and which events and actions occurred. The diagram shows a fluent as a horizontal
-bar. The diagram shows an event as an amber dot and an action as a green dot, in
-two different rows.
+**Timeline** — the diagram of which fluents were true in which cycles and which
+events and actions happened. A fluent is a horizontal bar; an event is an amber
+dot and an action a green dot, each in its own row.
 
 **State-transition diagram** — the diagram of the states that a program went
 through, and of the events that moved the program from one state to the next.
 The editor shows it as **Automaton**. LPS1 made the same picture with `godfa/1`.
 
-**Explanation** — the answer to *why did this occur* or *why did this not
-occur*. The engine makes the explanation from the record that it keeps of how it
-found each conclusion.
+**Explanation** — the answer to *why did this happen* or *why did this not
+happen*, which the engine builds from its record of how it reached each
+conclusion.
 
 ---
 
 ## Software terms used in these documents
 
-**Monaco** — the software that gives the text editor in the browser. Visual
-Studio Code uses the same software.
+**Monaco** — the text editor in the browser, the same software that Visual Studio
+Code uses.
 
 **Konva** — the software library that draws the two-dimensional animation.
 
 **three.js** — the software library that draws the three-dimensional animation.
 
-**esbuild** — the tool that collects the source files of the editor into a small
-number of files. The server sends these files to the browser.
+**esbuild** — the tool that bundles the editor's source files into the few files
+that the server sends to the browser.
 
-**WebAssembly**, abbreviated **WASM** — a form for a program that lets the
-program run in a browser. The engine of LPS2 is compiled into WebAssembly. Thus
-a program can run with no server.
+**WebAssembly**, abbreviated **WASM** — a form of program that runs in a browser.
+LPS2's engine is compiled into WebAssembly, so a program can run with no
+server.
 
-**Deploy as WASM** — the menu item *Misc ▸ Deploy as WASM* of the editor. It
-makes one HTML page that contains all that it needs. HTML is the language of
-web pages. The other names of the page are the **WASM bundle** and the
-**standalone page**. The page contains the program and the sources of the
-engine. The page runs the program in a browser and shows its trace, with no
-LPS2 server. The page gets the WebAssembly runtime of SWI-Prolog from the same
-location as the page itself. The runtime is the software that runs Prolog in a
-browser. The page contains only the engine and the translator of the written
-form. It has no live sessions, no assistant and no Logical English.
+**Deploy as WASM** — the editor's menu item **Misc ▸ Deploy as WASM…**, which
+makes one self-contained web page, also called the **WASM bundle** or the
+**standalone page**. The page holds the program and the engine's sources, and
+runs the program in a browser and shows its trace with no LPS2 server. It loads
+SWI-Prolog's WebAssembly runtime (the software that runs Prolog in a browser)
+from the place it was itself loaded from. It contains only the engine and the
+translator of the written form: no live sessions, no assistant and no Logical
+English.
 
-**Deploy as Solidity** — the menu item *Misc ▸ Deploy as Solidity* of the
-editor, and the command `./lps solidity`. It writes the program as a Solidity
-smart contract. The fluents become state, the actions become functions, and the
-preconditions become reverts. Then it opens the contract in **Remix IDE**.
-Remix IDE is a public IDE for Solidity, and it runs in a browser. IDE
-means integrated development environment: an editor and its tools together. In
-Remix IDE you can put the contract on a test chain. Some programs have no
-direct translation, for example a program with a reactive rule, with planning,
-or with its own Prolog. The system refuses such a program and gives the
-reasons. It does not make an approximate translation.
+**Deploy as Solidity** — the editor's menu item **Misc ▸ Deploy as Solidity…**,
+and the command `./lps solidity`, which write the program as a Solidity smart
+contract: the fluents become state, the actions functions, and the preconditions
+reverts. The editor can then open the contract in **Remix IDE**, a public
+integrated development environment (IDE: an editor and its tools together) for
+Solidity that runs in a browser, where you can put the contract on a test chain.
+A program with no direct translation, for example one with a reactive rule,
+with planning or with its own Prolog, is refused with the reasons; no
+approximate translation is made.
 
-**Export to another system** — the menu item *Misc ▸ Export to another system*
-of the editor. It writes a Logical English document in the format of a
-different system. One of the exporters of the Logical English installation
-does the work.
+**Export to another system** — the editor's menu item **Misc ▸ Export to another
+system…**, which writes a Logical English document in another system's format,
+using one of the exporters of the LE2 installation.
 
-**Sandbox** — the check that a server does on the Prolog in a program that it
-receives. The sandbox refuses each part of that Prolog that can get access to
-the computer. The sandbox is on by default on the server, and off on the command
-line.
+**Sandbox** — the check that a server makes on the Prolog in a program it
+receives, refusing any part of that Prolog that could reach the computer. It is
+on by default on the server and off on the command line.
 
-**Container image** — a packaged copy of the full system, with SWI-Prolog. You
-can run a container image on a different computer, and you do not have to
-install anything.
+**Container image** — a packaged copy of the full system, with SWI-Prolog, that
+you can run on another computer without installing anything.
 
-**Endpoint** — one web address that accepts requests. LPS2 has one endpoint,
-`POST /lpsapi`. Each operation is a field in the request, not a separate
-address.
+**Endpoint** — a web address that accepts requests. Every operation of the
+editor goes to one endpoint, `POST /lpsapi`, and names the operation in a field
+of the request rather than at an address of its own. Language-model clients that
+use the Model Context Protocol (MCP) have a second endpoint, `/mcp`.
 
-**Assistant** — the panel of the editor where a language model answers
-questions about the program. The language model can also change the program. It
-uses the operations of the editor as its tools.
+**Assistant** — the editor's panel where a language model answers questions
+about the program and can also change it, using the editor's operations as its
+tools.
 
 **Language model**, sometimes **LLM** (large language model) — a system, such as
-Claude or GPT, that makes text as a response to text. LPS2 uses a language model
-only where you can recover from a mistake. These uses are: answers to questions
-about a program, the translation of an English sentence into an event term, and
-proposals about how to draw a program.
+Claude or GPT, that writes text in response to text. LPS2 uses one only where you
+can recover from its mistakes: to answer questions about a program, to translate
+an English sentence into an event term, and to propose how to draw a program.
 
-**Token** — the unit that a language model uses to measure text. A token is
-approximately three-quarters of a word. The **context window** of a model is the
-number of tokens that it can receive at one time.
+**Token** — the unit in which a language model measures text, about
+three-quarters of a word. A model's **context window** is the number of tokens it
+can receive at one time.
 
 ---
 
@@ -399,10 +382,10 @@ session · Cycle · Default · Denial · Deploy as Solidity · Deploy as WASM ·
 to another system · Extensional fluent · External fluent · `false` sentence · Failure ·
 Fluent · Fork · Goal · Golden · Harness · Instant · Integrity constraint · Intensional
 fluent · Interactive fiction · Internal form · Konva · Language model · LE2 ·
-LE2 ↔ LPS2 interface · Legal view · Live session · Logical English · LPS · LPS1
-· LPS2 · Migration twin · Milestone · Monaco · Observation · PDDL · Perpetual
-session · Perturbation · Play · Precondition · Reactive rule · Recorded run ·
-Refused · Remix IDE · Rule instance · Sandbox · Scenario · Session · Stale golden · Standalone page · State ·
+LE2 ↔ LPS2 interface · Ledger · Legal view · Live session · Logical English · LPS · LPS1
+· LPS2 · Migration twin · Milestone · Monaco · Observation · PDDL · Pending expected
+answer · Perpetual session · Perturbation · Play · Precondition · Reactive rule · Recorded run ·
+Refused · Remix IDE · Residue block · Rule instance · Sandbox · Scenario · Session · Stale golden · Standalone page · State ·
 State-transition diagram · Story · three.js · Time · Timeless clause · Timeline
 · Token · Trace · Trace equivalence · Translator · Twin · Waiting goal · WASM · WASM bundle ·
 WebAssembly · Written form
