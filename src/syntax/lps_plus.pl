@@ -121,7 +121,7 @@ lps_plus_message(Which, Message) :-
 	loaded_part(Which), !,
 	( lps_plus_part(Which, _, _, Door) -> true ; Door = Which ),
 	format(atom(Message),
-	       '~w is free, for visitors who have signed in: sign in (top right).',
+	       '~w is available to visitors who have signed in: sign in (top right).',
 	       [Door]).
 lps_plus_message(Which, Message) :-
 	( lps_plus_part(Which, File, _, Door) -> true ; File = '', Door = Which ),
