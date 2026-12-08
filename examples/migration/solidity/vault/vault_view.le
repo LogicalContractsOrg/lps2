@@ -1,4 +1,4 @@
-% The E12 convention in a legal-readable view: an external value the
+% The external-value convention in a legal-readable view: an external value the
 % contract reads (a price feed) is an ASSUMABLE template. With the price
 % stated (by whom: the trailer says) the view answers outright; without it,
 % it answers conditionally, naming the price it would need — the question a

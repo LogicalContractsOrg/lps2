@@ -1,6 +1,6 @@
-% The E12 convention, worked: the residue of vault.le (the `borrow` function,
-% which calls an external price feed) filled in by the convention of
-% the design notes roadmap.md §7.1 and E12 — no new syntax.
+% The external-value convention, worked: the residue of vault.le (the `borrow`
+% function, which calls an external price feed) filled in by hand, with the
+% price as a fluent that an event of the environment sets — no new syntax.
 %
 % In the TWIN (LE for LPS), a value an external contract supplies is state
 % the environment changes: a fluent, set by an EVENT the twin observes (the
@@ -10,7 +10,7 @@
 % function is a residue block.
 %
 % How the files relate. This program extends vault.le, the translated twin
-% (`extends`, docs/le_lps_surface.md §1.1): its declarations and deposit laws
+% (`extends`, docs/user/reference/le-for-lps.md): its declarations and deposit laws
 % are vault.le's, read from it, without vault.le's own initial state and
 % scenario (test_solidity.pl checks that every law and constraint of vault.le
 % is one of this program's). It adds the price feed (an event and a fluent)
