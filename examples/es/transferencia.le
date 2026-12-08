@@ -1,0 +1,49 @@
+el lenguaje objetivo es: lps.
+
+% La forma clásica de un "contrato": una obligación que nace de una transferencia.
+% Versión española de ../le/bank_transfer.le.
+
+el tiempo máximo es 10.
+
+las acciones son:
+    *un pagador* transfiere *una cantidad* a *un beneficiario*; conocido como transfer.
+
+los fluentes son:
+    el saldo de *una persona* es *una cantidad*; conocido como balance.
+
+la base de conocimiento transferencia bancaria incluye:
+
+inicialmente el saldo de bob es 0
+    y el saldo de fariba es 100.
+
+si fariba transfiere una cantidad a bob desde un primer momento hasta un segundo momento
+    y el saldo de bob es una segunda cantidad en el segundo momento
+    y la segunda cantidad es superior o igual a 10
+entonces bob transfiere 10 a fariba desde el segundo momento hasta un tercer momento.
+
+si bob transfiere una cantidad a fariba desde un primer momento hasta un segundo momento
+    y el saldo de fariba es una segunda cantidad en el segundo momento
+    y la segunda cantidad es superior o igual a 20
+entonces fariba transfiere 20 a bob desde el segundo momento hasta un tercer momento.
+
+cuando un pagador transfiere una cantidad a un beneficiario
+entonces el saldo del beneficiario que es un número se convierte en número + cantidad
+    y el saldo del pagador que es un segundo número se convierte en segundo número - cantidad.
+
+no puede ser cierto que
+    un pagador transfiere una cantidad a un beneficiario desde un primer momento hasta un segundo momento
+    y el saldo del pagador es una segunda cantidad en el primer momento
+    y la segunda cantidad es inferior a la cantidad.
+
+no puede ser cierto que
+    un pagador transfiere una cantidad a un beneficiario desde un primer momento hasta un segundo momento
+    y el pagador transfiere una segunda cantidad a un segundo beneficiario desde el primer momento hasta el segundo momento
+    y el beneficiario es diferente del segundo beneficiario.
+
+no puede ser cierto que
+    un pagador transfiere una cantidad a un beneficiario desde un primer momento hasta un segundo momento
+    y un segundo pagador transfiere una segunda cantidad al beneficiario desde el primer momento hasta el segundo momento
+    y el pagador es diferente del segundo pagador.
+
+escenario uno es:
+    fariba transfiere 10 a bob desde 1 hasta 2.

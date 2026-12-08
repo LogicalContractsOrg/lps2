@@ -1,0 +1,49 @@
+a linguagem alvo é: lps.
+
+% A forma clássica de um "contrato": uma obrigação que nasce de uma transferência.
+% Versão portuguesa de ../le/bank_transfer.le.
+
+o tempo máximo é 10.
+
+as ações são:
+    *um pagador* transfere *uma quantia* para *um beneficiário*; conhecido como transfer.
+
+os fluentes são:
+    o saldo de *uma pessoa* é *uma quantia*; conhecido como balance.
+
+a base de conhecimento transferência bancária inclui:
+
+inicialmente o saldo de bob é 0
+    e o saldo de fariba é 100.
+
+se fariba transfere uma quantia para bob de um primeiro momento até um segundo momento
+    e o saldo de bob é uma segunda quantia no segundo momento
+    e a segunda quantia é superior ou igual a 10
+então bob transfere 10 para fariba do segundo momento até um terceiro momento.
+
+se bob transfere uma quantia para fariba de um primeiro momento até um segundo momento
+    e o saldo de fariba é uma segunda quantia no segundo momento
+    e a segunda quantia é superior ou igual a 20
+então fariba transfere 20 para bob do segundo momento até um terceiro momento.
+
+quando um pagador transfere uma quantia para um beneficiário
+então o saldo do beneficiário que é um número torna-se número + quantia
+    e o saldo do pagador que é um segundo número torna-se segundo número - quantia.
+
+não pode ser verdade que
+    um pagador transfere uma quantia para um beneficiário de um primeiro momento até um segundo momento
+    e o saldo do pagador é uma segunda quantia no primeiro momento
+    e a segunda quantia é inferior à quantia.
+
+não pode ser verdade que
+    um pagador transfere uma quantia para um beneficiário de um primeiro momento até um segundo momento
+    e o pagador transfere uma segunda quantia para um segundo beneficiário do primeiro momento até o segundo momento
+    e o beneficiário é diferente do segundo beneficiário.
+
+não pode ser verdade que
+    um pagador transfere uma quantia para um beneficiário de um primeiro momento até um segundo momento
+    e um segundo pagador transfere uma segunda quantia para o beneficiário do primeiro momento até o segundo momento
+    e o pagador é diferente do segundo pagador.
+
+cenário um é:
+    fariba transfere 10 para bob de 1 até 2.

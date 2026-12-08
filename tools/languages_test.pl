@@ -40,6 +40,13 @@ failures(0).
 pair('examples/de/feuer.le',        'examples/le/fire_simple.le').
 pair('examples/de/ueberweisung.le', 'examples/le/bank_transfer.le').
 pair('examples/pt/incendio.le',      'examples/le/fire_simple.le').
+pair('examples/pt/transferencia.le', 'examples/le/bank_transfer.le').
+pair('examples/es/incendio.le',      'examples/le/fire_simple.le').
+pair('examples/es/transferencia.le', 'examples/le/bank_transfer.le').
+pair('examples/fr/incendie.le',      'examples/le/fire_simple.le').
+pair('examples/fr/virement.le',      'examples/le/bank_transfer.le').
+pair('examples/it/incendio.le',      'examples/le/fire_simple.le').
+pair('examples/it/bonifico.le',      'examples/le/bank_transfer.le').
 
 main :-
 	(   lps_le_available(lib(_))

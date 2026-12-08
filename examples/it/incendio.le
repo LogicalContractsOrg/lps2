@@ -1,0 +1,32 @@
+il linguaggio obiettivo è: lps.
+
+% La più piccola regola reattiva interessante, in Italiano Logico.
+% Versione italiana di ../le/fire_simple.le.
+
+il tempo massimo è 5.
+
+gli eventi sono:
+    l'incendio è affrontato; noto come deal_with_fire.
+
+le azioni sono:
+    l'incendio è spento; noto come eliminate.
+    tutti fuggono; noto come escape.
+
+i fluenti sono:
+    c'è un incendio; noto come fire.
+
+la base di conoscenza incendio include:
+
+inizialmente c'è un incendio.
+
+se c'è un incendio a un primo momento
+allora l'incendio è affrontato dal primo momento fino a un secondo momento.
+
+l'incendio è affrontato da un primo momento fino a un secondo momento se
+    l'incendio è spento dal primo momento fino al secondo momento.
+
+l'incendio è affrontato da un primo momento fino a un secondo momento se
+    tutti fuggono dal primo momento fino al secondo momento.
+
+quando l'incendio è spento
+allora non è il caso che c'è un incendio.

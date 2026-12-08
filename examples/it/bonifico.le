@@ -1,0 +1,49 @@
+il linguaggio obiettivo è: lps.
+
+% La forma classica di un "contratto": un obbligo che nasce da un bonifico.
+% Versione italiana di ../le/bank_transfer.le.
+
+il tempo massimo è 10.
+
+le azioni sono:
+    *un ordinante* trasferisce *un importo* a *un beneficiario*; noto come transfer.
+
+i fluenti sono:
+    il saldo di *una persona* è *un importo*; noto come balance.
+
+la base di conoscenza bonifico bancario include:
+
+inizialmente il saldo di bob è 0
+    e il saldo di fariba è 100.
+
+se fariba trasferisce un importo a bob da un primo momento fino a un secondo momento
+    e il saldo di bob è un secondo importo al secondo momento
+    e il secondo importo è superiore o uguale a 10
+allora bob trasferisce 10 a fariba dal secondo momento fino a un terzo momento.
+
+se bob trasferisce un importo a fariba da un primo momento fino a un secondo momento
+    e il saldo di fariba è un secondo importo al secondo momento
+    e il secondo importo è superiore o uguale a 20
+allora fariba trasferisce 20 a bob dal secondo momento fino a un terzo momento.
+
+quando un ordinante trasferisce un importo a un beneficiario
+allora il saldo del beneficiario che è un numero diventa numero + importo
+    e il saldo dell'ordinante che è un secondo numero diventa secondo numero - importo.
+
+non deve essere vero che
+    un ordinante trasferisce un importo a un beneficiario da un primo momento fino a un secondo momento
+    e il saldo dell'ordinante è un secondo importo al primo momento
+    e il secondo importo è inferiore all'importo.
+
+non deve essere vero che
+    un ordinante trasferisce un importo a un beneficiario da un primo momento fino a un secondo momento
+    e l'ordinante trasferisce un secondo importo a un secondo beneficiario dal primo momento fino al secondo momento
+    e il beneficiario è diverso dal secondo beneficiario.
+
+non deve essere vero che
+    un ordinante trasferisce un importo a un beneficiario da un primo momento fino a un secondo momento
+    e un secondo ordinante trasferisce un secondo importo al beneficiario dal primo momento fino al secondo momento
+    e l'ordinante è diverso dal secondo ordinante.
+
+scenario uno è:
+    fariba trasferisce 10 a bob da 1 fino a 2.

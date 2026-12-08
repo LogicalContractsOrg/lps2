@@ -1,0 +1,32 @@
+la langue cible est: lps.
+
+% La plus petite règle réactive intéressante, en Français Logique.
+% Version française de ../le/fire_simple.le.
+
+le temps maximum est 5.
+
+les événements sont:
+    l'incendie est maîtrisé; connu comme deal_with_fire.
+
+les actions sont:
+    l'incendie est éteint; connu comme eliminate.
+    tout le monde s'enfuit; connu comme escape.
+
+les fluents sont:
+    il y a un incendie; connu comme fire.
+
+la base de connaissances incendie comprend:
+
+initialement il y a un incendie.
+
+s'il y a un incendie à un premier moment
+alors l'incendie est maîtrisé du premier moment jusqu'à un deuxième moment.
+
+l'incendie est maîtrisé d'un premier moment jusqu'à un deuxième moment si
+    l'incendie est éteint du premier moment jusqu'au deuxième moment.
+
+l'incendie est maîtrisé d'un premier moment jusqu'à un deuxième moment si
+    tout le monde s'enfuit du premier moment jusqu'au deuxième moment.
+
+quand l'incendie est éteint
+alors il n'est pas vrai qu'il y a un incendie.

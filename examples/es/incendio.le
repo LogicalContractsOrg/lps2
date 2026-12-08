@@ -1,0 +1,32 @@
+el lenguaje objetivo es: lps.
+
+% La regla reactiva más pequeña que tiene interés, en Español Lógico.
+% Versión española de ../le/fire_simple.le.
+
+el tiempo máximo es 5.
+
+los eventos son:
+    el incendio es atendido; conocido como deal_with_fire.
+
+las acciones son:
+    el incendio es apagado; conocido como eliminate.
+    todos huyen; conocido como escape.
+
+los fluentes son:
+    hay un incendio; conocido como fire.
+
+la base de conocimiento incendio incluye:
+
+inicialmente hay un incendio.
+
+si hay un incendio en un primer momento
+entonces el incendio es atendido desde el primer momento hasta un segundo momento.
+
+el incendio es atendido desde un primer momento hasta un segundo momento si
+    el incendio es apagado desde el primer momento hasta el segundo momento.
+
+el incendio es atendido desde un primer momento hasta un segundo momento si
+    todos huyen desde el primer momento hasta el segundo momento.
+
+cuando el incendio es apagado
+entonces no es el caso que hay un incendio.

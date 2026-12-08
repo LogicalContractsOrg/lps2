@@ -13,7 +13,10 @@ label and description.
 | [`if/`](if/README.md) | interactive fiction: the library, the stories, Inform 7 |
 | [`le/`](le/README.md) | Logical English for LPS: programs written in English |
 | [`de/`](de/README.md) | Logisches Deutsch: programs of `le/` written in German |
-| [`pt/`](pt/README.md) | Português Lógico: a program of `le/` written in Portuguese |
+| [`es/`](es/README.md) | Español Lógico: programs of `le/` written in Spanish |
+| [`fr/`](fr/README.md) | Français Logique: programs of `le/` written in French |
+| [`it/`](it/README.md) | Italiano Logico: programs of `le/` written in Italian |
+| [`pt/`](pt/README.md) | Português Lógico: programs of `le/` written in Portuguese |
 | [`finance/`](finance/README.md) | the life of a trade after it is made: the CDM's interest rate reset, and the record of a post-trade workflow checked against its rules |
 | [`migration/`](migration/README.md) | other systems' programs: twins of Daml, Drools, Epilog and Solidity programs in Logical English for LPS, and (`drools/drl/`) DRL files LPS2 opens directly |
 

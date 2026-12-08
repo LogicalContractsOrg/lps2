@@ -1,0 +1,49 @@
+la langue cible est: lps.
+
+% La forme classique d'un « contrat » : une obligation qui naît d'un virement.
+% Version française de ../le/bank_transfer.le.
+
+le temps maximum est 10.
+
+les actions sont:
+    *un payeur* vire *un montant* à *un bénéficiaire*; connu comme transfer.
+
+les fluents sont:
+    le solde d'*une personne* est *un montant*; connu comme balance.
+
+la base de connaissances virement bancaire comprend:
+
+initialement le solde de bob est 0
+    et le solde de fariba est 100.
+
+si fariba vire un montant à bob d'un premier moment jusqu'à un deuxième moment
+    et le solde de bob est un deuxième montant au deuxième moment
+    et le deuxième montant est supérieur ou égal à 10
+alors bob vire 10 à fariba du deuxième moment jusqu'à un troisième moment.
+
+si bob vire un montant à fariba d'un premier moment jusqu'à un deuxième moment
+    et le solde de fariba est un deuxième montant au deuxième moment
+    et le deuxième montant est supérieur ou égal à 20
+alors fariba vire 20 à bob du deuxième moment jusqu'à un troisième moment.
+
+quand un payeur vire un montant à un bénéficiaire
+alors le solde du bénéficiaire qui est un nombre devient nombre + montant
+    et le solde du payeur qui est un deuxième nombre devient deuxième nombre - montant.
+
+il ne doit pas être vrai que
+    un payeur vire un montant à un bénéficiaire d'un premier moment jusqu'à un deuxième moment
+    et le solde du payeur est un deuxième montant au premier moment
+    et le deuxième montant est inférieur au montant.
+
+il ne doit pas être vrai que
+    un payeur vire un montant à un bénéficiaire d'un premier moment jusqu'à un deuxième moment
+    et le payeur vire un deuxième montant à un deuxième bénéficiaire du premier moment jusqu'au deuxième moment
+    et le bénéficiaire est différent du deuxième bénéficiaire.
+
+il ne doit pas être vrai que
+    un payeur vire un montant à un bénéficiaire d'un premier moment jusqu'à un deuxième moment
+    et un deuxième payeur vire un deuxième montant au bénéficiaire du premier moment jusqu'au deuxième moment
+    et le payeur est différent du deuxième payeur.
+
+scénario un est:
+    fariba vire 10 à bob de 1 jusqu'à 2.
