@@ -19,8 +19,13 @@ the terms into something a person sees:
   (`% What did not carry over:`) and a two-line trailer that puts the program into
   planning mode;
 - the command line (`./lps pddl DOMAIN PROBLEM`) compiles them with the same
-  trailer, runs the planner, prints the plan in the IPC plan format and then the
-  verdict of the plan simulator.
+  trailer, runs the planner, prints the plan one numbered action per line
+  (`0: (move d1 d2 peg2)`) and then the verdict of the plan simulator, on a line
+  `; LPS2 simulator: valid`. When the translation gave `pddl_unsupported`
+  warnings, a valid plan is reported as `valid only for the part translated (N
+  warnings above)`, because the simulator ignores what the translator ignored.
+  Until 8 December 2026 that line read `; VALIDATION: valid`, which looked like
+  VAL's output.
 
 ## What it needs
 
@@ -34,7 +39,7 @@ Nothing outside LPS2. It does not use LE2, an outside planner or VAL.
 | `src/edges/lps_api.pl` | Pairing a problem with its domain (`is_pddl_problem/1`, `pddl_domain_file/3`, `pddl_declared_domain/2`, `pddl_defines_domain/2`); `convert_files/4`, which adds the planning trailer; `render_converted/5` and `origin_note/2`, which write the header |
 | `src/syntax/lps_surface_write.pl` | Writing internal terms in the written form, with a round-trip check: if the text does not read back as the same terms, the editor shows the internal form and a `surface_fallback` warning |
 | `src/edges/lps_cli.pl` | `run_command(pddl, …)`, `pddl_report/5` (the plan, the planner's statistics, the verdict) and `horizon_hint/1` |
-| `src/core/lps_planner.pl` | The planner that every LPS program with `achieve` uses: `bfs`, `greedy` (h_add), `astar` (h_max), `auto`; nothing in it is specific to PDDL |
+| `src/core/lps_planner.pl` | The planner that every LPS program with `achieve` uses: `bfs`, `greedy` (level sum over a relaxed planning graph; the code's comment calls it h^add, which it is not), `astar` (h_max), `auto`; nothing in it is specific to PDDL |
 | `src/core/lps_explain.pl` | `why_not` with the verdict `not_applicable`, which names the denial and each condition's value |
 | `tools/pddl_test.pl` | The test: translation checks, then every problem planned and simulated, then A\* against the known shortest lengths |
 | `tools/surface_test.pl` | The round-trip check of the written form on each translated example |
@@ -92,41 +97,70 @@ in the guide. Points that matter when changing the code:
 ./myswipl.sh -q -g "consult('tools/pddl_test.pl')" -g "pddl_test:quick" -t halt
 ```
 
-`quick` leaves out `logistics-p1`, which takes about three minutes. The run of
+`quick` leaves out `logistics-p1`, which takes about three minutes. Runs of
 8 December 2026 (SWI-Prolog 10.1.12, Linux; planner as of commit `91d8f13` of
-5 December): 17 of 17 translation checks, 14 of 14 plans valid, 12 of 12 shortest
-plans found by A\*; 12 minutes in all, most of it `logistics-p1` and the A\* runs.
+5 December): `main` before the change to the verdict line, 17 of 17 translation
+checks, 14 of 14 plans valid, 12 of 12 known shortest plans found by A\* (12
+minutes in all, most of it `logistics-p1` and the A\* runs); `quick` after it, with
+`gripper-p2`'s optimum set to 17, 17 of 17 translation checks, 13 of 13 plans
+valid and 13 of 13 known shortest plans found by A\*.
 
 The simulator `pddl_plan_valid/4` evaluates the PDDL formulas directly and never
 sees the translated terms, but it shares the reader and the helpers
 `typed_list/2`, `object_types/3`, `literal_shape/1` and `literal_term/2` with the
 translator. A mistake in reading PDDL text would therefore not be caught by it.
-On 8 December 2026 the plans of the twelve STRIPS problems (all but the two
-`lights` problems) were also replayed on pyperplan 2.1's own grounding, and all
-were valid; pyperplan's breadth-first search gave the shortest lengths, which
-agree with the `opt` column of the test and add 17 for `gripper-p2`. The replay
-used this script, outside the repository:
+
+### Outside checks, 8 December 2026
+
+Run in a Python 3.13 virtual environment outside the repository
+(`pip install pyperplan up-fast-downward unified-planning`; no root, no compiler).
+VAL could not be used: it has no binary release, and the machine has no C++
+compiler to build it.
+
+| Problem | Horizon in the test | `auto` steps (search, planning ms) | A\* steps (planning ms) | Fast Downward 26.6 optimum | pyperplan 2.1 BFS | Unified Planning 1.3.0 validator |
+|---|---|---|---|---|---|---|
+| `blocks-p1` | 14 | 6 (bfs, 71) | 6 (118) | 6 | 6 | valid |
+| `blocks-p2` | 14 | 10 (bfs, 49) | 10 (98) | 10 | 10 | valid |
+| `blocks-p3` | 14 | 6 (bfs, 55) | 6 (89) | 6 | 6 | valid |
+| `gripper-p1` | 24 | 11 (bfs, 255) | 11 (573) | 11 | 11 | valid |
+| `gripper-p2` | 30 | 23 (greedy, 2,097) | 17 (9,654, by hand) | 17 | 17 | valid |
+| `hanoi-p2` | 10 | 3 (bfs, 3) | 3 (5) | 3 | 3 | valid |
+| `hanoi-p1` | 16 | 7 (bfs, 15) | 7 (28) | 7 | 7 | valid |
+| `elevator-p1` | 16 | 7 (bfs, 13) | 7 (24) | 7 | 7 | valid |
+| `elevator-p2` | 12 | 4 (bfs, 2) | 4 (4) | 4 | 4 | valid |
+| `rover-p1` | 14 | 3 (bfs, 5) | 3 (6) | 3 | 3 | valid |
+| `rover-p2` | 20 | 7 (bfs, 25) | 7 (37) | 7 | 7 | valid |
+| `lights-p1` | 10 | 6 (bfs, 55) | 6 (63) | 6 (blind A\*) | cannot read ADL | valid |
+| `lights-p2` | 8 | 3 (bfs, 3) | 3 (2) | 3 (blind A\*) | cannot read ADL | valid |
+| `logistics-p1` | 40 | 30 (greedy, 179,724) | no plan in 25 minutes (5 December) | 26 (LM-cut, 10.9 s of search) | not finished | valid |
+
+Fast Downward was run as
+`fast-downward.py --plan-file P.plan DOMAIN PROBLEM --search "astar(lmcut())"`
+(`astar(blind())` for `lights`, whose conditional effects LM-cut does not
+support). pyperplan's A\* with LM-cut did not finish `logistics-p1` in ten
+minutes; its greedy search with h_FF found 26 steps in 0.6 s. The plans validated
+are those of `./lps pddl` (greedy, horizon 40, for `logistics-p1`; horizon 30 for
+`gripper-p2`). A plan with two steps swapped, and one with an argument of the wrong
+type, were rejected. The validator script:
 
 ```python
-# usage: python validate.py DOMAIN PROBLEM PLAN   (PLAN = the output of ./lps pddl)
-import sys
-from pyperplan.planner import _parse, _ground
+# usage: python upval.py DOMAIN PROBLEM PLAN   (PLAN = the output of ./lps pddl)
+import sys, re
+from unified_planning.io import PDDLReader
+from unified_planning.shortcuts import get_environment, PlanValidator
+get_environment().credits_stream = None
 dom, prob, planfile = sys.argv[1:4]
-task = _ground(_parse(dom, prob))
-ops = {o.name: o for o in task.operators}
-state = task.initial_state
-steps = [l.strip() for l in open(planfile) if l.strip() and not l.startswith(';')]
-for i, s in enumerate(steps):
-    name = s.split(':', 1)[1].strip() if ':' in s.split('(')[0] else s
-    op = ops.get(name)
-    if op is None or not op.applicable(state):
-        print(f"step {i}: {name}: not applicable"); sys.exit(1)
-    state = op.apply(state)
-print("valid" if task.goal_reached(state) else "goal not reached", len(steps), "steps")
+r = PDDLReader()
+problem = r.parse_problem(dom, prob)
+text = "\n".join(re.sub(r"^\s*\d+\s*:\s*", "", l) for l in open(planfile)
+                 if l.strip() and not l.startswith(';'))
+plan = r.parse_plan_string(problem, text)
+with PlanValidator(name="sequential_plan_validator") as v:
+    print(v.validate(problem, plan).status.name, len(plan.actions), "steps")
 ```
 
-The `opt` column of `tools/pddl_test.pl` still says `unknown` for `gripper-p2`; it
-could now say 17, which A\* search finds with `--horizon 30` in about 10 seconds.
+An earlier replay on pyperplan 2.1's grounding (applying each ground operator in
+turn) gave the same verdict for the twelve STRIPS plans.
 
 ## What is not translated
 
@@ -166,5 +200,8 @@ from `potassco/pddl-instances`; `examples/planning/MAKING_OF.md` lists them.
   raised from 250 to 1,000 states. `gripper-p1` went from 26 seconds and 15 steps
   to 0.1 second and 11; `logistics-p1` from no end after forty minutes to about
   three minutes. Not done: action costs and derived predicates.
-- **2026-12-08.** The guide rewritten; the cross-check with pyperplan 2.1; this
-  file.
+- **2026-12-08.** The guide rewritten; this file. Outside checks with pyperplan
+  2.1, Fast Downward 26.6 and Unified Planning 1.3.0; `gripper-p2`'s optimum (17)
+  in the test. The verdict line of `./lps pddl` renamed from `; VALIDATION:` to
+  `; LPS2 simulator:`, with the `valid only for the part translated` form. After
+  an outside review: the greedy heuristic is named level sum, not h_add.

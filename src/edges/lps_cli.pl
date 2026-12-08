@@ -308,7 +308,9 @@ run_command(pddl, [Domain, Problem|_], Options) :- !,
 	(   diags_ok(CDiags)
 	->  lps_session_new(Program, [dc], S0),
 	    lps_session_run(S0, end, S, Trace),
-	    pddl_report(Domain, Problem, S, Trace, Options)
+	    include([diag(_, pddl_unsupported, _, _, _)]>>true, Diags, Unsup),
+	    length(Unsup, NUnsup),
+	    pddl_report(Domain, Problem, S, Trace, [unsupported(NUnsup)|Options])
 	;   forall(member(D2, CDiags), ( format_diag(D2, A2), format(user_error, '~w~n', [A2]) )),
 	    halt(1)
 	).
@@ -726,7 +728,14 @@ pddl_report(Domain, Problem, _S, Trace, Options) :-
 	    forall(( nth1(I, Plan, Actions), member(A, Actions) ),
 		   ( pddl_action_text(A, Text), J is I - 1, format('~w: ~w~n', [J, Text]) )),
 	    lps_pddl:pddl_plan_valid(Domain, Problem, Plan, Verdict),
-	    format('; VALIDATION: ~w~n', [Verdict]),
+	    %  The verdict is LPS2's own simulator's, not VAL's, and it ignores
+	    %  what the translation ignored (a numeric condition reads as true),
+	    %  so a valid plan of a domain with warnings is said to be valid
+	    %  only for the part that was translated.
+	    (   option(unsupported(NU), Options), NU > 0, Verdict == valid
+	    ->  format('; LPS2 simulator: valid only for the part translated (~w warnings above)~n', [NU])
+	    ;   format('; LPS2 simulator: ~w~n', [Verdict])
+	    ),
 	    ( option(json, Options) -> true ; true ),
 	    ( Verdict == valid -> true ; halt(1) )
 	).

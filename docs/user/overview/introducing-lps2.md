@@ -765,7 +765,7 @@ LPS2 solves such problems with its own planner:
 3: (stack c b)
 4: (pick-up d)
 5: (stack d c)
-; VALIDATION: valid
+; LPS2 simulator: valid
 ```
 
 The translation is the obvious one, and its being so easy is an argument for the
