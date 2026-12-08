@@ -239,18 +239,22 @@ recorded.
   standard SWI module headers with explicit export lists and `%!`-style predicate docs.
 - Reports are generated, not hand-edited. Hand-written analysis goes in
   `docs/dev/semantics/selection-spec.md`.
-- Documents, and every piece of text the software shows a reader (menu tips, the
-  `explain` narration, the assistant's replies), are written for a reader with no
-  technical training: name the thing rather than writing *it*/*this*/*they*, keep
-  computing jargon out or explain it in the same sentence, one idea per sentence,
-  spell out an abbreviation at first use. The rule in full is the "How documents are
-  written" section of `docs/README.md`, kept identical in LE2 and LPS2. LPS's own
-  vocabulary — fluent, event, action, reactive rule — is what the documents teach:
-  use it, and define each term at first use or in the glossary.
-  User documents are written in ASD-STE100 Simplified Technical English (short
-  sentences, numbered steps, active voice, one word for one meaning): the rules are
-  the "Simplified Technical English" subsection of `docs/README.md`, and the model
-  is LE2's `docs/user/tutorials/intro-to-le/intro-to-le.md`.
+- Documents, and every piece of text the software shows (the `explain` narration included), follow LE2's writing rule. Write for the person who will actually
+  read the page, which depends on its kind: a tutorial for a newcomer (who may
+  be a lawyer), a guide for a user at work, a reference for someone looking one
+  thing up, a migration guide for an expert in the other system (do not explain
+  their own system to them), text the software shows (menu tips, explanations,
+  the assistants' replies) for anyone. Plain, adult prose: keep *if*/*because*/
+  *so* in the sentence they belong to; use a pronoun when its noun is clear;
+  a number says what it counts, out of what, against what and when; take
+  examples from files; say each thing once; numbered steps for procedures. The
+  names of LPS's own ideas (fluent, event, action, reactive rule) are
+  part of what is being taught: use them, and define each at first use or link
+  to `docs/user/reference/glossary.md`. The rule in full is the "How documents are written" section
+  of LE2's `docs/README.md`, the one copy for LE2, LPS2, lpsPlus and InsurLE2;
+  the model tutorial is `docs/user/tutorials/intro-to-le/intro-to-le.md` and the
+  model migration guide is `docs/user/integrations/dmn.md`.
+  `python3 testing/check_docs.py` (LE2) warns about the old habits.
 - Prefer subprocess isolation when running *either* engine: a program may call arbitrary
   Prolog, and one entry's `halt/0` should not take the suite with it.
 

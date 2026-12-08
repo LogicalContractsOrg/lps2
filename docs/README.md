@@ -22,69 +22,21 @@ what kind of document it is, for whom, and whether it is current.
 
 ## How documents are written
 
-The readers are lawyers, underwriters, policy officers, accountants and other domain
-experts as much as programmers, so every document — and every piece of text
-the software puts in front of a reader, such as a menu tip, an explanation of
-an answer, or an assistant's reply — is written to be understood by someone
-with no technical training.
+The writing rule for this repository is the one in LE2's `docs/README.md`,
+section "How documents are written" (https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/docs/README.md#how-documents-are-written;
+in a checkout side by side, `/work/docs/README.md`). It is kept in that one
+place; do not copy it here. It sets the reader per kind of document (a
+tutorial for a newcomer, a migration guide for an expert in the other
+system, a reference for someone looking one thing up), asks for plain adult
+prose with pronouns that have a clear antecedent, numbers that say what they
+count, examples taken from files, each thing said once, and numbered steps
+for procedures.
 
-- **Name the thing instead of pointing at it.** Use a pronoun only when the
-  noun it stands for is the one just before it and no other noun could be
-  meant. Never open a sentence with *it*, *this*, *that*, *these* or *they*
-  standing for the whole sentence before: repeat the noun.
-- **No computing jargon without plain words in the same sentence.** Words such
-  as *parse*, *instantiate*, *serialise*, *hook*, *callback*, *back end*,
-  *repository*, *endpoint* and *payload* are replaced by ordinary English, or
-  explained where they first appear. Name a file, a predicate or a setting
-  only where the reader has to go and look at it.
-- **One idea per sentence, in the order things happen.** Prefer a subject that
-  acts: *the editor checks the document*, rather than *the document is
-  checked*.
-- **Spell out an abbreviation the first time each document uses it.**
-- **Verify any examples used in the documentation.** After you write a document, namely a tutorial, you must execute a second pass looking out for code fragments, and making sure statements in your text are coherent with what the engine's execution produces.
-- The names of the ideas these systems teach — a fluent, an event, a template,
-  a scenario, a reactive rule — are part of the language being taught. Use
-  them freely, and define each one at first use or in the glossary.
-
-### Simplified Technical English
-
-Write each user document in ASD-STE100 Simplified Technical English (STE).
-STE is a controlled form of English for technical documents (refer to
-<https://en.wikipedia.org/wiki/Simplified_Technical_English>). The model is
-LE2's tutorial `docs/user/tutorials/intro-to-le/intro-to-le.md`. Obey these
-rules, together with the rules above:
-
-- **Short sentences.** Write a maximum of 20 words in a procedure, and a
-  maximum of 25 words in a description. Split a long sentence; do not remove
-  its content.
-- **Short paragraphs.** Write a maximum of six sentences in a paragraph. Give
-  each paragraph one topic.
-- **Procedures as numbered steps.** Write "Do these steps:" and then a
-  numbered list. Write one instruction in each step, with the command form of
-  the verb ("Select…", "Click…", "Run…"). Write the result of the steps in a
-  separate sentence after the list.
-- **Active voice and simple tenses.** Use the present, the simple past and the
-  simple future. Do not use an "-ing" form where a simple form is possible.
-- **One word for one meaning.** Use the same word each time. Write "Refer to"
-  for a cross-reference, "Put the mouse pointer on" for a hover, "Select" for a
-  menu item or a list, and "Click" for a button.
-- **Approved words.** When possible, use the words of the STE dictionary: *use*
-  (not *utilise*), *make sure* (not *ensure*), *can* (not *is able to*),
-  *show* (not *display*), *start* (not *launch*), *give* (not *provide*), *do*
-  (not *perform*), *tell* (not *inform*), *thus* (not *therefore*), *about*
-  (not *regarding*), *before* (not *prior to*).
-- **No contractions, idioms, jokes or phrasal verbs** (*find out* → *find*).
-  Keep the articles (*the*, *a*) that English needs.
-- **Notes and warnings** come before the step that they apply to.
-- **Words outside the STE dictionary** are permitted in three groups: the names
-  in the user interface (menus, buttons, windows, settings), always in
-  **bold** and spelled as the software spells them; the names of the ideas of
-  the languages (template, scenario, query, fluent, event, reactive rule);
-  and other technical names (Prolog, s(CASP), JSON). Define each one at first
-  use.
-- **Keep what other files depend on.** Do not change program text (code
-  blocks and inline code), screenshots, link targets, quoted text from other
-  sources, or a heading that other documents link to.
+In LPS2 the glossary that section mentions is
+[`user/reference/glossary.md`](user/reference/glossary.md), and the names of
+LPS's own ideas (fluent, event, action, reactive rule) are what the documents
+teach. The migration guides here (`user/integrations/`) follow the shape of a
+migration guide given there, with "… and LPS" in the title.
 
 ## The documents
 
