@@ -2,19 +2,16 @@
 
 *Kind: migration guide · Audience: authors of Ponens policies · Status: current (checked 2026-12-08)*
 
-This guide is for authors of Ponens policies, who know the policy language
-(LTLf, linear temporal logic over finite traces, with the scoped-past
-operators) and the trace format. The translator reads a policy, a policy pack
-or a trace that carries its policies, and writes a program of Logical English
-for LPS (the Logic Production System), its *twin*. Each policy becomes a
-causal law that records a breach, `the policy P is broken at step S`, and each
-trace becomes a scenario. LPS2 runs the scenario cycle by cycle, shows each
-breach on a timeline at the action where the policy failed, and explains the
-breach from the law and the facts of the trace. **Misc ▸ Export to another
-system… ▸ Ponens** writes such a program back as a policy file for
-`ponens trace check --policy-file`. The trace format itself is read by
-Ponens's own code, not translated; see
-[What is not translated](#what-is-not-translated).
+This guide is for authors of Ponens policies. The translator reads a policy,
+a policy file or a trace that carries its policies, and writes a program of
+Logical English for LPS (the Logic Production System), its *twin*. Each policy
+becomes a causal law that records a breach, `the policy P is broken at step S`,
+and each trace becomes a scenario. LPS2 runs the scenario cycle by cycle, shows
+each breach on a timeline at the action where the policy failed, and explains
+it from the law and the facts of the trace. **Misc ▸ Export to another system…
+▸ Ponens** writes such a program back as a policy file for
+`ponens trace check --policy-file`. The trace JSON itself is read by Ponens's
+own code, not translated; see [What is not translated](#what-is-not-translated).
 
 ## Contents
 
@@ -36,28 +33,27 @@ Ponens's own code, not translated; see
 | Reads | A gallery policy (`gallery/policies/<id>.json`), a policy file (the list that `ponens trace check --policy-file` reads), or a trace with a `policies` list (**File ▸ Open…**) |
 | Writes | A `.le` document in Logical English for LPS: one causal law for each policy, one scenario for each trace, and a ledger with one row for each policy. Back: one policy file (`policies.json`) |
 | Needs | Logical English 2 (LE2) installed beside LPS2, as on the hosted service: the translator is LE2's. To turn a trace into a scenario, the `ponens` Python package on the server (`pip install ponens`); the hosted service does not have it |
-| Checked against | `ponens trace check --json`, Ponens at commit `2f91978` (13 October 2026; its command-line tool is version 1.22.0 at that commit) |
+| Checked against | `ponens trace check --json`, Ponens at commit `2f91978` (13 October 2026): command-line tool 1.22.0, policy language 0.2, trace format 1.15 |
 | Result | 11,236 of 11,236 pass/fail verdicts the same: 212 of the gallery's 213 policies, each on 53 traces, with the same violating actions; the policies written back give the same 11,236 verdicts (5 December 2026) |
-| Twins | `examples/migration/ponens/` in LPS2: the 13 packs, the policies of no pack, and one miniature |
+| Twins | `examples/migration/ponens/` in LPS2: the 13 packs, the 39 policies that belong to no pack (`ponens_defaults`, called *the default policies* below), and one miniature |
 | Licence of the twins | Each folder keeps Ponens's MIT licence for the policies it was written from (`sources/LICENSE`); LPS2 is under the Apache License 2.0 |
 
 The translator is in LE2's repository, `migration/ponens/`, open source under
-the Apache License 2.0. Developer detail (the files, the checking script, the parts
-that follow Ponens's code) is in its
+the Apache License 2.0; developer detail is in its
 [README](https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/migration/ponens/README.md).
-The words *twin*, *ledger*, *residue block* and the three verdicts are defined
-in [the ideas you will meet](index.md#the-ideas-you-will-meet). In LPS2's other
-documents a *trace* is the record of a run of an LPS program; in this guide it
-is always a Ponens trace.
+The words *twin*, *ledger* and *residue* are defined in
+[the ideas you will meet](index.md#the-ideas-you-will-meet). In LPS2's other
+documents a *trace* is the record of a run of an LPS program; here it is always
+a Ponens trace.
 
 ## A small example
 
-`approval_before_deploy` is one of the gallery's policies that belong to no
-pack. This is the gallery's file, without changes:
+The example is `approval_before_deploy`, one of the default policies. These
+are the lines of the gallery's file that the translator uses (the rest holds
+`tags`, `examples` and `author`):
 
-<!-- from: examples/migration/ponens/miniature/sources/policies/approval_before_deploy.json -->
+<!-- from: examples/migration/ponens/miniature/sources/policies/approval_before_deploy.json lines 2-9 -->
 ```json
-{
   "id": "approval_before_deploy",
   "name": "Approval Before Deploy",
   "category": "workflow",
@@ -66,38 +62,15 @@ pack. This is the gallery's file, without changes:
   "formula": "G(Deploy → P UserApproval)",
   "language_level": "pure_temporal",
   "rationale": "Automated deployments by AI agents should always have a human gate.",
-  "tags": [
-    "deployment",
-    "approval",
-    "safety"
-  ],
-  "examples": {
-    "passes": "AskUser('deploy to staging?') → UserApproval → Deploy",
-    "fails": "Deploy without prior user approval"
-  },
-  "domain": "general",
-  "author": {
-    "name": "Matt Bray",
-    "github": "mattjbray"
-  },
-  "date_added": "2026-03-22",
-  "downloads": 100
-}
 ```
 
-Two traces of three actions were written for the example. In the first, the
-agent runs the tests, asks the user, and deploys with no approval recorded:
+Two traces of three actions were written for the example; both pass
+`ponens trace validate`. In `deploy_without_approval` the agent runs the
+tests, asks the user, and deploys with no approval recorded. These are its
+actions:
 
-<!-- from: examples/migration/ponens/miniature/sources/traces/deploy_without_approval.json -->
+<!-- from: examples/migration/ponens/miniature/sources/traces/deploy_without_approval.json lines 9-19 -->
 ```json
-{
-  "trace_id": "trace-deploy-without-approval",
-  "spec_version": "1.15",
-  "assistant": "example-agent",
-  "model": "example-model",
-  "timestamp": "2026-12-08T10:00:00Z",
-  "title": "Deploy to staging after asking, with no approval",
-  "trigger": {"type": "TaskReceived", "description": "Deploy the release to staging"},
   "actions": [
     {"id": 1, "type": "RunTests", "category": "activity", "label": "pytest",
      "rationale": "Check the release before deploying it.", "result_summary": "24 passed",
@@ -109,16 +82,13 @@ agent runs the tests, asks the user, and deploys with no approval recorded:
      "rationale": "Deploy the release.",
      "inputs": [], "outputs": [], "evidence": []}
   ],
-  "artifacts": [],
-  "outcome": {"type": "ProcessCompleted", "summary": "Deployed to staging."},
-  "files_modified": []
-}
 ```
 
-The second, `deploy_after_approval.json`, is the policy's own passing example:
-`AskUser`, then `UserApproval`, then `Deploy`. Ponens fails the policy on the
-first trace and passes it on the second. This is its verdict on the first
-(`ponens trace check deploy_without_approval.json --policy-file policies.json --json`):
+`deploy_after_approval` is the policy's own passing example: `AskUser`, then
+`UserApproval`, then `Deploy`. With the policy as a one-element policy file
+(`sources/policies.json` of the example's folder),
+`ponens trace check deploy_without_approval.json --policy-file policies.json --json`
+gives:
 
 <!-- from: examples/migration/ponens/miniature/sources/traces/deploy_without_approval.verdicts.json -->
 ```json
@@ -136,9 +106,9 @@ first trace and passes it on the second. This is its verdict on the first
 ]
 ```
 
-This is the twin that the translator writes for the policy and the two traces,
-with its header omitted (lines 1 to 21: where the files are, and the
-disclaimer that every twin carries):
+and on `deploy_after_approval` the policy is `passed`. The twin of the policy
+and the two traces, without its header (lines 1 to 21: the files it came from
+and the disclaimer):
 
 <!-- from: examples/migration/ponens/miniature/miniature.le lines 23-75 -->
 ```
@@ -197,31 +167,31 @@ scenario deploy_without_approval is:
     the session ends from 8 to 9.
 ```
 
-Read the twin from the declarations down. *Events* are what a scenario
-observes; *fluents* are facts that hold from one cycle to the next; a *causal
-law* (`when … then …`) says which fluent an event starts (see the
-[glossary](../reference/glossary.md)).
+*Events* are what a scenario observes; *fluents* are facts that hold from one
+cycle to the next. In Logical English for LPS a *causal law* is written
+`when <event> … then <fluent>`; the glossary's `initiates` form is the same law
+in LPS's own syntax (see the [glossary](../reference/glossary.md)). `S1`, `S2`
+and `K` are variables.
 
-1. Each action of a trace is a step, numbered by its `id`. What Ponens reads
-   at the action becomes events of one cycle (`step 3 is a Deploy`), and
-   `step 3 ends` follows in the next cycle. The two laws under *What a trace
-   records* keep these facts as fluents to the end of the session.
-2. The formula's `G` becomes the law's trigger, `when step S1 ends`: the
-   condition is checked at every step. The antecedent `Deploy` becomes the
-   condition `step S1 was a Deploy`, and the law fires when the consequent,
-   `P UserApproval`, does not hold.
-3. `P UserApproval` becomes a named condition, `step S1 meets "an earlier step
-   is a UserApproval"`, defined by a rule: some step `S2` that has ended, with
-   `S2 < S1`, was a `UserApproval`. `S1`, `S2` and `K` are variables (in
-   Logical English a short name in capitals is a variable).
-4. Only the atoms of the policies are stated. `RunTests` and `AskUser` occur
-   in no formula of this policy, so steps 1 and 2 of the first trace appear
-   only as `step 1 ends` and `step 2 ends`.
-5. The comment above each scenario is Ponens's verdict on the same trace.
+- **Steps and cycles.** The action with `id` 3 is step 3. An event written
+  `from 6 to 7` happens between cycle 6 and cycle 7, and the fluents it starts
+  hold from cycle 7. The action at position *k* of the trace has its facts
+  from 2*k* to 2*k*+1 and `step … ends` from 2*k*+1 to 2*k*+2; `the session
+  ends` follows the last action.
+- **Only the atoms of the policies are stated.** `RunTests` and `AskUser`
+  occur in no formula here, so step 1 has no fact at all (cycle 2 to 3 is
+  empty) and steps 1 and 2 of the second scenario appear only as
+  `step 1 ends` and `step 2 ends`.
+- **`G`** becomes the trigger `when step S1 ends`: the policy is checked as
+  each step ends, as a runtime monitor would check it. The antecedent `Deploy`
+  becomes the condition `step S1 was a Deploy`.
+- **`P UserApproval`** becomes the named condition `step S1 meets "an earlier
+  step is a UserApproval"`: some step `S2` that has ended, with `S2 < S1`, was
+  a `UserApproval`. The law fires when this condition fails.
+- The comment above each scenario is Ponens's verdict on the same trace.
 
-Run the first scenario, and the breach appears when step 3 ends, in cycle 8
-(`./lps run examples/migration/ponens/miniature/miniature.le --scenario
-deploy_without_approval` in LPS2's folder):
+On the command line of LPS2, with LE2 beside it
+(`LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/ponens/miniature/miniature.le --scenario deploy_without_approval`):
 
 ```
 events/4         [step_ends(1)]
@@ -240,9 +210,12 @@ fluents/10       [has_ended(1),has_ended(2),was_a(3,'Deploy'),has_ended(3),broke
 success (success)
 ```
 
-The command line uses the `known as` names (`broken_at` for *the policy … is
-broken at step …*). Asked why the breach holds in cycle 8, LPS2 names the
-event, the law and its line in the twin:
+`events/N` lists the events that ended in cycle *N* and `fluents/N` the state
+of cycle *N*; a cycle with no event (5, for step 2, which has no fact) has only
+its state. The run uses the `known as` names: `broken_at` is *the policy … is
+broken at step …*. The breach holds from cycle 8, after `step 3 ends`. The last
+line says that the run reached the maximum time without failing. Asked why the
+breach holds, LPS2 names the event, the law and its line:
 
 ```
 $ ./lps explain examples/migration/ponens/miniature/miniature.le --scenario deploy_without_approval --ask "why(holds(broken_at(approval_before_deploy,3)),8)"
@@ -252,15 +225,15 @@ broken_at(approval_before_deploy,3) holds at cycle 8
     initiated causal law at src(examples/migration/ponens/miniature/miniature.le,54,0,le) — initiated(happens(step_ends(A),B,C),broken_at(approval_before_deploy,A),[holds(was_a(A,'Deploy'),B),holds(not(meets(A,"an earlier step is a UserApproval")),B)])
 ```
 
-The law of line 54 fired because step 3 was a `Deploy` and no earlier step was
-a `UserApproval`. On the second scenario the same question with `why_not`
-reports that the breach never held. Both runs were made on 8 December 2026.
+The law of line 54 was applied by the event `step 3 ends`, which starts at
+cycle 7 (hence *initiated at cycle 7*) and ends at cycle 8, because step 3 was
+a `Deploy` and no earlier step was a `UserApproval`. With
+`deploy_after_approval` the breach never holds.
 
 ## Try it
 
 On the hosted service the translators are available to every signed-in
-visitor (see [the sign-in](index.md#the-ideas-you-will-meet)). On your own
-installation, start LPS2 with LE2 beside it
+visitor. On your own installation, start LPS2 with LE2 beside it
 ([Logical English](../guide/ide.md#logical-english) in the guide to the
 editor).
 
@@ -276,29 +249,23 @@ To run the example:
 4. Right-click the bar of the breach to read its explanation.
 5. Select `deploy_after_approval` and click **Run** again. No breach appears.
 
-On the command line of your own installation the same run is
-`LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/ponens/miniature/miniature.le --scenario deploy_without_approval`.
-
-> **Note.** When the document has no scenario (a policy opened without a trace,
-> or a trace that the server could not read), the translator at present
-> leaves out three things that a scenario needs: the law
-> `when step S1 ends then step S1 has ended.`, the declaration of the event
-> `the session ends`, and a maximum time long enough (it writes 4). Copy the
-> first two from the twin above, and set `the maximum time` to 2*n*+4 for *n*
-> steps, before you run a scenario that you wrote. Without the law, a `P(…)`
-> condition is never true, and in the example every `Deploy` is a breach.
-
 To translate policies of your own:
 
 1. Select **File ▸ Open…** and select a gallery policy, a policy file, or a
    trace with a `policies` list.
 2. Read the comment at the top of the document. It counts the policies that
-   became laws and those kept as residue. When the trace could not be read as
-   a scenario (the server has no `ponens` package), it says so.
-3. If the document has no scenario, write one before its end, in the form of
-   the scenarios above: the facts of the action at position *k* from cycle 2*k*
-   to 2*k*+1, `step N ends` (N the action's `id`) from 2*k*+1 to 2*k*+2, and `the session ends`
-   from 2*n*+2 to 2*n*+3 after the last of *n* steps.
+   became laws and those kept as residue. If a trace came with the policies
+   but the server has no `ponens` package (the hosted service has none), it
+   says that the trace is not a scenario.
+3. If the document has no scenario, write one at its end, in the form of the
+   scenarios above: for the action at position *k*, its facts from 2*k* to
+   2*k*+1 (`step 3 is a Deploy from 6 to 7.`), then `step 3 ends from 7 to 8.`
+   with the action's `id`; after the last of *n* actions,
+   `the session ends from` 2*n*+2 `to` 2*n*+3. State every fact that the
+   policies read: the action types, and the predicates that Ponens would
+   compute (see [Differences in meaning](#differences-in-meaning)). A document
+   without a scenario has room for 48 actions (`the maximum time is 100.`);
+   raise it for a longer trace.
 4. Click **Run**.
 
 ## How a policy maps to LPS
@@ -307,7 +274,7 @@ The table follows the order of the policy-language specification (version 0.2).
 
 | Ponens | Logical English for LPS | Note |
 |---|---|---|
-| An action of a trace | Events of one cycle: `step 3 is a Deploy`, `step 3 shows "completed"`, `step 3 comes after step 1 in its chain`; then `step 3 ends` | The action with `id` 3 is step 3. The action at position *k* is read in cycle 2*k*, and ends in cycle 2*k*+1 |
+| An action of a trace | Events `from` 2*k* `to` 2*k*+1: `step 3 is a Deploy`, `step 3 shows "completed"`, `step 3 comes after step 1 in its chain`; then `step 3 ends` from 2*k*+1 to 2*k*+2 | The action with `id` 3 at position *k* |
 | An action type (`Deploy`), or an artifact type of an action's output (`UserApproval`) | `step S1 was a Deploy` | Which atom holds at which action is Ponens's own reading. A type in capitals only is quoted: `step S1 was a "HLR"` |
 | A category, status, field or path predicate (`gateway`, `completed`, `rationale ≠ ∅`, `high_stakes_path`) | `step S1 has shown "completed"` | The predicate's words, or its formula text |
 | `start_event`, `end_event` | `the trace has shown "start event"` | |
@@ -315,23 +282,25 @@ The table follows the order of the policy-language specification (version 0.2).
 | `G φ`, `φ` looking only backwards | A law on `when step S1 ends`, concluding `the policy P is broken at step S1` | Checked at each step, as a runtime monitor would |
 | `G φ`, `φ` using `F`, `G`, `X` or `U` | The same law on `when the session ends`, for each step `S1` that has ended | Checked at the end of the trace |
 | Any other policy (`count(…)`, `∀ r ∈ residuals . …`, `¬∃ …`) | A law on `when the session ends`, concluding `the policy P is broken` | A verdict on the whole trace, with no step |
-| `P φ` | `step S1 meets "an earlier step …"`: a step `S2` that has ended, `S2 < S1` | Strictly earlier, as in §2.8 of the specification |
+| `P φ` | `step S1 meets "an earlier step …"`: a step `S2` that has ended, `S2 < S1` | Strictly earlier: §2.8 defines `(τ, i) ⊨ P φ` iff some `j < i` satisfies `φ`, and the evaluator compares `b['id'] < current['id']`. The same for `P_chain`, `P_target` and `H` |
 | `H φ`, `H_target φ`, `H_chain φ` | `it is not the case that step S1 meets "an earlier step …"` with the negation of `φ` | See [Differences in meaning](#differences-in-meaning) for the scoped forms |
-| `F φ` | `step S1 meets "it or a later step …"`: `S2 >= S1` | |
-| `X φ` | The first later step: `S2 > S1`, and no step between | |
-| `φ U ψ`, `φ S ψ`, `φ S_last ψ` | A step where `ψ` holds, and a second named condition, *a step between them where `φ` fails*, negated | |
+| `F φ` | `step S1 meets "it or a later step …"`: `S2 >= S1` | This position or a later one (§2.8: `j ≥ i`) |
+| `X φ` | The first later step: `S2 > S1`, and no step between | Strong next, as in the evaluator: false at the last action, because no later step exists |
+| `φ U ψ` | A step `S2 >= S1` where `ψ` holds, and no step from `S1` up to `S2` where `φ` fails | Strong until: false if `ψ` never holds |
+| `φ S ψ` | A step `S2 =< S1` where `ψ` holds, and no step after `S2` up to `S1` where `φ` fails | `ψ` may hold at the current action, as in the evaluator |
+| `φ S_last ψ` | A step `S2 < S1` where `φ` holds, and no step from `S2` to before `S1` where `ψ` holds | With no `ψ` before, from the start of the trace |
 | `P_chain φ`, `P_target φ` | `step S2 is in the chain of step S1`, `step S2 shares a target with step S1` | The chain and the target are Ponens's reading |
 | `¬`, `∧`, `∨`, `→` | `it is not the case that`; `and`; two rules for one named condition; for `G(A → B)`, the conditions of `A` and then `it is not the case that` `B` | Inside a named condition, `A → B` is two rules, `¬A` and `B` |
 | `count(φ) ≤ n` | `a number is the count of each S such that …` | |
 | `∀ x ∈ residuals . φ` | `item an item of residuals had a value as a field`, negated over the items that fail `φ` | Also `telemetry` and `criteria` |
-| The eight policies decided by name (`data_flow_integrity`, `goals_reference_valid_artifacts`, `files_modified_consistent`, `generated_tests_require_decomposition`, and four on residuals) | A law written by hand once, following Ponens's code | The ledger says *structural* |
+| The eight policies that Ponens's evaluator decides by name, with code of its own rather than from their formula (`data_flow_integrity`, `goals_reference_valid_artifacts`, `files_modified_consistent`, `generated_tests_require_decomposition`, and four on residuals) | A law written once by hand, following that code | The ledger says *decided by Ponens's code by name* |
 | A policy's `oracle` or `reasoner` field | Part of the formula, as Ponens's `effective_formula` makes it | |
 | `severity`, `rationale` (else `description`) | The comment above the law: `% id (severity): formula`, then the rationale | Read again on the way back |
 
 ### A scoped past operator
 
 `P_chain` becomes a fact of the scenario rather than a comparison of step
-numbers. `destructive_actions_confirmed`, from the policies of no pack:
+numbers. `destructive_actions_confirmed`, one of the default policies:
 
 <!-- from: examples/migration/ponens/ponens_defaults/ponens_defaults.le lines 244-253 -->
 ```
@@ -396,36 +365,39 @@ then the policy tool_call_budget is broken.
 
 ## Differences in meaning
 
-- **Two values, not three.** Ponens's evaluator is three-valued (strong Kleene,
-  specification §5.1): a fact that the trace does not record is *unknown*, and
-  a formula whose value turns on it is `undetermined`. The twin is two-valued:
-  the scenario states only the atoms that Ponens evaluates to true, so an
-  unknown atom is false. Where Ponens reports `undetermined`, the twin either
-  records a breach or does not. No trace of the check produced an
-  `undetermined` verdict.
-- **`not_applicable` is not distinguished.** Ponens reports a policy whose
-  trigger never occurs as `passed` with `applicable: false`. The twin records
-  no breach, as for any pass.
+At finite-trace boundaries the twin follows Ponens's evaluator: `P`, `H` and
+the scoped past operators are strict, `F` includes the current action, `X` and
+`U` are strong (see the table above). The differences are these:
+
+- **Two values, not three.** The evaluator gives `undetermined` when a formula
+  turns on a fact that the trace does not record (§5.1). The twin is
+  two-valued: the scenario states only the atoms that Ponens evaluates to
+  true, so an unrecorded fact is false, and the twin either records a breach or
+  does not. No trace of the check produced `undetermined`. `undetermined` is
+  not the `unknown` status of [What is not translated](#what-is-not-translated),
+  which Ponens gives a policy that it cannot parse.
+- **A pass that does not apply.** Ponens reports a policy whose trigger never
+  occurs as `passed` with `applicable: false`. The twin records no breach, as
+  for any pass, and keeps no trace of the difference.
 - **`H_target` and `H_chain` are not scoped.** At the commit checked, Ponens's
-  parser reads both as `H` (its own source marks the scope as to do), and the
-  twin follows the evaluator rather than §2.3 of the specification. No gallery
-  policy uses either operator.
-- **When a breach appears.** A policy that looks only backwards is decided when
-  each step ends, so its breach appears at that step's cycle. A policy that
-  looks forward, or one over the whole trace, is decided at the end of the
-  session. The step that the breach names is the same in both cases.
-- **The reading of an action is Ponens's.** Whether `completed` holds (Ponens
-  looks for *pass* or *completed* in `result_summary`), whether a path is a
-  `high_stakes_path`, which actions are in a dependency chain: the twin does
-  not compute any of these. It receives them as facts of the scenario. A
-  scenario written by hand has to state them, and the twin then decides the
-  policies on those facts, which may differ from what Ponens would read from
-  the same JSON.
+  parser reads both as `H` (its source marks the scope as still to do), and
+  the twin follows the evaluator rather than §2.3. No gallery policy uses
+  either operator.
+- **When a breach appears.** A policy that looks only backwards is decided
+  when each step ends. A policy that looks forward, or one over the whole
+  trace, is decided when the session ends. The step that a breach names is the
+  same in both cases.
+- **The reading of an action is Ponens's.** Whether `completed` holds (the
+  evaluator looks for *pass* or *completed* in `result_summary`), whether a
+  path is a `high_stakes_path`, which actions are in a dependency chain: the
+  twin computes none of these and receives them as facts of the scenario. In a
+  scenario written by hand, the policies are decided on the facts you state,
+  which may differ from what Ponens reads from the same JSON.
 
 ## What is not translated
 
-- **One policy.** `two_person_approval_for_infra`, among the policies of no
-  pack, compares two approvers
+- **One policy.** `two_person_approval_for_infra`, one of the default
+  policies, compares two approvers
   (`P(UserApproval ∧ approver_2 ∧ approver_2 ≠ approver_1)`). Ponens's parser
   rejects the formula at the commit checked, and `ponens trace check` reports
   the policy as `unknown`. The twin keeps the formula as a comment with no law,
@@ -434,8 +406,8 @@ then the policy tool_call_budget is broken.
   itself. It asks Ponens's own code, through the installed `ponens` package,
   which atom holds at which action and which actions are in each chain and on
   each target. Without the package a trace opens as laws with no scenario, and
-  the comment at the top says why. A scenario that you write by hand must state
-  these facts (see [Try it](#try-it)).
+  the comment at the top says why; the document then has room for a scenario
+  written by hand (see [Try it](#try-it)).
 - **The other parts of Ponens.** Goal contracts, grades, signatures and review
   cases are not translated. The acceptance criteria of a trace's goals enter
   only as the collection `criteria`, which a policy can quantify over.
@@ -444,7 +416,7 @@ then the policy tool_call_budget is broken.
 
 **Misc ▸ Export to another system… ▸ Ponens** writes every law that records a
 breach (`the policy P is broken at step S`, or `the policy P is broken`) as one
-policy, and its named conditions as the sub-formulas. For the example above it
+policy, and its named conditions as the sub-formulas. For the example it
 writes:
 
 ```json
@@ -462,34 +434,36 @@ writes:
 ]
 ```
 
-On both traces of the example, this file gives the verdicts of the original
-policy (failed at action 3; passed). Notice three things:
+Saved as `policies.json` and given to `ponens trace check --policy-file`, this
+file gives the original verdicts on both traces: failed at action 3, and
+passed.
 
-1. The severity and the description come from the comment above the law; a
-   law without that comment is an `error` with no description. The gallery's
-   other fields (`name` as a title, `category`, `tags`, `examples`,
-   `language_level`, `author`) are not written.
-2. `le_source` gives the lines of the law and of the conditions it uses. Ponens
-   reads past a key that it does not know.
-3. The eight policies that Ponens decides by name are written back with the
-   gallery's formula for each, whatever their laws say: Ponens decides them by
-   their name, not by the formula.
+- The formula is printed again from its parse: `P(UserApproval)` for
+  `P UserApproval`, the same formula.
+- `severity` and `description` come from the comment above the law. The twin's
+  comment holds the gallery's `rationale` (its `description` when there is no
+  rationale), so the written-back `description` is the original rationale, and
+  the original `description` is not kept. A law without that comment is an
+  `error` with an empty description. The gallery's other fields (`name` as a
+  title, `category`, `tags`, `examples`, `language_level`, `author`) are not
+  written.
+- `le_source` gives the program lines of the law and of the conditions it
+  uses; Ponens reads past a key that it does not know.
+- The eight policies that the evaluator decides by name are written back with
+  the gallery's formula, whatever their laws say.
 
-A policy is one formula, so a policy with two laws (two sentences that
-conclude `the policy P is broken` for the same `P`) cannot be written: each of
-its laws is a problem at its line, and nothing is written.
-**Write anyway, with residues** then writes the other policies without it. A
-law with a condition that the writer does not recognise, for example one that
-compares step numbers (`S1 > 2`) or names a condition that no rule defines, is
-at present left out of the file without a problem. Compare the count in the
-export's note ("N policies") with the number of policies you expect.
+The export is refused, with a problem at the line of each law concerned and no
+file written, when a law cannot be written as a formula: a policy concluded by
+two laws, or a law with a condition that the writer does not recognise (a
+comparison of step numbers such as `S1 > 2`, or a named condition that no rule
+defines). Change or remove the law and export again.
 
 ## How the translation was checked
 
 A script, `migration/ponens/ponens_gate.py` in LE2, compared the twins with
 Ponens's evaluator, `ponens trace check --policy-file … --json`, at commit
 `2f91978` of Ponens (13 October 2026). It last ran on
-5 December 2026. For each pack, and for the policies of no pack, it wrote the
+5 December 2026. For each pack, and for the default policies, it wrote the
 policy file, built the twin with all 53 example traces of Ponens as
 scenarios, ran each scenario in LPS2, and compared, policy by policy:
 
@@ -516,7 +490,7 @@ is one verdict: one policy on one trace, `passed` or `failed`.
 | MISRA C++ (12) | 636 | 636 | 636 |
 | NIST AI Risk Management Framework (15) | 795 | 795 | 795 |
 | NIST SSDF (14) | 742 | 742 | 742 |
-| Policies of no pack (38 of 39) | 2,014 | 2,014 | 2,014 |
+| The default policies (38 of 39) | 2,014 | 2,014 | 2,014 |
 | **All (212 policies × 53 traces)** | **11,236** | **11,236** | **11,236** |
 
 Of the 11,236 verdicts, 9,735 are `passed` and 1,501 `failed`; 1,199 of the
@@ -526,36 +500,28 @@ each. The other 53 verdicts of the run are `unknown`: they are
 [What is not translated](#what-is-not-translated)), and are not counted. The
 last column is the way back: each twin written back as a policy file, and
 Ponens run again on the same traces with it. The results are in
-`migration/ponens/runs/gate/` of LE2, one folder for each pack and
-`summary.txt`.
-
-The pack names are those of Ponens's gallery; AI is artificial intelligence,
-CERT the secure-coding standard of the Software Engineering Institute (SEI), CMS the US Centers for
-Medicare & Medicaid Services, MiFID II the EU's Markets in Financial
-Instruments Directive, MISRA the Motor Industry Software Reliability
-Association's guidelines, DO-178C the RTCA standard for airborne software,
-JSF the Joint Strike Fighter, NIST the US National
-Institute of Standards and Technology, SSDF its Secure Software Development
-Framework, and FIX the Financial Information eXchange protocol.
+`migration/ponens/runs/gate/` of LE2.
 
 ## The published twins
 
 `examples/migration/ponens/` in LPS2 has one folder for each of the 13 packs,
-one, `ponens_defaults`, for the 39 policies of no pack, and `miniature`, the
-example of this guide. The folder's `README.md` lists the packs with their
-numbers of policies and traces, and **File ▸ Open example from server…** lists
-them under the Migration twins. Each folder has the twin, its ledger
-(`.ledger.json` and `.ledger.md`), a README (for a pack, with the text that
-the pack follows), and `sources/`:
+`ponens_defaults` for the default policies, and `miniature`, the example of
+this guide. Its `README.md` lists the packs with their numbers of policies and
+traces; **File ▸ Open example from server…** lists them among the Migration
+twins. Each folder has the twin, its ledger (`.ledger.json`, `.ledger.md`), a
+README, and `sources/`:
 
-- the policies of the pack as Ponens publishes them, its specification and the
-  page of its organisation, and Ponens's `LICENSE`, all copied without changes;
-- the pack's own example traces, with `.verdicts.json`, the output of
-  `ponens trace check --json` on each (made for the twin);
-- `policies.json`, the pack's policies as one policy file (made for the twin).
+- copied from Ponens without changes: the policies (`policies/*.json`),
+  Ponens's `LICENSE` and, for a pack, `pack.json`, `organization.json` and the
+  pack's description from Ponens's `spec/` folder (`ESMA_MIFID_AI_PACK.md` and
+  the like);
+- made for the twin: `policies.json`, the policies as one policy file, and a
+  `.verdicts.json` beside each trace of `traces/`, the output of
+  `ponens trace check --json`.
 
-A published twin has the pack's own traces as scenarios (2 to 14 of them),
-not all 53 of the check. The traces of `miniature` were written for this guide.
+A published twin has the pack's own example traces as scenarios (2 to 14 of
+them), not all 53 of the check. The traces of `miniature` were written for
+this guide.
 
 ## See also
 
