@@ -1,0 +1,9 @@
+{
+  "drl": ["shipping.drl"],
+  "facts": [
+    {"declared": "shipping.Order", "fields": {"id": "o1", "state": "placed"}},
+    {"declared": "shipping.Stock", "fields": {"item": "widget", "level": "available"}}
+  ],
+  "steps": [],
+  "maxFirings": 500
+}

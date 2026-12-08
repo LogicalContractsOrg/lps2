@@ -10,8 +10,8 @@ becomes an event with a causal law that says what it changes. LPS2 then runs the
 twin cycle by cycle on your facts, shows the working memory after each cycle, and
 explains why each fact is there. A rule base that only inserts facts also becomes a
 timeless decision service in Logical English. There is no way back to DRL. Java in
-the consequences, the order that salience and agenda groups impose, and several
-kinds of condition are not translated; see [What is not translated](#what-is-not-translated).
+the RHS, the order that salience and agenda groups impose, and several conditional
+elements are not translated; the main limits are in the first table below.
 
 ## Contents
 
@@ -32,8 +32,9 @@ kinds of condition are not translated; see [What is not translated](#what-is-not
 | Reads | a `.drl` file: `declare` blocks (without them, the fields that the rules use); rules with their attributes, patterns and constraints, `not`, `exists`, `or`, `accumulate` (`sum`, `count`, `min`, `max`), `insert`, `insertLogical`, `modify`, `delete` and `retract`. Optionally, a wording table `<name>.wording` beside it (see [Words](#words-the-wording-table)) |
 | Writes | Logical English for LPS (a `.le` document that LPS2 runs) and a ledger, `<name>.ledger.md`, with a verdict for each rule. For a rule base that only inserts facts, also `<name>_decision.le`, a timeless Logical English program. LPS2's own reader writes the same reading in LPS's own notation (`.lps`) |
 | Needs | For the Logical English: Logical English 2 (LE2) with LPS2 beside it, as on the hosted service. For LPS2's own reader: LPS2 alone. No Java: the translators read the DRL text and do not run Drools |
+| Main limits | Java in the RHS is not run, and that includes a setter followed by `update( $p )`: write such a change as a `modify` block. `global`, `function` and `query` are dropped without a warning. `eval`, `forall`, `collect`, `from` and `average` leave their rule untranslated. Salience and agenda groups give no order. A rule whose `modify` leaves its own LHS true fires again on every cycle. See [Differences in meaning](#differences-in-meaning) and [What is not translated](#what-is-not-translated) |
 | Checked against | A KIE session of Drools 10.2.0 (Apache KIE, incubating) on Java 21, running each published rule base on its working memory and its driver's steps |
-| Result | The five published twins end, under LPS2, with the working memory that Drools ends with (5 of 5 rule bases); the one decision service gives the two facts that Drools inserted. Drools re-run, and the twins re-checked, on 8 December 2026 |
+| Result | The five published twins end, under LPS2, with the working memory that Drools ends with (5 of 5 rule bases); the one decision service gives the two facts that Drools inserted (8 December 2026) |
 | Twins | `examples/migration/drools/` in LPS2: five twins, and five simplified rule bases in `drl/` for LPS2's own reader |
 | Licence of the twins | Apache License 2.0. Two rule bases and their Java classes are examples of Drools, unchanged, with Apache KIE's notices in `sources/NOTICE.txt` |
 
@@ -46,8 +47,8 @@ under the Apache License 2.0. Developer detail (the files, the Drools harness, h
 to run the tests, the history) is in the translator's
 [README](https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/migration/drools/README.md).
 The words *twin*, *ledger*, *residue block* and the three verdicts are defined in
-[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet);
-*fluent*, *event*, *action*, *causal law*, *reactive rule* and *cycle* are in the
+[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet),
+and the words of LPS (*fluent*, *event*, *causal law*, *reactive rule*, *cycle*) in the
 [glossary](../reference/glossary.md). Drools is a project of Apache KIE
 (incubating), which took no part in this work and did not review it.
 
@@ -98,8 +99,9 @@ end
 
 This is the twin that the translator wrote for it, with its header omitted (lines 1
 to 15: a title, and the disclaimer that every twin carries). The translator was
-given the working memory `Order("o1", "placed")`, `Stock("widget", "available")`,
-which it wrote as the `initially` sentence near the end:
+given the working memory `Order("o1", "placed")`, `Stock("widget", "available")`.
+It wrote that memory as the `initially` sentence near the end: the facts that hold
+at the start, before the first `fireAllRules()`.
 
 <!-- from: examples/migration/drools/shipping/shipping.le lines 16-68 -->
 ```
@@ -160,17 +162,19 @@ initially there is an order with id o1 and state placed
 
 Read the twin from the declarations down:
 
-- Each declared type became a *fluent*, a fact that holds over an interval of time:
-  `there is an order with id *an id* and state *a state*`. The fields keep their
-  `declare` order. The `known as` name (`order`) is the one LPS2 uses internally and
-  in its run output.
+- Each declared type became a fluent: `there is an order with id *an id* and state
+  *a state*`. The fields keep their `declare` order. The `known as` name (`order`) is
+  the one LPS2 uses internally and in its run output.
+- `the knowledge base shipping includes:` starts the rules. `the text of the rule base
+  is at …` records where the DRL is kept; it does not change what the program does,
+  and you do not need to write it.
 - `Stock` lost its `item` field. Every stock in this working memory has the item
   `widget`, so the field distinguishes no two facts, and the translator leaves it
   out; the ledger records this. Open the file without a working memory and the
   field stays (see [Try it](#try-it)).
-- Each rule became a *reactive rule*: `if` its patterns hold, `then` the events of
-  its consequence happen together, because a consequence is one block.
-- Each change to working memory became an event with a *causal law*, a
+- Each rule became a reactive rule: `if` its LHS holds, `then` the events of its RHS
+  happen together, because an RHS is one block.
+- Each change to working memory became an event with a causal law, a
   `when … then …` sentence. The `insert` is a shipment that starts; each `modify` is
   a field that becomes its new value, so the law both adds the new fact and ends the
   old one; the `delete` is the order that ends.
@@ -179,11 +183,17 @@ Read the twin from the declarations down:
 
 ### One run, compared with Drools
 
-The engine runs in cycles. The first rule fires in the first cycle, and its three
-events happen from cycle 1 to cycle 2; the second rule fires on the new state, and
-the order ends at cycle 3. This is the run on the command line
-(`./lps run examples/migration/drools/shipping/shipping.le`, cycles 4 to 10, which
-repeat cycle 3, omitted):
+The engine runs in cycles. A rule that fires on the state at cycle 1 makes its
+events happen from cycle 1 to cycle 2, and their effects hold from cycle 2. So the
+first rule fires at cycle 1, the order is shipped at cycle 2, the second rule fires
+at cycle 2, and the order is gone at cycle 3. This is the run on the command line,
+from an LPS2 checkout with LE2 checked out beside it (cycles 4 to 10, which repeat
+cycle 3, omitted):
+
+```sh
+LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/drools/shipping/shipping.le
+```
+
 
 ```
 fluents/0        [order(o1,placed),stock(available)]
@@ -197,9 +207,10 @@ fluents/3        [shipment(o1),stock(low)]
 Each `events/N` line lists the events that happened from cycle N−1 to cycle N, and
 the `fluents/N` line is the working memory at cycle N. Drools, given the same two
 facts in a KIE session and one call of `fireAllRules()`, fires the same two rules in
-the same order. The translator's Drools harness, an agenda listener that logs each
-firing, recorded the session in `sources/shipping.drools.json` in September 2026, and
-a re-run on 8 December 2026 gave the same record:
+the same order. The translator's Drools harness, a KIE session with an agenda
+listener that logs each firing, records this in `sources/shipping.drools.json`
+(re-run it as [How the translation was checked](#how-the-translation-was-checked)
+shows):
 
 | | Drools 10.2.0 | The twin under LPS2 |
 |---|---|---|
@@ -207,12 +218,12 @@ a re-run on 8 December 2026 gave the same record:
 | Second firing | `a shipped order is no longer pending`: deletes `Order("o1", "shipped")` | cycle 2 to 3: `order_ends(o1,shipped)` |
 | Final working memory | `Shipment("o1")`, `Stock("widget", "low")` | `shipment(o1)`, `stock(low)` |
 
-The final working memories are the same facts once the dropped `item` field is set
-aside, and the final working memory is what the tests compare (see
-[How the translation was checked](#how-the-translation-was-checked)).
+Apart from the `item` field that the twin leaves out, the two final working
+memories hold the same facts. The tests compare final working memories.
 
 LPS2 also explains each fact. Asked why there is a shipment for `o1` at cycle 3, it
-names the event, the causal law and the rule, each with its line in the twin:
+names the event, the causal law and the rule, each with its line in the twin. "At
+cycle 1" is the cycle in which the rule fired; the event runs from 1 to 2:
 
 ```
 $ ./lps explain examples/migration/drools/shipping/shipping.le --ask "why(holds(shipment(o1)),3)"
@@ -244,9 +255,6 @@ To run the published example:
 3. Right-click the bar of the shipment and read the explanation.
 4. Select **View ▸ The original this was converted from** to see `shipping.drl`.
 
-On the command line, from an LPS2 checkout with LE2 checked out beside it:
-`LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/drools/shipping/shipping.le`.
-
 To translate a rule base of your own into Logical English:
 
 1. In the Logical English editor (<https://le2.logicalcontracts.com/editor/index.html>),
@@ -255,8 +263,8 @@ To translate a rule base of your own into Logical English:
 2. Read the comment at the top of the document that opens. It counts the rules
    encoded, approximated and kept as residue, and names `<name>_decision.le` when the
    rule base only inserts facts.
-3. Add your working memory as an `initially` sentence before the end of the
-   document. Use the fluents of the `the fluents are:` section, not your Java
+3. Add your working memory as an `initially` sentence (the facts before the first
+   `fireAllRules()`) before the end of the document. Use the fluents of the `the fluents are:` section, not your Java
    classes: `there is a stock with item widget and level available`.
 4. Select **Misc ▸ Run in LPS**. LPS2 opens the program and runs it.
 
@@ -271,7 +279,9 @@ two facts. **File ▸ Show the Original…** shows the DRL.
 In the LPS2 IDE, **File ▸ Open…** on a `.drl` file uses LPS2's own reader, even
 where LE2 is installed, and opens `<name>.lps`, an LPS program in LPS's own
 notation. The reader is quicker to use when you want to run a rule base and do not
-need the Logical English or the ledger. For `shipping.drl` it writes:
+need the Logical English or the ledger. For `shipping.drl` it writes the program
+below; like the Logical English editor's **File ▸ Open…**, it has no working memory,
+so it keeps the stock's `item`:
 
 ```
 fluents order(_,_), stock(_,_), shipment(_).
@@ -302,7 +312,8 @@ click **Run**. On the command line the same is
 ./lps drools examples/migration/drools/shipping/sources/shipping.drl --facts "order(o1,placed), stock(widget,available)"
 ```
 
-which prints the reader's warnings and then the run; `--max-time N` changes the
+which prints any warnings of the reader (there are none for this file) and then the
+run; `--max-time N` changes the
 default of 8 cycles. **File ▸ Open example from server…** also lists the folder
 *Drools rule bases* (`examples/migration/drools/drl/`): five small rule bases written
 for the reader in a simplified DRL, with unquoted values and without semicolons,
@@ -332,33 +343,33 @@ which the Logical English translator is built; where the two differ, the note sa
 | `age > 25`, `!=`, `<`, `>=`, `<=`; `&&` | A comparison among the conditions: `and the age > 25` | |
 | A field of another pattern's fact (`s.room`, `room == $r`) | The same variable in both sentences | |
 | `not Alarm()` | `it is not the case that an alarm is on` | |
-| `exists Fire()` | `there is a fire in a room` | |
-| `A() or B()`; `age < 18 \|\| age > 65`; `not( A() or B() )` | One reactive rule for each alternative; `not A` and `not B` | Drools also makes one subrule for each alternative |
-| `$t : Number( intValue > 100 ) from accumulate( Order( $v : value ), sum( $v ) )`, or `accumulate( …; $t : sum( $v ); $t > 100 )` | `a total is the sum of each a value such that there is an order with id an id and value the value and the total > 100` | Also `count`, `min`, `max` |
-| `salience 10` | A comment on the rule | *Approximated*: LPS has no conflict resolution; see [Differences in meaning](#differences-in-meaning) |
+| `exists Fire()` | `there is a fire in a room` | A pattern, with a variable that nothing uses; see [Differences in meaning](#differences-in-meaning) for how often it fires |
+| The conditional element `or`: `A() or B()`; `not( A() or B() )` | One reactive rule for each alternative, as Drools makes one subrule for each; `not A` and `not B` | |
+| `\|\|` inside a constraint: `Person( age < 18 \|\| age > 65 )` | Also one reactive rule for each side | Drools has one constraint and one activation. When both sides hold, the twin's two rules make the same change, which happens once; see [Differences in meaning](#differences-in-meaning) |
+| `$t : Number( intValue > 100 ) from accumulate( Order( $v : value ), sum( $v ) )`, or `accumulate( …; $t : sum( $v ); $t > 100 )` | `a total is the sum of each a value such that there is an order with id an id and value the value and the total > 100` | Also `count`, `min`, `max`. `each a value` is how Logical English names the value collected |
+| `salience 10` | A comment on the rule | *Approximated*: LPS has no conflict resolution |
 | `no-loop`, `lock-on-active`, `enabled false`, agenda and calendar attributes | See [Rule attributes](#rule-attributes) | |
 | `insert(new Alarm())` | An event and its law: `an alarm starts` with `when an alarm starts then an alarm is on.` | The rule gets a condition that the fact is not there yet; see [Firing once](#firing-once) |
 | `insertLogical(new Hope())` | An intensional fluent: `there is a hope at a time if …` | See [Truth maintenance](#truth-maintenance) |
 | `modify( $s ) { setOn( true ) }` | `the sprinkler in *a room* turns on`, which starts `the sprinkler in the room is on` | `setOn( false )` stops it |
 | `modify( $o ) { setState( "shipped" ) }`, or `{ state = "shipped" }` | `the state of the order with id *an id* becomes *a state*`, which ends the old fact and starts the new one | |
-| `delete( $o )`, `retract( $o )` | `the order with id *an id* and state *a state* ends`, with `when … then it is not the case that …` | |
+| `delete( $o )`, and the deprecated `retract( $o )` | `the order with id *an id* and state *a state* ends`, with `when … then it is not the case that …` | |
 | A value computed in Java (`$c.getCount() + 1`, `$total.intValue()`, `$p.getName()`) | Computed in the conditions: `a second count = count + 1` | See [Values computed in Java](#values-computed-in-java) |
-| Other Java in the consequence | A comment on the rule; a residue block when the whole consequence is Java | The reader: the action `java_leaf(RuleName)` |
+| Other Java in the RHS | A comment on the rule; a residue block when the whole consequence is Java | The reader: the action `java_leaf(RuleName)` |
 | The working memory that your Java code inserts | `initially …` | Written by the translator for the published twins; you add it for your own file |
 | `insert` and `delete` by your Java code between two calls of `fireAllRules()` | Events of the environment in a scenario, ten cycles apart: `a fire starts in kitchen from 10 to 11.` | Published twins only |
 
 ### Facts as states of the world
 
-In LPS an event is something that happens in the world, not an operation on a store
-of facts, so the twin describes the world that the working memory describes. The
-insertion of a `Fire` is a fire that starts, its deletion is the fire that ends, and
-a `modify` that sets `on` to true is a sprinkler that turns on. The default words
-state what holds and what happens; a [wording table](#words-the-wording-table)
-gives better ones.
+The twin describes the world that the working memory describes: the insertion of a
+`Fire` is a fire that starts, its deletion is the fire that ends, and a `modify` that
+sets `on` to true is a sprinkler that turns on. The default words state what holds
+and what happens; a [wording table](#words-the-wording-table) gives better ones.
 
-A fact of the twin is identified by its field values. A Drools fact is an object, and
-two objects with the same field values are two facts in working memory, but in the
-twin they are one fluent. The translator does not invent names for objects.
+A fact of the twin is identified by its field values. In Drools' default identity
+mode, two objects with the same field values are two facts; in the twin they are one
+fluent, as they would be in a KIE base with `equalityBehavior` set to `equality`. The
+translator does not invent names for objects.
 
 A field that every fact gives the same value distinguishes no two facts, and the
 translator leaves it out, with a ledger entry: in the Drools fire example every
@@ -377,21 +388,21 @@ for your own file, add a `declare` for each type that the warning names.
 
 ### Firing once
 
-Drools fires an activation once: a rule does not fire again for the same facts
-unless a fact it matched changes, or the match is broken and made again. LPS evaluates
-every reactive rule on every cycle and fires it while its conditions hold. A rule
-that modifies or deletes a fact it matched usually stops matching by itself, in both
-systems. A rule whose only change is an insert does not, so the translator adds one
-condition: that the inserted fact is not there yet. In the fire example,
-`RaiseAlarm` gets `and it is not the case that an alarm is on`, and its comment says
-why. A rule that already has such a `not` in its DRL gets nothing more.
+LPS has no refraction: it evaluates every reactive rule on every cycle and fires it
+while its LHS holds. A rule whose RHS modifies a field that its own LHS constrains
+(`state == "placed"` becomes `"shipped"`), or deletes a fact it matched, stops
+matching by itself, in both systems. A rule whose only change is an insert does not,
+so the translator adds one condition: that the inserted fact is not there yet. In the
+fire example, `RaiseAlarm` gets `and it is not the case that an alarm is on`, and its
+comment says why. A rule that already has such a `not` in its DRL gets nothing more.
+A rule whose `modify` leaves its LHS true gets no condition; see
+[Differences in meaning](#differences-in-meaning).
 
 ### Truth maintenance
 
-A fact inserted with `insertLogical` holds while the conditions that inserted it hold,
-which is what an *intensional fluent* is: a fluent defined by a rule from other
-fluents, and not started or ended by events. The honest-politician example of Drools
-becomes:
+`insertLogical` becomes an *intensional fluent*: a fluent defined by a rule from
+other fluents, which holds exactly while that rule's conditions hold. The
+honest-politician example of Drools becomes:
 
 <!-- from: examples/migration/drools/honest_politician/honest_politician.le lines 33-34 -->
 ```
@@ -408,13 +419,13 @@ never withdrawn.
 
 | Attribute | In the twin |
 |---|---|
-| `no-loop` | The condition that the rule's change is not made already: for `modify( $a ) { setBalance( 100 ) }`, `and the balance is different from 100`. When the new value is computed from the old one (`setCount( $c.getCount() + 1 )`), the change is never already made, so `no-loop` is not translated, with a warning |
+| `no-loop` | A value guard, not Drools' `no-loop`: the condition that the field does not already have the new value. For `modify( $a ) { setBalance( 100 ) }`, `and the balance is different from 100`, so the rule fires once, as with `no-loop`. When the new value is computed from the old one (`setCount( $c.getCount() + 1 )`), no such guard exists, so `no-loop` is not translated, with a warning |
 | `lock-on-active` | Read as `no-loop`, with a warning: activations made by other rules' changes are not blocked |
 | `enabled false` | The rule is left out, and a comment says so |
 | `salience` | A comment; a salience that is an expression is read as no salience, with a warning |
 | `agenda-group` (other than `"MAIN"`), `ruleflow-group`, `auto-focus`, `activation-group` | Not translated, with a warning each: the rule is read as if its group always had the focus, and an activation group does not cancel the other activations of its group |
 | `date-effective`, `date-expires`, `calendars`, `timer`, `duration` | Not translated, with a warning each: the rule fires on each match, immediately |
-| `dialect` | No effect |
+| `dialect` | Ignored. The reader reads `modify` blocks in both forms, setters and `field = value` |
 
 Each attribute not translated is named in the rule's comment and makes its ledger
 entry *approximated*. What these readings were checked against is in
@@ -432,8 +443,8 @@ warning that names the value, and the translator never replaces it with a consta
 
 ### Words: the wording table
 
-A translator cannot know that an alarm "goes on". A wording table, a file
-`<name>.wording` beside the DRL, gives the words. Each line starts with the name that
+The default words are plain (`an alarm starts`). A wording table, a file
+`<name>.wording` beside the DRL, gives better ones. Each line starts with the name that
 the default reading gives a fluent or an event (the twin's declarations list them),
 then the words, with a place `*a …*` for each value, and optionally `known as` and
 the LPS name. This is the table of LPS2's simplified fire alarm:
@@ -488,25 +499,36 @@ run its tests.
 
 ## Differences in meaning
 
-- **Conflict resolution.** Drools fires one activation at a time, chosen by salience
-  and the agenda, and re-evaluates the agenda after each consequence. LPS fires every
-  rule whose conditions hold in a cycle, together, on the same state. A rule base whose
-  result depends on which rule fires first can end differently. In
-  `honest_politician`, Drools corrupts the four politicians one activation at a time;
-  the twin corrupts all four in cycle 2. The final state is the same.
-- **Firing once.** The condition that [Firing once](#firing-once) adds to a rule
-  whose DRL has no `not` of its own is not Drools' refraction. If another rule
-  deletes the inserted fact while the rule's conditions still hold, the twin fires
-  the rule again, where Drools, with the matched facts unchanged, does not.
+- **Conflict resolution.** LPS fires every rule whose LHS holds in a cycle, together,
+  on the same state; salience, agenda order and the engine's order among rules of
+  equal salience play no part. A rule base whose result depends on which rule fires
+  first can end differently. In `honest_politician`, `Corrupt the Honest` matches all
+  four politicians at once: Drools fires its four activations one by one, and the twin
+  makes the four changes together, in cycle 2. The final state is the same.
+- **A `modify` that leaves its LHS true.** Drools is property reactive by default: a
+  `modify` re-activates a pattern only if it changes a field that the pattern
+  constrains. LPS has no such rule, so the twin fires the rule again on every cycle
+  until the maximum time. For example, with
+  `when Fire() $c : Counter( name == "c" ) then modify( $c ) { setN( $c.getN() + 1 ) }`
+  and two fires, Drools 10.2.0 fires twice and ends with `n` = 2; the twin adds 1 on
+  every cycle. Give such a rule a condition that its own change makes false.
+- **The same change, once per cycle.** Within one cycle, rule instances that would
+  make the same change make it once. So `exists Fire()` and a `||` split into two
+  rules behave as in Drools in that cycle, but a positive pattern that matches several
+  facts, each activation making the same change, counts once where Drools fires once
+  per fact (in the example above, `n` goes up by 1 per cycle, not by 2).
+- **Firing once after an insert.** The condition that [Firing once](#firing-once) adds
+  to a rule whose DRL has no `not` of its own is not refraction. If another rule
+  deletes the inserted fact while the rule's LHS still holds, the twin fires the rule
+  again, where Drools, with the matched facts unchanged, does not.
 - **`no-loop`.** On a fact where the change is already made, Drools fires the rule
   once (a `modify` that changes nothing); the twin does not fire it. The final state
   is the same.
 - **Agenda groups, calendars and timers.** A rule in an agenda group that never gets
-  the focus never fires in Drools, but fires in the twin. A rule with a timer fires in
-  the twin at once.
-- **Facts.** See [Facts as states of the world](#facts-as-states-of-the-world): two
-  objects with the same field values are one fluent, and a field left out cannot take
-  another value until you translate again with facts that show it.
+  the focus fires in the twin. A rule with a timer fires in the twin at once.
+- **Facts.** Two objects with the same field values are one fluent, and a field left
+  out cannot take another value until you translate again with facts that show it
+  (see [Facts as states of the world](#facts-as-states-of-the-world)).
 - **The decision service.** The translator lets only the first rule by salience apply
   to a case in every rule base that only inserts. If your rules do not guard
   themselves with a `not` of the type they insert, Drools can insert one fact for each
@@ -535,7 +557,7 @@ A residue block is a comment, so the twin runs as if that rule did not exist.
 
 | Check | Against | What was compared | Result | When |
 |---|---|---|---|---|
-| The five twins | Drools 10.2.0 (a KIE session with an agenda listener, Java 21), on each twin's working memory and driver steps | The final working memory of Drools, read as fluents, against the twin's final state under LPS2 (`migration/drools/test_drools.pl`) | 5 of 5 rule bases end with the same facts | Drools first run September 2026; re-run 8 December 2026 with the same record, and the tests passed (SWI-Prolog 10.1.12) |
+| The five twins | Drools 10.2.0 (a KIE session with an agenda listener, Java 21), on each twin's working memory and driver steps | The final working memory of Drools, read as fluents, against the twin's final state under LPS2 (`migration/drools/test_drools.pl`) | 5 of 5 rule bases end with the same facts | 8 December 2026 |
 | The decision service of `discount` | The same Drools run | The two facts that Drools inserted, as the expected answers of the scenario | 2 of 2 | 8 December 2026 |
 | LPS2's reader (LPS2's `tools/drools_test.pl`) | Firing sequences written by hand | 18 runs of 13 rule bases (the five of `drl/` and eight that each exercise one construct), cycle by cycle; and 11 checks of how the reader reads a construct (a field kept or left out, the warnings, `or`, `insertLogical`, `no-loop`, the attributes, values in Java) | 18 of 18 runs and 11 of 11 checks as expected | 8 December 2026 |
 
@@ -545,7 +567,22 @@ because of their salience; and 5 left as residue, because their consequence is o
 firing sequence: Drools fired 11 activations in the fire example, among them the
 `println` rules that the twin does not have, and the steps of `honest_politician`
 differ as described in [Differences in meaning](#differences-in-meaning). None of the
-five rule bases depends on the order of firing.
+five rule bases depends on the order of firing, and none has a `modify` that leaves
+its own LHS true.
+
+To run Drools on the example yourself, build the harness, a Maven project in LE2's
+repository (`migration/drools/oracle/pom.xml`, Drools 10.2.0, Java 21), and give it
+the specification beside the DRL, which lists the DRL and the working memory:
+
+```sh
+cd <your LE2 checkout>/migration/drools/oracle && mvn -q package
+cd <your LPS2 checkout>/examples/migration/drools/shipping/sources
+<your LE2 checkout>/migration/drools/oracle/drl-oracle.sh shipping.spec.json
+```
+
+It prints the record shown in [the small example](#one-run-compared-with-drools),
+the same as `shipping.drools.json`. The translator's README says how to rebuild every
+twin with a fresh run of Drools.
 
 The hand-written firing sequences of the reader's tests are weaker than a run of
 Drools. The expected behaviour of the construct rule bases for `or`, `accumulate`,
