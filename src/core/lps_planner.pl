@@ -509,7 +509,7 @@ astar_push(P, D, Goals, G1, Plan0, Set-S, O0-S0-B0, O1-S1-B1) :-
 	;   O1 = O0, S1 = S0, B1 = B0                                  % dead end
 	).
 
-/* The heuristic: h^add over the delete relaxation (§I.7.4 stage 2).
+/* The heuristic: level sum (the sum of the layers at which the goal atoms first appear), not h^add, over the delete relaxation (§I.7.4 stage 2).
 
    Build the relaxed planning graph — apply every applicable action, keep only
    what it *adds*, never remove anything — until each goal has appeared or the
