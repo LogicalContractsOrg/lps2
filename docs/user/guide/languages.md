@@ -1,10 +1,9 @@
 # Logical English for LPS in other languages
 
-*Kind: guide · Audience: authors who write LPS programs in a language that is not English · Status: current (2026-11-25)*
+*Kind: guide · Audience: authors who write LPS programs in a language that is not English · Status: current (checked 2026-12-08)*
 
-You can write an LPS program in Logical English in six natural languages. Logical
-English (LE) is a way to write a program in the sentences of a natural language.
-Each language has its own version of Logical English:
+You can write an LPS program in Logical English (LE), the sentences of a natural
+language, in six languages. Each language has its own version of Logical English:
 
 | Language | Name of its Logical English | First sentence of an LPS program |
 |---|---|---|
@@ -16,10 +15,10 @@ Each language has its own version of Logical English:
 | German | Logisches Deutsch | `die Zielsprache ist: lps.` |
 
 A program has the same meaning in each language. Only two things change: the
-keywords, and the words that the author selects for the sentences of the program.
-LPS2 reads the program with Logical English 2 (LE2), the sister system. LE2 has the
-keywords of each language. Thus LPS2 needs an LE2 installation to open a `.le`
-file, in each language.
+keywords, and the words that you choose for the sentences of the program. LPS2
+reads a `.le` file with Logical English 2 (LE2), the sister system that holds the
+keywords of each language, so LPS2 needs an LE2 installation to open a `.le` file
+in any language.
 
 This page has two parts. The first part gives the keywords that an LPS program
 shares with a program that has no time. The second part gives the keywords that
@@ -39,12 +38,11 @@ only an LPS program has.
 
 A *timeless* program is a program of rules and facts with no time in it: its first
 sentence ends in `prolog.`, and it answers queries. An LPS program uses the same
-keywords for its templates, its rules, its scenarios and its queries. A *template*
-is the pattern of a sentence, with a slot for each thing that changes. A *scenario*
-is a set of facts with a name. A *query* is a question to the program.
+keywords for its templates, rules, scenarios and queries (the
+[glossary](../reference/glossary.md) defines each of these words).
 
-The table gives the main form of each keyword. Some keywords have a second form,
-which the table shows after a comma.
+The table gives the main form of each keyword. Where a keyword has other forms,
+the table shows them after a comma.
 
 | | English | Português | Español | Français | Italiano | Deutsch |
 |---|---|---|---|---|---|---|
@@ -65,17 +63,29 @@ which the table shows after a comma.
 | known as | `known as` | `conhecido como` | `conocido como` | `connu comme` | `noto come` | `bekannt als` |
 | which | `which` | `qual` | `cuál` | `quel` | `quale` | `welcher` |
 
-The guide [Logical English in other languages](https://le2.logicalcontracts.com/docs/user/guide/languages)
-of LE2 gives the other keywords of timeless Logical English, and the rules for
-numbers and dates.
+LE2's guide [Logical English in other languages](https://le2.logicalcontracts.com/docs/user/guide/languages)
+gives the other keywords of timeless Logical English, and the rules for numbers
+and dates. LE2 also has a short tutorial and a full reference written in each
+language:
+
+| Language | Tutorial | Reference |
+|---|---|---|
+| Português Lógico | [Introdução ao Português Lógico](https://le2.logicalcontracts.com/docs/user/tutorials/intro-pt.md) | [Referência do Português Lógico](https://le2.logicalcontracts.com/docs/user/reference/language.pt.md) |
+| Español Lógico | [Introducción al Español Lógico](https://le2.logicalcontracts.com/docs/user/tutorials/intro-es.md) | [Referencia del Español Lógico](https://le2.logicalcontracts.com/docs/user/reference/language.es.md) |
+| Français Logique | [Introduction au Français Logique](https://le2.logicalcontracts.com/docs/user/tutorials/intro-fr.md) | [Référence du Français Logique](https://le2.logicalcontracts.com/docs/user/reference/language.fr.md) |
+| Italiano Logico | [Introduzione all'Italiano Logico](https://le2.logicalcontracts.com/docs/user/tutorials/intro-it.md) | [Riferimento dell'Italiano Logico](https://le2.logicalcontracts.com/docs/user/reference/language.it.md) |
+| Logisches Deutsch | [Einführung in Logisches Deutsch](https://le2.logicalcontracts.com/docs/user/tutorials/intro-de.md) | [Referenz zu Logisches Deutsch](https://le2.logicalcontracts.com/docs/user/reference/language.de.md) |
+
+These tutorials and references teach timeless programs; the keywords below are
+the ones that an LPS program adds.
 
 ## The keywords that LPS adds
 
 An LPS program describes things that change in time. A *fluent* is a fact that is
 true for a period of time. An *event* is something that occurs between two times.
-An *action* is an event that the program does. A *reactive rule* tells the program
-what to do when something becomes true. A *causal law* tells how an event changes
-a fluent. A *constraint* tells what must not occur.
+An *action* is an event that the program does. A *reactive rule* says what the
+program does when something becomes true, a *causal law* says how an event changes
+a fluent, and a *constraint* says what must not occur.
 
 | | English | Português | Español | Français | Italiano | Deutsch |
 |---|---|---|---|---|---|---|
@@ -93,7 +103,7 @@ a fluent. A *constraint* tells what must not occur.
 | time: at | `at` | `em` | `en` | `à` | `a` | `zu` |
 | time: from | `from` | `de` | `desde` | `de` | `da` | `von` |
 | … to | `to` | `até` | `hasta` | `jusqu'à` | `fino a` | `bis zu` |
-| the noun of a time | `time` | `tempo`, `momento` | `tiempo`, `momento` | `temps`, `moment` | `tempo`, `momento` | `Zeitpunkt`, `Zeit` |
+| the noun of a time | `time` | `tempo`, `momento`, `instante` | `tiempo`, `momento`, `instante` | `temps`, `moment`, `instant` | `tempo`, `momento`, `istante` | `Zeitpunkt`, `Zeit`, `Moment` |
 | the maximum time | `the maximum time is` | `o tempo máximo é` | `el tiempo máximo es` | `le temps maximum est` | `il tempo massimo è` | `die maximale Zeit ist` |
 | the maximum real time | `the maximum real time is` | `o tempo real máximo é` | `el tiempo real máximo es` | `le temps réel maximum est` | `il tempo reale massimo è` | `die maximale Echtzeit ist` |
 | the minimum cycle time | `the minimum cycle time is` | `o tempo mínimo de ciclo é` | `el tiempo mínimo de ciclo es` | `le temps de cycle minimum est` | `il tempo minimo di ciclo è` | `die minimale Zykluszeit ist` |
@@ -106,11 +116,15 @@ of these constructs in English.
 
 ## A program in Logisches Deutsch
 
-Below is the example `examples/de/feuer.le`. It is the German version of
+The example `examples/de/feuer.le` is the German version of
 `examples/le/fire_simple.le`:
 
+<!-- from: examples/de/feuer.le -->
 ```
 Die Zielsprache ist: lps.
+
+% Die kleinste interessante reaktive Regel, in Logischem Deutsch.
+% Deutsche Fassung von ../le/fire_simple.le.
 
 Die maximale Zeit ist 5.
 
@@ -141,7 +155,7 @@ Wenn das Feuer gelöscht wird,
 dann gibt es nicht mehr ein Feuer.
 ```
 
-Do these steps:
+To compare the German program with the English one:
 
 1. Open the example `de/feuer` in the IDE.
 2. Click **Run**. The **Timeline** shows the fire at time 1, and the event
@@ -157,55 +171,71 @@ rules.
 German changes the position of the verb and the endings of words. Logisches
 Deutsch reads these sentences as German writes them:
 
-- **A template is a main clause**, with its verb in the second position: `das
+- A template is a main clause, with its verb in the second position: `das
   Feuer wird bekämpft`.
-- **After `wenn`, `falls`, `sobald` and `dass`, the verb is at the end**: `wenn
+- After `wenn`, `falls`, `sobald` and `dass`, the verb is at the end: `wenn
   das Feuer … gelöscht wird`, `dass es ein Feuer gibt`.
-- **After `dann` and `anfangs`, the verb comes immediately**, before the
-  subject: `dann wird das Feuer … bekämpft`, `Anfangs gibt es ein Feuer`.
-- **The time is before the last words of the sentence**, not after them: `das
-  Feuer wird von einem ersten Zeitpunkt bis zu einem zweiten Zeitpunkt bekämpft`.
-  A time at the end of the sentence is also accepted.
-- **The noun of a time is `Zeitpunkt`** (or `Zeit`, or `Moment`). `ein erster
+- After `dann` and `anfangs`, the verb comes immediately, before the subject:
+  `dann wird das Feuer … bekämpft`, `Anfangs gibt es ein Feuer`.
+- The time comes before the last words of the sentence: `das Feuer wird von
+  einem ersten Zeitpunkt bis zu einem zweiten Zeitpunkt bekämpft`. A time at the
+  end of the sentence is also accepted.
+- The noun of a time is `Zeitpunkt` (or `Zeit`, or `Moment`). `ein erster
   Zeitpunkt`, `der erste Zeitpunkt` and `dem ersten Zeitpunkt` are the same time.
-- **`vom` and `zum` are `von dem` and `zu dem`**: `vom ersten Zeitpunkt bis zum
-  zweiten Zeitpunkt`.
-- **A comma between clauses is permitted**: before `wenn`, `dann`, `dass`, `und`.
-  The tables above show `es ist nicht der Fall, dass` with its comma. The comma
-  is not a part of the keyword.
-- **The first word of a sentence can have a capital letter**: `Die Fluenten
-  sind:`, `Wenn …`, `Anfangs …`.
-- **`wenn` is "if" and also "when".** A rule `wenn … dann …` whose conclusion
-  names an event or an action is a reactive rule. A rule `wenn <an event> dann
-  …` whose conclusion only tells which fluents become true or false is a causal
-  law, as a rule with `sobald` is: `Wenn das Feuer gelöscht wird, dann gibt es
-  nicht mehr ein Feuer.`
-- **`nicht mehr` and `nicht` are a negation.** In the conclusion of a causal
-  law, `nicht mehr` tells that the fluent stops: `dann ist die Rechnung nicht
-  mehr offen`. `kein` is not read as a negation.
-- **The genitive.** Write the fluent with a genitive: `der Kontostand *einer
-  Person* beträgt *einen Betrag*`. Then `der Kontostand des Zahlers` and `der
-  Kontostand von Bob` are sentences of that fluent.
-- **An update has two forms.** The fluent comes first, then `das ist` and the old
-  value, then `wird zu` and the new value: `der Kontostand des Zahlers, das ist
-  eine Zahl Z, wird zu Z - B`. After `dann`, the verb `wird` comes first: `dann
-  wird der Kontostand des Empfängers, das ist eine Zahl E, zu E + B`. A variable
-  with a letter (`eine Zahl Z`) makes the calculation easy to read.
-- **A causal law needs `dann`.** `Sobald das Feuer gelöscht wird, gibt es nicht
-  mehr ein Feuer.` (without `dann`) is not read.
+- `vom` and `zum` are read as `von dem` and `zu dem`: `vom ersten Zeitpunkt bis
+  zum zweiten Zeitpunkt`.
+- A comma between clauses is permitted before `wenn`, `dann`, `dass` and `und`.
+  The tables above show `es ist nicht der Fall, dass` with its comma, but the
+  comma is not part of the keyword.
+- The first word of a sentence can have a capital letter: `Die Fluenten sind:`,
+  `Wenn …`, `Anfangs …`.
+- `wenn` means both "if" and "when". A rule `wenn … dann …` whose conclusion
+  names an event or an action is a reactive rule. A rule `wenn <an event> dann …`
+  whose conclusion only says which fluents become true or false is a causal law,
+  like a rule with `sobald`: `Wenn das Feuer gelöscht wird, dann gibt es nicht
+  mehr ein Feuer.`
+- `nicht mehr` and `nicht` are a negation. In the conclusion of a causal law,
+  `nicht mehr` says that the fluent stops: `dann ist die Rechnung nicht mehr
+  offen`. `kein` is not read as a negation.
+- Write a fluent about a person's property with a genitive: `der Kontostand
+  *einer Person* beträgt *einen Betrag*`. Then `der Kontostand des Zahlers` and
+  `der Kontostand von Bob` are sentences of that fluent.
+- An update has two forms. In the first, the fluent comes first, then `das ist`
+  and the old value, then `wird zu` and the new value: `der Kontostand des
+  Zahlers, das ist eine Zahl Z, wird zu Z - B`. After `dann`, the verb `wird`
+  comes first: `dann wird der Kontostand des Empfängers, das ist eine Zahl E, zu
+  E + B`. A variable named with a letter (`eine Zahl Z`) makes the calculation
+  easy to read.
+- A causal law needs `dann`: `Sobald das Feuer gelöscht wird, gibt es nicht
+  mehr ein Feuer.` is not read.
 
-The guide of LE2 gives all the rules of Logisches Deutsch, and the sentences that
-it does not read.
+[LE2's guide](https://le2.logicalcontracts.com/docs/user/guide/languages#german-the-sentences-of-logisches-deutsch)
+gives all the rules of Logisches Deutsch, and the sentences that it does not read.
 
-In the other five languages, the words of a sentence have the order of the
-template, and the time is at the end of the sentence, as in English: `o fogo é
-tratado de um primeiro tempo até um segundo tempo`.
+In the other four languages, the words of a sentence have the order of the
+template, and the time is at the end of the sentence, as in English: `o incêndio
+é combatido de um primeiro momento até um segundo momento`. The usual
+contractions of each language are read as the two words they join, also in a
+time:
+
+- Portuguese: `do primeiro momento`, `num primeiro momento`, `até ao segundo
+  momento`, and the update keyword `torna-se`.
+- Spanish: `del beneficiario`, `al beneficiario`; the order words `primer` and
+  `tercer` (`un primer momento`) as well as `primero` and `tercero`.
+- French: `d'un premier moment`, `du premier moment`, `jusqu'au deuxième moment`,
+  `des`.
+- Italian: `dal primo momento`, `fino al secondo momento`, `dell'ordinante`,
+  `all'importo`.
+
+The programs in Portuguese, Spanish, French and Italian write names in lower
+case (`bob`, `fariba`), as the English examples do, because a name with a capital
+letter is read as a variable in some places.
 
 ## Numbers
 
 In Portuguese, Spanish, French, Italian and German, a comma between two digits is
 the decimal comma: `1,5` is one and a half. A point divides the thousands:
-`1.250.000`. A time in a scenario is a whole number, in each language: `Fariba
+`1.250.000`. In every language, a time in a scenario is a whole number: `Fariba
 überweist 10 an Bob von 1 bis 2`.
 
 ## Where the examples are
@@ -224,6 +254,8 @@ Each program in another language is the translation of `examples/le/fire_simple.
 ## See also
 
 - [Logical English for LPS](../reference/le-for-lps.md): the reference, in English.
-- [Using the editor](ide.md): the manual of the IDE.
+- [Using the editor](ide.md): the IDE's manual.
 - [Logical English in other languages](https://le2.logicalcontracts.com/docs/user/guide/languages):
-  the guide of LE2, with the rules of each language.
+  LE2's guide, with the rules of each language.
+- LE2's tutorials and references in each language: see the table in
+  [The keywords of timeless Logical English](#the-keywords-of-timeless-logical-english).
