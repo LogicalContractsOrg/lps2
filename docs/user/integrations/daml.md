@@ -1,237 +1,197 @@
 # Daml and LPS
 
-*Kind: integration guide · Audience: users · Status: current (2026-10-18)*
+*Kind: migration guide · Audience: Daml developers · Status: current (checked 2026-12-08)*
 
-Daml is the smart-contract language of Canton. A smart contract is a contract that a
-computer program does. Canton is the ledger software that Digital Asset made for Daml
-contracts. A ledger is a shared record of contracts. The Canton Network is the public
-network of ledgers that use Canton. A Daml program is a
-set of *templates*. Each template describes a kind of contract, for example an IOU
-(a written promise to pay a debt) or an asset. The template also gives the fields of
-that contract.
-
-Each template also tells who must sign the contract (`signatory`) and who can see the
-contract (`observer`). It also tells which *choices* a named party (the
-`controller`) can exercise on the contract. A choice can archive the contract and
-make new contracts. Daml Scripts are the tests of a project. A Daml Script is a
-sequence of commands that parties send to a ledger.
-
-The connection between Daml and LPS (Logic Production System) operates in the two
-directions:
-
-- **File ▸ Open…** changes Daml source into a program in Logical English for LPS. It
-  uses the first Daml Script of the project as the scenario of that program. A
-  scenario is the sequence of events that the program receives. LPS2 then runs the
-  program.
-- **Misc ▸ Export to another system…** operates in the opposite direction. It writes
-  a Logical English for LPS program as a Daml module with a Daml Script.
-
-The two directions use translators that are part of the Logical English
-installation. Thus the two directions need LE2, the Logical English editor, next to
-LPS2 (`LPS_LE2_LIB`, refer to [Logical English](../guide/ide.md#logical-english)).
-The translators are open source. They are in the `migration/` folder of the Logical
-English 2 repository. The hosted service has this installation. On the hosted
-service, you must sign in before you can use the translators. The sign-in is free.
-Without Logical English, a `.daml` file opens as plain text. The export menu item
-then says that nothing can write the document.
+This guide is for developers who write Daml and want to run a project's
+templates and its Daml Script as a program of LPS, the Logic Production System.
+You open the `.daml` source of a project (Daml 3, as the Canton 3.5 SDK
+compiles it) and get its *twin*: the same contracts rewritten in Logical English
+for LPS, which LPS2 runs command by command. You see the active contracts after
+each command, ask why a command was refused, and read who may do what as a set
+of rules. In the other direction, **Misc ▸ Export to another system…** writes an
+LPS program as a Daml module with a Daml Script that you build and run on
+Canton. The translator reads source, not DARs: contract keys, interfaces, time,
+`case` and helper functions inside choices are not translated, and Daml Finance
+is out of reach; see [What is not translated](#what-is-not-translated).
 
 ## Contents
 
 - [At a glance](#at-a-glance)
-- [How to use it](#how-to-use-it)
-  - [The twins among the examples](#the-twins-among-the-examples)
-  - [Opening your own Daml](#opening-your-own-daml)
-  - [Running a twin](#running-a-twin)
-  - [Exporting to Daml](#exporting-to-daml)
-- [How Daml maps to LPS](#how-daml-maps-to-lps)
-  - [Contract ids are named by the scenario](#contract-ids-are-named-by-the-scenario)
-  - [Authorisation is a set of constraints](#authorisation-is-a-set-of-constraints)
-  - [Scripts are scenarios](#scripts-are-scenarios)
-  - [The way back: one State contract](#the-way-back-one-state-contract)
-- [Traps](#traps)
+- [A small example](#a-small-example)
+- [Try it](#try-it)
+- [How Daml maps to Logical English for LPS](#how-daml-maps-to-logical-english-for-lps)
+- [Differences in meaning](#differences-in-meaning)
+- [What is not translated](#what-is-not-translated)
+- [Back to Daml](#back-to-daml)
+- [How the translation was checked](#how-the-translation-was-checked)
+- [The published twins](#the-published-twins)
 - [See also](#see-also)
 
 ## At a glance
 
-| Direction | Where (menu item) | Files | What you get | Checked against |
-|---|---|---|---|---|
-| Daml into LPS | **File ▸ Open…**; the twins with **File ▸ Open example from server…** | `.daml` source (Daml 3) | a Logical English for LPS program, the *twin*. Templates become fluents. Creates and choices become actions. The rules about who can act become integrity constraints. The first Daml Script becomes the scenario. | Daml itself. We ran each script on a local Canton sandbox. The 4 scripts that set the time cannot run there. We ran those on the ledger that Daml Script keeps in memory (refer to [Traps](#traps)). We compared the final active contracts of each script with the final state of the twin in LPS2. 18 of 22 scripts end in the same state. The other 4 are different for known reasons (refer to [Traps](#traps)) |
-| LPS into Daml | **Misc ▸ Export to another system…** (on a `.le` document), then *Daml (Canton)* | a Logical English for LPS program | `Main.daml`: one `State` contract, one choice for each action, and the scenario of the program as a Daml Script. You can copy or save the result. | Canton again. We built the exported module and ran its script on a sandbox. We compared the final `State` with the final state in LPS2. They agree for all 22 twins and for the two token programs in the Logical English examples of LPS2 |
+| | |
+|---|---|
+| Reads | Daml 3 source: one `.daml` file, or a `.zip` of a project's `.daml` files (templates, choices, `data` records, Daml Script tests) |
+| Writes | A `.le` document in Logical English for LPS for the project's first script, one more document for each other script, and a ledger (`<twin>.ledger.md`). Back: a `Main.daml` module with one `State` contract and the program's scenario as a Daml Script |
+| Needs | Logical English 2 (LE2) installed beside LPS2, as on the hosted service: both translators are LE2's. Nothing of Daml is needed to translate or run a twin. To build and run an exported module you need the Daml SDK (`dpm` 3.5, which brings Canton and needs a JDK 17 or later) |
+| Checked against | 22 Daml Scripts of 11 projects made from the SDK's own templates (SDK 3.5.10): 18 run on a Canton 3.5 sandbox, 4 on Daml Script's in-memory ledger (the IDE Ledger) because they set the time. The way back: the 22 twins exported, built and run on the Canton sandbox |
+| Result | 18 of the 22 scripts end, in the twin, with exactly the active contracts that Daml ends with (Daml runs of 15 September 2026; compared again on 8 December 2026). All 22 exported twins end on Canton in LPS2's final state (18 October 2026). See [How the translation was checked](#how-the-translation-was-checked) |
+| Twins | `examples/migration/daml/` in LPS2: 22 programs in 11 folders |
+| Licence of the twins | Apache License 2.0, the licence of the SDK templates they come from; each folder keeps Digital Asset's notice |
 
-## How to use it
+Both translators are in LE2's repository, in `migration/daml/`:
+`daml_twin.pl` writes the twin and `daml_export.pl` writes the module back.
+LPS2 reaches them through its LE2 installation. They are open source under the
+Apache License 2.0, and the developer detail (the files, the oracle, the
+history) is in the translator's
+[README](https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/migration/daml/README.md).
+A *ledger* in this guide is either Canton's or the translator's report on what
+it translated; the second is always called the translation ledger. The
+translation ledger, its three verdicts (*encoded*, *approximated*, *residue*)
+and the residue block are defined in
+[the ideas you will meet](https://le2.logicalcontracts.com/docs/user/integrations/index.md#the-ideas-you-will-meet).
 
-### The twins among the examples
+## A small example
 
-We translated 11 sample projects of the Daml SDK (software development kit). They
-come from eight of the project templates that the `dpm new` command of the SDK gives.
-The translations are the *twins*. They are in `examples/migration/daml/`, with one
-folder for each project:
+The SDK's `skeleton` template has one template, `Asset`, with one consuming
+choice, `Give`:
 
-| Folder | Daml project | What it shows |
-|---|---|---|
-| `skeleton` | the skeleton of the SDK | an asset that its owner gives to a different party |
-| `token` | Daml intro, Daml Scripts | tokens that a party can issue only to itself; `submitMustFail` |
-| `simple_iou`, `contact` | Daml intro, choices | consuming and nonconsuming choices |
-| `restrictions` | Daml intro, constraints | `ensure`, `assert`; time, as residue |
-| `parties` | Daml intro, parties | signatories and controllers |
-| `quickstart` | the quickstart IOU | issue, transfer, split, merge, and a delivery-versus-payment trade |
-| `compose` | Daml intro, composing choices | nested exercises, one program for each script |
-| `coin_issuance`, `locking`, `multiparty` | `daml-patterns` | issue by proposal and acceptance, locking, agreement of more than one party |
+<!-- from: examples/migration/daml/skeleton/sources/main/daml/Main.daml -->
+```haskell
+module Main where
 
-Open a twin with **File ▸ Open example from server…**. The list shows the folders as
-*daml twin: skeleton*, *daml twin: token*, and so on. A project with more than one
-script gives one program for each script. The first program is `<project>.le`. Each
-other script gives `<project>_<script>.le`. That program
-[extends](../reference/le-for-lps.md#11-extends--a-knowledge-base-built-on-others)
-the first program and has its own scenario. For example,
-`quickstart_trade_test.le` starts with this line:
+type AssetId = ContractId Asset
 
-```
-the knowledge base quickstart_trade_test extends quickstart.
-```
-
-The folder of each twin also contains these files:
-
-- `sources/`. This folder contains the Daml files from which we made the twin,
-  without change, with the notice of Digital Asset and the Apache 2.0 licence.
-  **View ▸ The original this was converted from** shows those files, one after the
-  other, each below its name.
-- `<twin>.ledger.md` (and `.json`), the *ledger*. The ledger gives each element of
-  the Daml source with its verdict. *Encoded* means translated with no change of
-  meaning. *Approximated* means translated with a change of meaning that the ledger
-  records. *Residue* means not translated. The dialog of examples does not show the
-  ledgers. Read a ledger in the files of the project.
-
-Good first programs are `skeleton/skeleton.le` (three commands), `token/token.le`
-(commands that Daml refuses), and `quickstart/quickstart_trade_test.le` (a trade
-made from nested exercises).
-
-### Opening your own Daml
-
-Do these steps:
-
-1. Select **File ▸ Open…**.
-2. Select a `.daml` file.
-
-The server gives the file to the Daml translator. The status line says *converted*,
-or it gives the number of conversion notes. The notes are in a comment at the top of
-the document. They are the counts of the ledger, for example
-*main: 4 source elements encoded, 1 approximated, 0 residue.*
-
-A new tab opens, with the name of the module (`Main.daml` becomes `main.le`). The
-comment at the top tells what the program is and how contract ids operate.
-**View ▸ The original this was converted from** shows the Daml that you opened.
-
-All parts that the translator did not translate stay in the program between
-markers. The markers also give the reason and the original Daml text:
-
-```
-% RESIDUE simple_iou_choice_1 BEGIN: choice
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% inside the template, outside the subset (a key, an interface instance, a choice the reader did not parse)
-%   daml:
-%   | choice Redeem
-% RESIDUE simple_iou_choice_1 END
+template Asset
+  with
+    issuer : Party
+    owner  : Party
+    name   : Text
+  where
+    ensure name /= ""
+    signatory issuer
+    observer owner
+    choice Give : AssetId
+      with
+        newOwner : Party
+      controller owner
+      do create this with
+           owner = newOwner
 ```
 
-The file dialog also accepts a `.zip` file. With a `.zip` file, you can open all of a
-Daml project at one time. The translator reads all the modules of the project
-together. Thus a script in `Test.daml` becomes the scenario of the templates in
-`Main.daml`.
+Its test, `setup`, creates Alice's TV, has Alice give it to Bob, and has Bob
+give it back:
 
-### Running a twin
+<!-- from: examples/migration/daml/skeleton/sources/test/daml/Test.daml -->
+```haskell
+module Test where
 
-A twin is a usual Logical English for LPS document. Click **Run**, go through the
-cycles one step at a time, and ask why, as with all programs (refer to
-[the editor guide](../guide/ide.md#running-a-program)). Each command of the script is
-one action in one cycle. A command that Daml refuses, for example a
-`submitMustFail`, is an action that LPS2 refuses. The timeline shows the refused
-action with a red line through it. When you ask why (refer to
-[Asking why](../guide/ide.md#asking-why)), the answer gives the constraint that
-refused the action.
+import Main
 
-The comment of the scenario gives the contracts that are still active in Daml at the
-end. Thus you can compare those contracts with the final state of the twin:
+import Daml.Script
 
+setup : Script AssetId
+setup = script do
+-- user_setup_begin
+  alice <- allocatePartyByHint (PartyIdHint "Alice")
+  bob <- allocatePartyByHint (PartyIdHint "Bob")
+  aliceId <- validateUserId "alice"
+  bobId <- validateUserId "bob"
+  createUser (User aliceId (Some alice)) [CanActAs alice]
+  createUser (User bobId (Some bob)) [CanActAs bob]
+-- user_setup_end
+
+  aliceTV <- submit alice do
+    createCmd Asset with
+      issuer = alice
+      owner = alice
+      name = "TV"
+
+  bobTV <- submit alice do
+    exerciseCmd aliceTV Give with newOwner = bob
+
+  submit bob do
+    exerciseCmd bobTV Give with newOwner = alice
 ```
-% Daml (the script run on a Canton sandbox) ends with these active contracts (their payloads;
+
+This is the twin that the translator writes for the two files, with its header
+omitted (lines 1 to 17: what the program is, and the disclaimer that every twin
+carries). Run again on 8 December 2026, the translator wrote the same text:
+
+<!-- from: examples/migration/daml/skeleton/skeleton.le lines 19-95 -->
+```
+the target language is: lps.
+
+the maximum time is 5.
+
+the actions are:
+    *a party* creates the asset *an asset* with issuer *an issuer*, owner *an owner* and name *a name*; known as create_asset.
+    *a party* archives the asset *an asset*; known as archive_asset.
+    *a party* exercises give on the asset *an asset* with new owner *a new owner* creating *a second asset*; known as give.
+
+the fluents are:
+    *an asset* is an asset with issuer *an issuer*, owner *an owner* and name *a name*; known as asset.
+
+the knowledge base skeleton includes:
+
+the text of "the source main/daml/Main.daml" is at "sources/main/daml/Main.daml".
+
+the text of "the source test/daml/Test.daml" is at "sources/test/daml/Test.daml".
+
+% Asset: a party creates one; its signatories must be the one who submits (Daml's authorization)
+when a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+then the asset is an asset with issuer the issuer, owner the owner and name the name.
+
+it must not be true that
+    a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+    and the party is different from the issuer.
+
+it must not be true that
+    a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+    and the name is equal to "".
+
+it must not be true that
+    a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+    and the asset is an asset with issuer a second issuer, owner a second owner and name a second name.
+
+% Asset: archiving one (Daml's Archive choice) is for its signatories, and it must be active
+when a party archives the asset an asset
+    and the asset is an asset with issuer an issuer, owner an owner and name a name
+then it is not the case that the asset is an asset with issuer the issuer, owner the owner and name the name.
+
+it must not be true that
+    a party archives the asset an asset
+    and the asset is an asset with issuer an issuer, owner an owner and name a name
+    and the party is different from the issuer.
+
+it must not be true that
+    a party archives the asset an asset
+    and it is not the case that the asset is an asset with issuer an issuer, owner an owner and name a name.
+
+% Asset.Give (consuming): the controller (owner) must submit it, and the contract must be active
+when a party exercises give on the asset an asset with new owner an owner creating a second asset
+    and the asset is an asset with issuer an issuer, owner a second owner and name a name
+then the second asset is an asset with issuer the issuer, owner the owner and name the name
+    and it is not the case that the asset is an asset with issuer the issuer, owner the second owner and name the name.
+
+it must not be true that
+    a party exercises give on the asset an asset with new owner an owner creating a second asset
+    and the asset is an asset with issuer an issuer, owner a second owner and name a name
+    and the party is different from the second owner.
+
+it must not be true that
+    a party exercises give on the asset an asset with new owner an owner creating a second asset
+    and it is not the case that the asset is an asset with issuer an issuer, owner a second owner and name a name.
+
+it must not be true that
+    a party exercises give on the asset an asset with new owner an owner creating a second asset
+    and the asset is an asset with issuer an issuer, owner a second owner and name a name
+    and the name is equal to "".
+
+% Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):
 %   - asset(alice,alice,"TV")
-```
-
-To see who can do what, open **View ▸ Legal view: who may do what (Logical
-English)**. The legal view changes the integrity constraints of each action into one
-permission rule. It changes each causal law into an effect. The result is a timeless
-Logical English program in its own tab. You ask questions about that program in the
-LE2 editor.
-
-### Exporting to Daml
-
-Do these steps:
-
-1. Open a Logical English document with the target language `lps`. This can be a
-   twin, or a document of your own.
-2. Select **Misc ▸ Export to another system…**.
-3. Possibly more than one writer can translate the document. LegalRuleML is
-   frequently also available. In that case, select *Daml (Canton): the program as
-   one State contract, each action a choice, with its scenario as a Daml Script
-   (.daml)*.
-
-If the program can be written correctly, a window with the title
-*Exported as Daml (Canton)…* shows `Main.daml`. The window has the buttons **Copy**
-and **Save…**. The note of the window tells how to run the module:
-
-- Put the module in a Daml package.
-- Run `dpm build`.
-- Run `dpm sandbox`.
-- Run `dpm script` with `--script-name Main:scenario`.
-
-The script gives the final `State`. Daml has no public sandbox in the browser. Thus
-the window gives no link to open.
-
-If the program cannot be written correctly, the writer writes nothing. A window with
-the title *Export as Daml (Canton)… — not translatable* gives each problem. For each
-problem, the window shows its line as a link, the words of the program at that line,
-and the reason. For example, LPS2 refuses `examples/le/bank_transfer.le` because of
-its reactive rules and two constraints:
-
-```
-line 19 — a reactive rule (if ... then the program acts on its own) whose condition is an event, or whose conclusion is not a list of actions: Daml has no agent watching events — a program off the ledger must do that
-line 38 — a constraint relating two actions at once: Daml submits one command at a time
-```
-
-`examples/le/token.le` and `examples/le/fee_token.le` export without change. The two
-finance examples, `examples/finance/interest_rate_reset/` and
-`examples/finance/trade_lifecycle_record/`, also export, with their Daml companions
-(below).
-
-## How Daml maps to LPS
-
-| Daml | Logical English for LPS |
-|---|---|
-| `template Asset with issuer, owner, name` | a fluent with the contract id as its key, and the fields as its other places: `*an asset* is an asset with issuer *an issuer*, owner *an owner* and name *a name*` (a record field becomes flat: `iou : Iou` gives `iou issuer`, `iou owner`, …) |
-| `create` | an action of the party that sends the command. The action initiates the fluent: `*a party* creates the asset *an asset* with issuer *an issuer*, owner *an owner* and name *a name*` |
-| `choice Give with newOwner controller owner do …` | an action of the party that exercises the choice on a contract id: `*a party* exercises give on the asset *an asset* with new owner *a new owner* creating *a second asset*` |
-| a consuming choice; `archive`; the implicit `Archive` choice | a causal law that terminates the fluent of the contract: `then it is not the case that the asset is an asset with …` |
-| `create this with owner = newOwner` in a choice | the same law initiates the new contract: `then the second asset is an asset with issuer the issuer, owner the owner and name the name` |
-| `fetch` | a condition that the contract is active |
-| a nested `exercise` | put into the outer choice. A contract that the same transaction creates and consumes never gets to the state, as in Daml |
-| `signatory` | a constraint. The party that sends a create, or the authorisers of the choice, must include all signatories: `and the party is different from the issuer` refuses the create |
-| `controller` | a constraint that the party that exercises the choice is the controller |
-| an archived contract that a party exercises again | a constraint that the contract is active: `and it is not the case that the asset is an asset with issuer a thing, …` |
-| `ensure`, `assert`, `assertMsg`, `===` | constraints, one for each conjunct: `ensure name /= ""` becomes `and the name is equal to ""` |
-| `observer` | not in the twin (approximated). Who can *see* a contract is part of the privacy model of Daml. It is not part of the state of the ledger |
-| a Daml Script | a scenario with one command for each cycle, and parties as constants. `submitMustFail` is a command that LPS2 refuses. The scenario does not observe queries, `allocateParty`, user management and time (approximated) |
-| other scripts of the project | separate programs that extend the first program |
-
-### Contract ids are named by the scenario
-
-In Daml, the ledger gives the contract ids. Each id is a long calculated code, a
-hash. LPS cannot make new ids itself. Thus, for each contract that a command makes,
-the twin changes the id of the contract into a *place of the action*. The scenario
-gives the id, with the name that the script gave the contract:
-
-```
+% The twin's final state under LPS2 (`lps state`) is compared with it by test_daml.pl.
 scenario setup is:
     % the Daml Script setup
     alice creates the asset alice_tv with issuer alice, owner alice and name "TV" from 1 to 2.
@@ -239,208 +199,502 @@ scenario setup is:
     bob exercises give on the asset bob_tv with new owner alice creating c1 from 3 to 4.
 ```
 
-A constraint refuses a create with an id that is already in use. When you write such
-commands yourself, give each new contract a new name.
+Read it from the declarations down:
 
-### Authorisation is a set of constraints
+1. The template became a *fluent*, a fact that holds from the moment something
+   starts it until something ends it: here, an active `Asset` contract. Its
+   first place is the contract id and the others are the fields.
+2. `createCmd`, the implicit `Archive` choice and `Give` each became an
+   *action*, written as a sentence whose first place is the submitting party.
+   The `known as` name is the name that LPS2 shows in its own output.
+3. Each effect on the active contracts became a *causal law*, a `when … then …`
+   sentence. `Give` is consuming, so its law ends the old contract and starts
+   the new one, which keeps the issuer and the name and has the new owner.
+4. Every reason for Daml to reject a command became an *integrity constraint*,
+   an `it must not be true that …` sentence that refuses the action. For a
+   create there are three: the submitter is not the signatory, the `ensure`
+   fails, or the contract id is already in use. For `Give` there are also
+   three: the submitter is not the controller, the contract is not active, or
+   the `ensure` fails on the contract that the choice creates.
+5. The script became a *scenario*, the commands that LPS2 receives, one in each
+   *cycle* of the engine (`from 1 to 2` is the first cycle). The parties are
+   named by their hints in lower case, and each contract id is the name the
+   script binds it to; the last contract, which the script does not bind, is
+   called `c1`. The comment above the scenario holds the active contracts that
+   Daml itself ended with.
 
-In Daml, the rules about who can do what are in different places: `signatory`,
-`controller`, `ensure` and the ledger model. The twin gives each of those rules as
-an `it must not be true that` sentence. Each such sentence gives again the command
-that the rule controls:
+The `observer` clause and the four user-management statements of the script
+are not in the twin. The translation ledger marks those five elements
+*approximated* and the other five *encoded*. Fluents, actions, causal laws,
+constraints and cycles are defined in the [glossary](../reference/glossary.md),
+and [Logical English for LPS](../reference/le-for-lps.md) is the reference for
+the sentences.
+
+### One run, compared with Daml
+
+This is the run on the command line, with LE2 beside LPS2:
 
 ```
-it must not be true that
-    a party exercises give on the asset an asset with new owner an owner creating a second asset
-    and the asset is an asset with issuer an issuer, owner a second owner and name a name
-    and the party is different from the second owner.
+$ ./lps run examples/migration/daml/skeleton/skeleton.le
+events/2         [create_asset(alice,alice_tv,alice,alice,"TV")]
+fluents/2        [asset(alice_tv,alice,alice,"TV")]
+events/3         [give(alice,alice_tv,bob,bob_tv)]
+fluents/3        [asset(bob_tv,alice,bob,"TV")]
+events/4         [give(bob,bob_tv,alice,c1)]
+fluents/4        [asset(c1,alice,alice,"TV")]
+fluents/5        [asset(c1,alice,alice,"TV")]
+
+success (success)
 ```
 
-Thus a twin is frequently two or three times longer than its Daml source. The legal
-view puts the constraints together again into one permission for each command.
+Each `events/N` line is a command that LPS2 accepted, and the `fluents/N` line
+under it is the set of active contracts after that command. The output uses the
+`known as` names and LPS2's own notation, `asset(Id, Issuer, Owner, Name)`. The
+same script, run by `dpm script` on a Canton 3.5 sandbox (15 September 2026),
+ended with one active contract:
+
+| | Contract | issuer | owner | name |
+|---|---|---|---|---|
+| Daml | `Asset`, id assigned by the ledger | Alice | Alice | `"TV"` |
+| Twin | `c1` | `alice` | `alice` | `"TV"` |
+
+The two are compared on the payloads, because the ledger's contract ids are
+hashes that the twin cannot know.
+
+LPS2 also explains each contract. Asked why `c1` is active at cycle 4, it names
+the command and the law, with its line in the twin:
+
+```
+$ ./lps explain examples/migration/daml/skeleton/skeleton.le --ask 'why(holds(asset(c1,alice,alice,"TV")),4)'
+[holds]
+asset(c1,alice,alice,"TV") holds at cycle 4
+  initiated at cycle 3 and has persisted since — by happens(give(bob,bob_tv,alice,c1),3,4)
+    initiated causal law at src(examples/migration/daml/skeleton/skeleton.le,68,0,le) — initiated(happens(give(A,B,C,D),E,F),asset(D,G,C,H),[holds(asset(B,G,I,H),E)])
+```
+
+In the editor you ask the same question by right-clicking a bar of the fluent on
+the **Timeline**, and the line of the law is a link into the program.
+
+## Try it
+
+On the hosted service the translators are available to every signed-in visitor
+(see [the sign-in](index.md#the-ideas-you-will-meet)). On your own installation,
+start LPS2 with LE2 beside it ([Logical English](../guide/ide.md#logical-english)
+in the guide to the editor); without LE2, a `.daml` file opens as plain text.
+
+To run the small example and see a command refused:
+
+1. Open <https://lps2.logicalcontracts.com/ide?example=migration/daml/skeleton/skeleton.le>,
+   or select **File ▸ Open example from server…** and open *daml twin: skeleton*.
+2. Click **Run**, then open the **Timeline**. It shows the three commands and
+   the asset contracts that they create and archive.
+3. At the end of the scenario, add a command that exercises `Give` on a contract
+   that is already archived:
+   `alice exercises give on the asset alice_tv with new owner carol creating carol_tv from 4 to 5.`
+4. Click **Run** again. On the **Timeline** the new command is crossed out in
+   red, as `submit` would fail in Daml.
+5. Right-click the crossed-out command and ask **why not**. The answer names the
+   constraint at line 78, *the contract must be active*, with the values it was
+   checked with.
+6. Select **View ▸ The original this was converted from** to see `Main.daml`
+   and `Test.daml`.
+
+On the command line of your own installation, the same run is
+`LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/daml/skeleton/skeleton.le`.
+
+To translate a project of your own:
+
+1. Put the project's `.daml` files in a `.zip` file. The translator reads all
+   the modules of a zip together, so a script in `Test.daml` becomes the
+   scenario of the templates in `Main.daml`. You can also open one `.daml`
+   file, but then it has no scenario unless the file holds a script.
+2. Select **File ▸ Open…** and select the `.zip` or the `.daml` file.
+3. Read the status line and the comment at the top of the document that opens.
+   They count the elements encoded, approximated and kept as residue, for
+   example *skeleton: 5 source elements encoded, 5 approximated, 0 residue.*
+4. Click **Run**.
+
+The skeleton project opened this way gives the published twin without the
+comment that holds Daml's final state, because that comment comes from running
+the script on Canton, which the translator does not do when you open a file.
+
+**View ▸ Legal view: who may do what (Logical English)** turns the twin into a
+timeless Logical English program, with one permission rule for each command (the
+command is allowed when none of its constraints applies) and one effect rule for
+each causal law. The legal view opens in a tab of its own, and LE2 answers its
+questions: whether a party may exercise a choice on a given contract, and what
+the choice changes.
+
+## How Daml maps to Logical English for LPS
+
+| Daml | Logical English for LPS | Note |
+|---|---|---|
+| `template Asset with issuer, owner, name` | A fluent keyed by the contract id: `*an asset* is an asset with issuer *an issuer*, owner *an owner* and name *a name*` | A field of a record type is flattened: `iou : Iou` gives `iou issuer`, `iou owner`, … |
+| `ensure` | One constraint for each conjunct, on every create of the template, inside choices too | A conjunct the twin cannot state is listed in the translation ledger |
+| `signatory` | A constraint on each create: the submitter, or the authorizers of the choice that creates it (its controllers and the signatories of its contract), must include every signatory | A list of signatories becomes a constraint on each member |
+| `observer` | Nothing | Approximated; see [Differences in meaning](#differences-in-meaning) |
+| `choice` (consuming), `preconsuming`, `postconsuming` | An action of the exerciser on a contract id, `*a party* exercises give on the asset *an asset* with new owner *a new owner* creating *a second asset*`, and a law that ends the contract | The ids of the contracts it creates are places of the action |
+| `nonconsuming choice` | The same action, without the law that ends the contract | |
+| `controller` | A constraint: the exerciser must be the controller | |
+| `create` in a choice | The same law starts the new contract | |
+| `fetch` | A condition that the contract is active | |
+| `archive`, the implicit `Archive` choice | An action, or a law, that ends the contract; a constraint that the archiver is a signatory | |
+| Exercise of a contract that is not active | Refused by a constraint | |
+| A nested `exercise` | Put into the outer choice | A contract created and consumed in one transaction never reaches the state, as in Daml |
+| `assert`, `assertMsg`, `===` in a choice | Constraints on the choice, one for each conjunct | |
+| A Daml Script: `submit`, `submitMustFail`, `createCmd`, `exerciseCmd`, `createAndExerciseCmd`, `archiveCmd`, `allocateParty`, `let`, helper scripts | A scenario with one command for each cycle; parties are constants named by their hints | `submitMustFail` is a command that LPS2 refuses |
+| `query`, `queryContractId`, the script's own assertions, user management (`validateUserId`, `createUser`), time | Nothing | Approximated: listed in the translation ledger as not observed |
+| The project's other scripts | Programs of their own, `<project>_<script>.le`, each of which [extends](../reference/le-for-lps.md#11-extends--a-knowledge-base-built-on-others) the first and has its own scenario | |
+
+### Contract ids are named by the scenario
+
+In Daml the ledger assigns contract ids, and LPS has no way to invent new ones.
+So the twin makes the id of each contract that a command creates a *place*, an
+argument, of the command's action, and the scenario supplies it, using the name
+that the script binds the result to (`aliceTV` becomes `alice_tv`). A constraint
+refuses a create whose id names a contract that is already active. When you
+write commands yourself, give each new contract a new name.
+
+### Authorization is a set of constraints
+
+`signatory`, `controller`, `ensure` and the rule that only active contracts can
+be exercised are each one `it must not be true that` sentence, and each sentence
+repeats the command it governs. That is why a twin is often two or three times
+longer than its Daml. A command that Daml rejects is an action that LPS2
+refuses, and the explanation names the constraint. The legal view puts the
+constraints of each command back together as one permission.
 
 ### Scripts are scenarios
 
-The commands of a script become observations, one command for each cycle. The
-scenario does not observe some parts of a script. These parts are: the parts that
-only look at the ledger (`query`, `queryContractId`), the checks, the user
-management, and time. The ledger records each of those parts as approximated. A
-command that Daml refuses has a comment:
+Each `submit` becomes one command in one cycle. A `submitMustFail` becomes the
+same command with a comment above it, and the twin refuses it:
 
 ```
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
 ```
 
-### The way back: one State contract
+The statements that only read the ledger (`query`, `queryContractId`), the
+assertions of the script, user management and time leave nothing in the
+scenario. A project with several scripts gets one program for each; for
+example, `quickstart_trade_test.le` starts with
+`the knowledge base quickstart_trade_test extends quickstart.`
 
-The writer does not use contract keys. Daml 3 had no contract keys before Canton 3.5.
-Canton 3.5 has contract keys again, but only for a package that selects Daml-LF 2.3
-(`--target=2.3`), and more than one contract can have the same key. Thus the exported
-module cannot find a Daml contract from the values of an LPS fluent. For this reason,
-the writer puts all of the LPS state into **one** contract:
+## Differences in meaning
 
-- `template State` has an `operator` party as its signatory, and all the parties of
-  the program as observers. Each fluent is a list of records. A fluent with no
-  places is a `Bool`, a value that can only be true or false.
-- Each action is a choice of `State`. The controller of the choice is the party that
-  does the action. That party is the first place of the action. If that place
-  contains something that is not a party, the controller is the operator.
-- An integrity constraint on an action is an `assertMsg` before the update. A
-  constraint on states is an `assertMsg` on the new state.
-- The causal laws make the update. The module calculates the terminations and the
-  old values from the state before the action. Then it adds the initiations. Then it
-  removes the duplicates (`dedup`), because a fluent is a set.
-- `initially` is the `State` that the script makes. The scenario sends each observed
-  action with `trySubmit`. Thus a refused action does not change the state, as in
-  LPS2. The script gives the final `State`.
-- The **rules** of the program become Daml **functions**. A rule is a sentence that
-  is true when its conditions are true. An example is "the preceding business day
-  for a trade of a date is a second date". Daml has no rules, but it has functions.
-  When you ask a rule with some of its places known, the rule is a function. The
-  function goes from those places to the list of the other places. Thus the rule
-  above, asked with the trade and the date, becomes a function. The function takes
-  the trade and the date, and gives the business day. The writer makes one function
-  for each method that the program uses to ask a rule. Intensional fluents (fluents
-  that a rule defines) and the tables of facts of the program become functions in
-  the same way.
-- A **reactive rule** ("if the next step of a trade is a step that is ready, then the
-  trade performs the step") becomes a choice with the name `ReactiveCycle`. The
-  operator exercises the choice. The choice does each action that the reactive rules
-  ask for and that the constraints permit. The script exercises the choice one time
-  for each cycle of LPS. The writer still refuses a reactive rule that waits for an
-  event, not for a state. Such a rule needs a program outside the ledger that watches
-  the ledger and sends commands. Daml 2 had *triggers* for this purpose, and they are
-  now deprecated. The writer does not write such a program.
+- **Privacy.** The twin has no observers: every party sees every contract. The legal view and the constraints are about who
+  may act, never about who may see.
+- **One party submits each command.** The twin reads `submit` and
+  `submitMustFail` by one party; a submission that acts as several parties at
+  once is not read.
+- **Commands in one cycle.** Daml commits each `submit` as a transaction of its
+  own. LPS2 checks all the commands that a scenario puts in one cycle together,
+  and if a constraint refuses one of them, none of them takes effect. The
+  translator writes one command for each cycle; keep to that when you add
+  commands.
+- **`createAndExerciseCmd`** becomes two commands in two cycles: the create,
+  then the exercise on the contract it created. In Daml both are one
+  transaction, so the created contract is never visible and a failed exercise
+  undoes the create; in the twin the contract is active for one cycle, and a
+  refused exercise leaves it active.
+- **Values read from the ledger.** The scenario is worked out from the script
+  without a ledger, so a value that the script reads with `query` or
+  `queryContractId` and then passes to a command is not known. This is why
+  `compose_test_trade` ends differently.
+- **Time.** The twin has no ledger time (see the next section).
+- **Contract ids** are names, not hashes, and the comparison with Daml leaves
+  them out.
 
-**The Daml companion.** Some programs give a small number of predicates to Prolog,
-in a companion `.lps` file. These predicates are usually calendar arithmetic, for
-example "the day before a date". The writer cannot translate Prolog. Write the same
-predicates in Daml. Put them in a file with the name of the knowledge base and the
-extension `.daml`, next to the program. For example, use `interest_rate_reset.daml`
-for "the knowledge base interest rate reset". Possibly the file is missing, or a
-function is not in it. Then the writer refuses the export. The message gives each
-function that you must write, with its Daml type, for example
-`dayBefore_fb : Date -> [Date]` ("the day before a date": `b` for the place that the
-program knows, `f` for the place that it asks for).
-`examples/finance/interest_rate_reset/interest_rate_reset.daml` is an example.
+## What is not translated
 
-Record fields and choice arguments get their names from the places of the Logical
-English templates (`issuer : Party`, `observersPartyList : [Party]`). The general
-names `a1`, `a2`, … occur only for a relation that has no template.
+| In the source | What you see in the twin | What to do |
+|---|---|---|
+| Contract keys, interfaces and `implements`, type classes and `instance`, `data` types that are not records | A residue block with the Daml source | Translate it by hand |
+| `case`, text functions (`T.length`), helper functions that a choice calls | The conjunct or the choice as a residue block, or a note in the translation ledger | The same |
+| A choice that adds to a list in a field (`newObserver :: observers`) | A residue block with the reason | The same |
+| Time: `getTime`, `setTime`, `passTime`, `addRelTime` | Residue, including a choice that reads the ledger's time | Write the time as a fluent that the scenario sets |
+| Daml Finance | Nothing useful: its templates call interfaces that come as built DARs, not as source | Not supported |
 
-The writer finds the types from the program itself. A place that holds a party that
-does an action becomes a `Party`. A place that shares a variable with such a party
-also becomes a `Party`. A number becomes a `Decimal`. A place that a law compares or
-uses in a calculation also becomes a `Decimal`. A list becomes `[Party]` when one of
-its members is a party. A list also becomes `[Party]` when the name of the place is a
-list of parties (`*a party list*`). All other places become `Text`. A party that a
-law names (`the treasury`) becomes a field of `State` that the script allocates. The
-reason is that Daml cannot write the name of a party directly. A default value
-(`0 by default`) is the value that the module uses when no record holds a value.
+A residue block is a comment, so the twin runs as if the choice did not exist.
+In the quickstart's `Iou`, for example, two choices are kept as residue:
 
-## Traps
+<!-- from: examples/migration/daml/quickstart/quickstart.le lines 201-211 -->
+```
+% RESIDUE iou_iou_add_observer BEGIN: choice Iou_AddObserver of Iou
+% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
+% `(newObserver :: observers)` adds to a list held in a place, which LE cannot yet say (a list is a value, not a collection a law changes)
+% RESIDUE iou_iou_add_observer END
 
-- **The translator does not translate time.** `getTime`, `passTime`, `addRelTime`
-  and a choice that uses the time of the ledger are all residue. `coin_issuance`
-  does not have the lock that needs a maturity date. `restrictions` keeps IOUs that
-  Daml redeems. We ran the scripts that set the time on the ledger of Daml Script
-  itself, the ledger that it keeps in memory. Daml calls that ledger the IDE Ledger.
-  We did not run them on Canton, because the clock of the sandbox cannot be set. The
-  four scripts are `test_restrictions`, `coinIssuance`, `locking`, and
-  `simple_iou_test` of `parties`. For these four scripts, the final state in the
-  comment of the scenario is from the IDE Ledger.
-- **Four of the 22 scripts end differently in the twin. We expect this:**
-  - `restrictions`: time, a `case`, and the text functions `T.length` and
-    `T.isUpper` in an `ensure`.
-  - `compose_test_trade`: the script gives a value that it read from the ledger
-    (`queryContractId`) to a create.
-  - `coin_issuance`: time.
-  - `multiparty`: `Sign` uses `elem` on a helper function, and `Finalize` compares
-    sorted lists. Thus the twin ends with the `Pending` contract. Daml changes that
-    contract into an `Agreement`.
+% RESIDUE iou_choice_1 BEGIN: choice
+% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
+% inside the template, outside the subset (a key, an interface instance, a choice the reader did not parse)
+%   daml:
+%   | choice Iou_RemoveObserver : IouCid
+% RESIDUE iou_choice_1 END
+```
 
-  The comments of the scenarios of those four scripts still give the final state of
-  Daml. Thus you can see the difference yourself.
-- **Residue** is the parts that stay in the program with a marker. The translator
-  never removes them without a message. Residue includes contract keys, interfaces
-  and `implements`, `case`, type classes and `instance` declarations, data types that
-  are not records, and helper functions that choices call. It also includes choices
-  that add to a list in a field (`newObserver :: observers`). The ledger gives the
-  reason for each one.
-- **The translator cannot translate Daml Finance.** The Daml Finance templates use
-  interfaces that come as built packages, not as source. Thus the translator can see
-  the calls, but it cannot see what the calls do.
-- **The twin does not keep the observers.** The twin does not show who can see a
-  contract. The legal view and the constraints are about who can *act*.
-- **A `.daml` file alone has no scenario, unless it contains a script.** The
-  `Main.daml` of the skeleton alone gives the fluents, laws and constraints. But the
-  script of the skeleton is in `Test.daml`. You can select more than one `.daml`
-  file at the same time in **File ▸ Open…**. But the server still converts each file
-  separately, not as one project. To open a project with more than one module, put
-  the project in a zip file, and open the `.zip` file.
-- **Export refusals.** The writer writes nothing for a program that has one of these
-  items:
-  - a reactive rule that waits for an event (a program outside the ledger must do
-    this).
-  - a reactive rule that does an action of a party (in Daml, only that party can do
-    the action, not the cycle of the operator).
-  - composite events.
-  - a constraint that connects two actions.
-  - a goal to achieve (Daml has no planner).
-  - a place that holds a party in one sentence and a list in a different sentence.
-  - a predicate that the program gives to Prolog, with no Daml companion.
-  - an error in the LPS reading of the program.
+The second block holds only the first line of the choice that the reader could
+not parse; the whole choice is in `sources/`. The *Contract Assistant* that the
+blocks mention is an assistant of the hosted service that can propose a
+translation of a residue block.
 
-  The writer still refuses most of the Logical English examples of LPS2. The usual
-  reasons are reactive rules that wait for events, and composite events. Of the 19
-  examples in `examples/le/`, 2 export. The two finance examples export.
-- **The cycle does the actions of one cycle one after the other.** LPS does the
-  actions of one cycle together, each on the state before the cycle. The
-  `ReactiveCycle` of the module does them one at a time. Each action uses the state
-  that the action before it made. The two methods give different results only when
-  actions of the same cycle have an effect on each other.
-- **The exported module shows that the translation in the two directions operates.
-  The module is not the Daml that you put into service.** One contract holds all the
-  fluents. All parties see all data. Each choice consumes that one contract and makes
-  it again. Thus commands that come at the same time compete for the contract. Long
-  `assertMsg` expressions check the choices. A Daml author writes choices
-  differently.
-- **A list is `[Party]` only when the program says so.** A list gets the type
-  `[Party]` when the program puts a party into the list. It also gets this type when
-  the program puts a member of the list in the place of a party. It also gets this
-  type when the name of the place is a list of parties
-  (`*an observers party list*`, the name that a twin gives to a Daml `[Party]` field).
-  All other lists get `[Text]`. This includes a list whose members the program never
-  shows.
-- **Contract ids are `Text` in the direction back to Daml.** The ids of a twin
-  (`alice_tv`) become text fields of the records, not Daml `ContractId`s. The reason
-  is that the exported program has only one contract.
-- **Numbers are `Decimal`.** The Daml `Decimal` keeps a fixed number of decimal
-  places, ten. LPS numbers have no such limit. Thus a program that needs exact
-  fractions or very large whole numbers can end in a different state.
+## Back to Daml
+
+<a id="exporting-to-daml"></a>
+
+**Misc ▸ Export to another system…** writes a Logical English document for LPS,
+a twin or a program of your own, as a Daml module. To export:
+
+1. Open the document. Its first line must be `the target language is: lps.`
+2. Select **Misc ▸ Export to another system…**. If more than one format can
+   write the document, choose *Daml (Canton): the program as one State
+   contract, each action a choice, with its scenario as a Daml Script*.
+3. Read the notes of the window *Exported as Daml (Canton): …*, then click
+   **Copy** or **Save…** to keep `Main.daml`.
+4. Create a package with `dpm new <name> --template empty-skeleton`, add
+   `daml-script` to its dependencies, and put `Main.daml` in it.
+5. Run `dpm build`, start `dpm sandbox`, and run the script:
+   `dpm script --dar .daml/dist/<name>-0.0.1.dar --script-name Main:scenario --ledger-host localhost --ledger-port 6865 --upload-dar true --output-file final.json`.
+
+The script returns the final `State`, which is the program's final state.
+
+### One State contract
+
+Contract keys in Canton 3.x need Daml-LF 2.3 and are not unique, so the module
+cannot find a contract from the values of an LPS fluent. The exporter therefore
+puts the whole LPS state in one contract:
+
+- `template State` has an `operator` party as its signatory and every party of
+  the program as an observer. Each fluent is a field that holds a list of
+  records; a fluent with no places is a `Bool`.
+- Each action is a choice of `State`, controlled by the acting party, the
+  action's first place (the operator when that place is not a party).
+- A constraint on an action is an `assertMsg` before the update; a constraint on
+  states is an `assertMsg` on the new state.
+- The causal laws are the update, computed on the state before the choice:
+  endings, then old values, then the new records, with `dedup` because a fluent
+  is a set.
+- `initially` is the `State` that the script creates. The scenario submits each
+  command with `trySubmit`, so a refused command leaves the state as it was, as
+  in LPS2.
+
+For the skeleton twin above, the exporter writes a module of 105 lines (8
+December 2026). The record, the head of `State`, and the `Give` choice:
+
+```haskell
+data Asset = Asset with
+    asset : Text
+    issuer : Party
+    owner : Party
+    name : Text
+  deriving (Eq, Show, Ord)
+
+template State
+  with
+    operator : Party
+    parties : [Party]
+    asset : [Asset]
+  where
+    signatory operator
+    observer parties
+
+    choice Give : ContractId State
+      with
+        party : Party
+        assetArg : Text
+        newOwner : Party
+        secondAsset : Text
+      controller party
+      do
+        -- Logical English line 73: it must not be true that
+        assertMsg "refused: the program's constraint 18 on Give" (not (any (\r14 -> (let v40 = r14.issuer; v41 = r14.owner; v42 = r14.name in r14.asset == assetArg && ((party /= v41) && True))) this.asset))
+        -- Logical English line 78: it must not be true that
+        assertMsg "refused: the program's constraint 19 on Give" (not ((not (any (\r15 -> (let v43 = r15.issuer; v44 = r15.owner; v45 = r15.name in r15.asset == assetArg)) this.asset) && True)))
+        -- Logical English line 82: it must not be true that
+        assertMsg "refused: the program's constraint 20 on Give" (not (any (\r16 -> (let v46 = r16.issuer; v47 = r16.owner; v48 = r16.name in r16.asset == assetArg && ((v48 == "") && True))) this.asset))
+        -- Logical English line 68: when a party exercises give on the asset an asset with new …
+        let assetNew = dedup (filter (\r -> not ((let v49 = r.issuer; v50 = r.owner; v51 = r.name in r.asset == assetArg && any (\r17 -> r17.asset == assetArg && r17.issuer == v49 && r17.owner == v50 && r17.name == v51) this.asset))) asset ++ concatMap (\r18 -> (let v52 = r18.issuer; v53 = r18.owner; v54 = r18.name in (if r18.asset == assetArg then [Asset with asset = secondAsset; issuer = v52; owner = newOwner; name = v54] else []))) this.asset)
+        let next = this with asset = assetNew
+        create next
+```
+
+and the scenario:
+
+```haskell
+scenario : Script (Optional State)
+scenario = script do
+  operator <- allocatePartyByHint (PartyIdHint "Operator")
+  p_alice <- allocatePartyByHint (PartyIdHint "alice")
+  p_bob <- allocatePartyByHint (PartyIdHint "bob")
+  s0 <- submit operator do
+    createCmd State with
+      operator = operator
+      parties = [p_alice, p_bob]
+      asset = []
+  -- observed at 2
+  r1 <- trySubmit p_alice (exerciseCmd s0 CreateAsset with party = p_alice; assetArg = "alice_tv"; issuer = p_alice; owner = p_alice; name = "TV")
+  let s1 = either (const s0) identity r1
+  -- observed at 3
+  r2 <- trySubmit p_alice (exerciseCmd s1 Give with party = p_alice; assetArg = "alice_tv"; newOwner = p_bob; secondAsset = "bob_tv")
+  let s2 = either (const s1) identity r2
+  -- observed at 4
+  r3 <- trySubmit p_bob (exerciseCmd s2 Give with party = p_bob; assetArg = "bob_tv"; newOwner = p_alice; secondAsset = "c1")
+  let s3 = either (const s2) identity r3
+  queryContractId operator s3
+```
+
+The contract ids of the twin come back as `Text` fields, not as `ContractId`s,
+because the module has only one contract. Each part written from a sentence has
+a comment with that sentence's line.
+
+### Types
+
+The exporter finds the types in the program. A place that holds an acting party,
+or shares a variable with one, is a `Party`. A number, or a place that a law
+compares or computes with, is a `Decimal`. A list is `[Party]` when one of its
+members is a party, when a law puts a member of it in a party's place, or when
+the place is called a list of parties (`*an observers party list*`, as a twin
+calls a Daml `[Party]` field); any other list is `[Text]`. A date is a `Date`.
+Everything else is `Text`. A party that a law names (`the treasury`) becomes a
+field of `State` that the script allocates. A fluent's default (`0 by default`)
+is its value when no record holds one.
+
+### Rules, reactive rules and Daml companions
+
+A *rule*, a timeless sentence that is true when its conditions are true, becomes
+a Daml function from the places the program knows to the list of the places it
+asks for. `the preceding business day for a trade of a date is a second date`,
+asked with the trade and the date, becomes
+`thePrecedingBusinessDayForOfIs_bbf : State -> Text -> Date -> [Date]` (`b` for
+a place that is known, `f` for one that is asked for). There is one function for
+each way the program asks the rule, so recursive rules become recursive
+functions. *Intensional fluents* (fluents that a rule defines) and the program's
+tables of facts become functions in the same way.
+
+A *reactive rule*, an `if … then …` sentence by which the program acts on its
+own, becomes the operator's nonconsuming choice `ReactiveCycle` when its
+conditions read only the state. The choice takes each action that the reactive
+rules call for and the constraints allow, and the script exercises it once for
+each of LPS's cycles.
+
+Some programs leave a few predicates, usually calendar arithmetic, to Prolog in
+a companion `.lps` file. Those have no Logical English to translate, so you
+write them in Daml in a *Daml companion*: a file named after the knowledge base,
+with the extension `.daml`, beside the program (`interest_rate_reset.daml` for
+`the knowledge base interest rate reset`). When a function is missing, the
+export is refused, and the message gives its name and its Daml type, for example
+`daysBetween_fbb : Date -> Date -> [Decimal]`.
+`examples/finance/interest_rate_reset/interest_rate_reset.daml` in LPS2 is a
+complete companion.
+
+### What is refused
+
+The exporter writes nothing for a program that has one of these. Instead a
+window whose title ends with *— not translatable* lists each problem with its
+line, as a link, and the reason:
+
+| In the program | Why |
+|---|---|
+| A reactive rule that reacts to an event | Nothing on the ledger watches for events; a program off the ledger must do that, as Daml 2's triggers did |
+| A reactive rule that takes an action of a party | In Daml only that party can take it, not the operator's cycle |
+| A composite event (an event defined as a sequence of others) | Not translated |
+| A constraint that relates two actions | Daml submits one command at a time |
+| A goal to achieve | Daml has no planner |
+| A place that holds a party in one sentence and a list in another | Daml's types differ |
+| A predicate left to Prolog with no Daml companion | See above |
+| An error in the program's LPS reading | |
+
+For example, LPS2's `examples/le/bank_transfer.le` is refused because of its
+reactive rules:
+
+```
+line 19 — a reactive rule (if ... then the program acts on its own) whose condition is an event, or whose conclusion is not a list of actions: Daml has no agent watching events — a program off the ledger must do that
+```
+
+**Write anyway, with residues** in that window writes the parts that can be
+translated, and adds each part that cannot, with its line and the reason, as a
+comment at the end of the module. Such a partial module has not been run on
+Canton.
+
+### Before you use the module
+
+The module shows that the translation works in both directions; it is not the
+Daml that you would put into service. One contract holds every fluent, every
+party sees all the data, and every choice consumes that one contract and
+creates it again, so commands that arrive together compete for it.
+`ReactiveCycle` takes the actions of one cycle one after another, each on the
+state that the previous one left, where LPS takes them together on the state
+before the cycle; the two differ only when actions of one cycle bear on each
+other. And Daml's `Decimal` has ten decimal places, where LPS has unbounded
+whole numbers, so a program that needs exact fractions or very large numbers
+can end in another state.
+
+## How the translation was checked
+
+| Check | Against | What was compared | Result | When |
+|---|---|---|---|---|
+| Twins against Daml | 22 Daml Scripts of 11 projects from the templates of SDK 3.5.10. 18 ran on a Canton 3.5 sandbox (`dpm sandbox`, wall-clock time); the 4 that set the time (`test_restrictions`, `coinIssuance`, `locking`, and `simple_iou_test` of `parties`) ran on Daml Script's IDE Ledger | For each script, the payloads of the active contracts at the end, against the twin's final state in LPS2; contract ids left out | 18 of 22 scripts end with exactly Daml's contracts, among them the quickstart's delivery-versus-payment trade (nested exercises, transient contracts) and every `submitMustFail` as a refused command. The 4 others are below | Daml runs of 15 September 2026; the comparison run again with LPS2 and SWI-Prolog 10.1.12 on 8 December 2026, with the same result |
+| Twins written back | The same Canton 3.5 sandbox | Each of the 22 twins exported, built with `dpm build`, its script run on Canton; the final `State` against LPS2's final state. A mutant module (no law ends anything) must end elsewhere | 22 of 22 end in LPS2's state; 19 of the 22 mutants end elsewhere (the other three scenarios end no contract) | 18 October 2026 |
+| LPS2's own programs written back | The same | LPS2's 19 Logical English examples of that date, and the two finance examples | `token.le` and `fee_token.le` export and end in LPS2's state; 17 are refused with the reason. Both finance examples export and agree, and each of the interest-rate reset's 8 scenarios agrees too | 18 October 2026 |
+
+The four scripts that end differently, and why (the comment above each of
+their scenarios holds the contracts that Daml ended with, so you can see the
+difference in LPS2):
+
+- `restrictions`: `Redeem` reads the ledger's time and branches on a `case`, and
+  the `ensure` uses `T.length` and `T.isUpper`. These are residue, so the twin
+  keeps IOUs that Daml redeems.
+- `compose_test_trade`: the script passes a value read with `queryContractId` to
+  a create.
+- `coin_issuance`: `Lock` takes a maturity time and `Clawback` and `Unlock`
+  compare it with `getTime`, so the lock and what follows it are skipped.
+- `multiparty`: `Sign` uses `elem` on a helper function and `Finalize` compares
+  sorted lists. Both are residue, so the twin ends with the `Pending` contract
+  that Daml finalizes into an `Agreement`.
+
+The scripts that set the time did not run on Canton because the sandbox was
+started with its default wall-clock time; `dpm sandbox --static-time` was not
+tried. Since 18 October 2026 the exporter has gained the line comments and the
+partial export (18 November 2026), and LPS2's `examples/le/` has grown to 23
+programs. On 8 December 2026 the exporter accepts 3 of the 23 (`token.le`,
+`fee_token.le`, and `life.le`, changed on 1 December) and refuses 20; none of
+these modules has been run on Canton since 18 October.
+
+## The published twins
+
+The twins are in LPS2's `examples/migration/daml/`; **File ▸ Open example from
+server…** lists them as *daml twin: …*. Each folder holds the twin, one more
+program for each further script, the translation ledgers, and in `sources/` the
+Daml files it was made from, unchanged.
+
+| Folder | SDK template | What it shows |
+|---|---|---|
+| `skeleton` | `skeleton` | This guide's example |
+| `token` | `daml-intro-daml-scripts` | Tokens a party may issue only to itself; four scripts, with `submitMustFail` |
+| `simple_iou`, `contact` | `daml-intro-choices` | Consuming and nonconsuming choices |
+| `restrictions` | `daml-intro-constraints` | `ensure` and `assertMsg`; time and text functions as residue |
+| `parties` | `daml-intro-parties` | Proposals, authorization and delegation |
+| `quickstart` | `quickstart-java` | Issue, transfer, split, merge, and a delivery-versus-payment trade |
+| `compose` | `daml-intro-compose` | Nested exercises; seven scripts |
+| `coin_issuance`, `locking`, `multiparty` | `daml-patterns` | Issue by proposal and acceptance, locking, a multi-party agreement |
+
+The sources are the Daml SDK's own templates (`dpm new`), © Digital Asset
+(Switzerland) GmbH and its affiliates, under the Apache License 2.0; each
+`sources/` folder has the licence and a `NOTICE.txt`. The twins are offered
+under the same licence, "as is", with the disclaimer that each twin's header
+repeats. Digital Asset took no part in this work and did not review it.
 
 ## See also
 
-- In this documentation:
-  - [Other systems: the overview](index.md)
-  - [Solidity and LPS](solidity.md), the other smart-contract language, with
-    **Misc ▸ Deploy as Solidity…**
-  - [Drools and LPS](drools.md)
-  - [Logical English for LPS](../reference/le-for-lps.md), specially
-    [integrity constraints](../reference/le-for-lps.md#37-it-must-not-be-true-that---integrity-constraints),
-    [observations](../reference/le-for-lps.md#39-observations) and
-    [what has no LPS reading](../reference/le-for-lps.md#8-what-has-no-lps-reading-is-refused)
-  - [Using the editor: the menus](../guide/ide.md#the-menus) and
-    [Logical English](../guide/ide.md#logical-english)
-  - [Glossary](../reference/glossary.md)
-- In the Logical English IDE:
-  - [Other systems: importing and exporting](https://le2.logicalcontracts.com/docs/user/integrations/index),
-    specially [what could not be translated](https://le2.logicalcontracts.com/docs/user/integrations/index#what-could-not-be-translated)
-    and [when an export is refused](https://le2.logicalcontracts.com/docs/user/integrations/index#when-an-export-is-refused)
-  - [Logical English for LPS](https://le2.logicalcontracts.com/docs/user/reference/lps-target)
-- The documentation of Daml:
-  - [The Daml repository](https://github.com/digital-asset/daml) (Apache 2.0)
-  - [Daml and Canton documentation](https://docs.canton.network/), for Daml 3
-  - [Daml documentation](https://docs.daml.com/), for Daml 2
-  - [The Canton repository](https://github.com/digital-asset/canton)
-  - [Canton Network](https://canton.network/)
+- [Other systems and LPS](index.md) and [the Migration Gallery](gallery.md)
+- [Solidity and LPS](solidity.md), [Drools and LPS](drools.md)
+- [Logical English for LPS](../reference/le-for-lps.md):
+  [integrity constraints](../reference/le-for-lps.md#37-it-must-not-be-true-that---integrity-constraints),
+  [observations](../reference/le-for-lps.md#39-observations),
+  [what has no LPS reading](../reference/le-for-lps.md#8-what-has-no-lps-reading-is-refused);
+  the [glossary](../reference/glossary.md)
+- [Using the editor: the menus](../guide/ide.md#the-menus) and
+  [Asking why](../guide/ide.md#asking-why)
+- [Daml and Canton documentation](https://docs.canton.network/), and its
+  [Canton for Ethereum developers](https://docs.canton.network/appdev/modules/m2-canton-for-ethereum-devs.md)
+- [The Daml repository](https://github.com/digital-asset/daml) and
+  [the Canton repository](https://github.com/digital-asset/canton)
