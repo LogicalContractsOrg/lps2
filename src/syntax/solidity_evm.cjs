@@ -178,12 +178,37 @@ function dataCostOf(hexStr) {
       zero byte and 16 per non-zero one (EIP-2028) on top of the 21,000
       intrinsic, and the caller cannot know that from the gas used by
       execution alone. Counted here because this is where the bytes are. */
-  const call = async (caller, fn, args) => {
+  /*  Each call of the scenario is priced as a transaction of its own. runCall
+      alone keeps the journal between calls, so a slot read by one call would
+      be warm (100 gas) for the next, and EIP-2200 would price an SSTORE
+      against the value before the *first* call: both wrong for separate
+      transactions. So, as runTx does at its start: clear the journal (warm
+      sets, touched accounts) and the original-storage cache, then warm what
+      EIP-2929/3651 make warm for a transaction (sender, recipient, coinbase,
+      precompiles). The refund is then capped as runTx caps it (EIP-3529:
+      a fifth of the gas used, intrinsic included). */
+  const txBoundary = async (caller) => {
+    await vm.evm.journal.cleanup();
+    vm.evm.stateManager.originalStorageCache.clear();
+    vm.evm.journal.addAlwaysWarmAddress(caller.toString());
+    vm.evm.journal.addAlwaysWarmAddress(to.toString());
+    vm.evm.journal.addAlwaysWarmAddress('0x' + '0'.repeat(40));   // the default coinbase (EIP-3651)
+    for (let i = 1; i <= 0x11; i++) vm.evm.journal.addAlwaysWarmAddress('0x' + i.toString(16).padStart(40, '0'));
+  };
+  const intrinsicOf = (cd) => 21000 + 4 * cd.zero + 16 * cd.nonzero;
+  const call = async (caller, fn, args, asTx = false) => {
     const sig = `${fn}(${args.map((a) => a.t).join(',')})`;
     const data = selector(sig) + encode(args);
+    if (asTx) await txBoundary(caller);
     const r = await vm.evm.runCall({ caller, to, gasLimit: 30000000n,
       data: Buffer.from(data, 'hex') });
     r.lpsCalldata = dataCostOf(data);
+    if (asTx) {
+      const exec = r.execResult.executionGasUsed;
+      const refund = r.execResult.exceptionError ? 0n : (r.execResult.gasRefund ?? 0n);
+      const cap = (exec + BigInt(intrinsicOf(r.lpsCalldata))) / 5n;
+      r.lpsRefund = refund < cap ? refund : cap;
+    }
     return r;
   };
   for (const a of plan.calls) for (const x of a.args) if (x.t === 'address') addr(x.v);
@@ -194,9 +219,10 @@ function dataCostOf(hexStr) {
       does not run transactions, only calls. */
   const calls = [];
   for (const c of plan.calls) {
-    const r = await call(c.from ? addr(c.from) : deployer, c.fn, c.args);
-    const gas = String(r.execResult.executionGasUsed);
-    const row = { gas, calldata: r.lpsCalldata };
+    const r = await call(c.from ? addr(c.from) : deployer, c.fn, c.args, true);
+    //  gas: the execution gas the sender pays, the capped refund taken off.
+    const gas = String(r.execResult.executionGasUsed - r.lpsRefund);
+    const row = { gas, refund: String(r.lpsRefund), calldata: r.lpsCalldata };
     calls.push(r.execResult.exceptionError ? { ok: false, ...row } : { ok: true, ...row });
   }
   const reads = [];

@@ -236,7 +236,7 @@ corpus_case(Root, T) :-
 %	contract that has doubled in size fails here.
 cost_expectation(erc20, deployed, 2759).
 cost_expectation(erc20, deploy_gas, 686243).
-cost_expectation(erc20, first_call, 49570).      % alice: transfer(bob, 300), with intrinsic
+cost_expectation(erc20, first_call, 51570).      % alice: transfer(bob, 300), with intrinsic (each call its own transaction since 2026-12-08)
 
 cost_measured :-
 	twin_root(Root), format(atom(F), '~w/erc20/erc20.le', [Root]),
@@ -284,6 +284,14 @@ cost_checks(D) :-
 	    get_dict(intrinsic, R, In), In > 21000
 	->  record(cost_revert_reported, pass)
 	;   record(cost_revert_reported, no_reverted_call)
+	),
+	%  each call is priced as a transaction of its own: a reverted transfer
+	%  still reads the sender's balance from a cold slot (EIP-2929: 2,100),
+	%  which a slot left warm by an earlier call would price at 100
+	(   get_dict(calls, D, Rs2), member(R2, Rs2), get_dict(ok, R2, false),
+	    get_dict(gas, R2, G2), G2 >= 2100
+	->  record(cost_cold_slots, pass)
+	;   record(cost_cold_slots, warm_across_calls(D.calls))
 	).
 
 near(Name, Which, V) :-

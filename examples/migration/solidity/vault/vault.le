@@ -1,10 +1,10 @@
-% Twin of Vault (contracts/Vault.sol: a collateral vault reading a price feed (the E12 worked example)), translated by the Solidity translator.
+% Twin of Vault (contracts/Vault.sol: a collateral vault reading a price feed (the worked example of the Solidity guide)), translated by the Solidity translator.
 % One law per success path of each state-changing function, one integrity constraint per revert path;
 % the reverts' reasons are the comments above the constraints. See vault.ledger.md;
 % the contract itself: sources/Vault.sol (File > Show the Original in the Logical English editor, View > The original this was converted from in the LPS2 IDE).
 % Who may do what, when, with which effect: the legal view, computed from this program
 % (Misc > Legal View of This LPS Program in the Logical English editor, View > Legal view in the LPS2 IDE).
-% Related: vault_oracle.le is this twin with the borrow residue below filled in by the E12 convention
+% Related: vault_oracle.le is this twin with the borrow residue below filled in by hand
 % (the price feed as an event and a fluent) — a hand-written extension whose deposit laws are these, checked
 % by test_solidity.pl; vault_view.le is its legal-readable view with the price as an assumable question.
 %
@@ -59,7 +59,7 @@ then the collateral of the caller that is a second amount becomes second amount 
 %   |     }
 % RESIDUE Vault_borrow END
 
-% The final state of the scenario below: what the EVM gives for the same calls, and what the twin's run
+% The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks
 % as reverted leave no trace):
 %   - the collateral of alice is 150

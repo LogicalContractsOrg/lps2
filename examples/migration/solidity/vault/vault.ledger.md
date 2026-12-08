@@ -1,6 +1,6 @@
 # Migration ledger: vault
 
-Source: Solidity — contracts/Vault.sol: a collateral vault reading a price feed (the E12 worked example), contracts/Vault.sol
+Source: Solidity — contracts/Vault.sol: a collateral vault reading a price feed (the worked example of the Solidity guide), contracts/Vault.sol
 Translator: the Solidity translator (with solcjs)
 Date: 2026-12-08
 Source licence: MIT
@@ -41,7 +41,7 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 ## The scenario
 
-The twin's scenario runs under LPS2 (`lps state vault.le`); each row of *Source tests* above compares one fluent of the final state with the value the EVM gives for the same calls (the Solidity semantics, worked by hand in sol_migrate.pl's catalogue). Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
+The twin's scenario runs under LPS2 (`lps state vault.le`); each row of *Source tests* above compares one fluent of the final state with the value Solidity's semantics give for the same calls, worked out by hand in sol_migrate.pl's catalogue. Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
 
 Contract: Vault (contracts/Vault.sol).
 
