@@ -2,8 +2,8 @@
 
 *Kind: policy · Audience: everyone who uses the hosted sites · Status: current (2026-10-21: keys for the tools of the assistants)*
 
-This notice tells you which personal data the two hosted sites keep, and why. It also
-tells you how to make us correct or remove that data. Personal data is any
+This notice says which personal data the two hosted sites keep, and why, and how
+you can make us correct or remove that data. Personal data is any
 information about a person whom somebody can identify, for example an email address.
 
 The two sites are:
@@ -40,21 +40,21 @@ For each question or request about your data, write to
 You can sign in with one of these: a Google account, a GitHub account, or an email
 address and password that we made for you.
 
-When you sign in with Google or GitHub, these things occur:
+When you sign in with Google or GitHub, this is what happens:
 
 1. The site sends you to Google or GitHub.
 2. You sign in there.
 3. Google or GitHub makes sure that the email address is really your address.
-4. Google or GitHub tells us one thing: your email address.
+4. Google or GitHub sends us one thing: your email address.
 
 We do not ask for your name, your photograph, your contacts or any other thing.
 
-After you sign in, your browser keeps a small file with the name `lc_session`. This
-type of file is a cookie. The cookie contains your email address and the method that
+After you sign in, your browser keeps a small file called `lc_session`, a type of
+file known as a cookie. The cookie contains your email address and the method that
 you used to sign in. With the cookie, the two sites recognise you. The cookie expires
 after 14 days, or when you sign out. While a sign-in with Google or GitHub continues,
-there is a second cookie, `lc_oauth`. This cookie lives for a maximum of ten
-minutes. It makes sure that the answer from Google or GitHub comes back to the
+there is a second cookie, `lc_oauth`, which lives for at most ten minutes. It makes
+sure that the answer from Google or GitHub comes back to the
 browser that asked for it.
 
 Some persons sign in with Google or GitHub and do not hold a licence. The sites
@@ -74,18 +74,17 @@ Article 6(1)(b)).
 
 ## Your programs
 
-To answer a query, the server receives the program that you work on. The server
-calculates the answer and sends the answer back. The server keeps the program in its
-memory only while you use the program. The server does not keep the program with
-your account or your email address. Some features write a working copy of the
-program to the temporary space of the server. Examples of these features are the
-assistants and the importers of other systems. The server clears that space when the
-server starts again.
+To answer a query, the server receives the program that you work on, calculates the
+answer and sends the answer back. It keeps the program in its memory only while you
+use the program, and does not keep the program with your account or your email
+address. Some features, for example the assistants and the importers of other
+systems, write a working copy of the program to the server's temporary space. The
+server clears that space when it starts again.
 
 ## The assistants
 
 Some features of the editors use a large language model. A large language model is a
-program from a different company that writes text. These features help you to write
+program from another company that writes text. These features help you to write
 Logical English. When you use one of these features, we send your text to the
 company of the model that you selected (for example OpenAI, Anthropic or Google).
 We send the text that you give to the assistant. We also send your program when the
@@ -103,7 +102,7 @@ message to Sentry. It sends a name and an email address only if you type them.
 The sites count visits with **Cloudflare Web Analytics**. Cloudflare Web Analytics
 records which pages people visit, from which country, and with which type of browser
 and device. Cloudflare Web Analytics does not set a cookie. It does not follow you
-from one site to a different site.
+from one site to another.
 
 ## Keys for the tools of the assistants
 
@@ -135,8 +134,8 @@ The sites use only the cookies that are necessary for what you asked for:
 - on the Logical English site, `le_ui_lang`, which keeps the language that you
   selected for the menus.
 
-The sites do not use these cookies for advertising or for tracking. Thus the sites
-do not ask for your consent before they set them.
+The sites do not use these cookies for advertising or for tracking, so they do not
+ask for your consent before they set them.
 
 ## Other companies that handle data for us
 
@@ -161,7 +160,7 @@ At any time, you can write to us at **support@logicalcontracts.com** and ask us:
   licence ends;
 - to stop the use of the data.
 
-We answer in a maximum of one month. If you are not satisfied with our answer, you
+We answer within one month. If you are not satisfied with our answer, you
 can make a complaint to the Portuguese data protection authority, the *Comissão
 Nacional de Proteção de Dados* (CNPD), at [www.cnpd.pt](https://www.cnpd.pt). You
 can also make a complaint to the authority of the country where you live.

@@ -2,24 +2,21 @@
 
 *Kind: reference · Audience: developers · Status: current (2026-10-21: limits and keys)*
 
-The LPS2 server uses MCP, the
-[Model Context Protocol](https://modelcontextprotocol.io). MCP is the agreed method
-that a language model uses to call an outside program
-(`src/edges/lps_mcp.pl`). Thus a language model can use an LPS (Logic Production
-System) program. Examples of such language models are Claude Desktop, Claude Code,
-opencode, or any other program that uses MCP. The language model can open the LPS
-program as a **world**. A world is a running copy of the program, with its own state.
-The language model can then do these things:
+The LPS2 server speaks MCP, the [Model Context
+Protocol](https://modelcontextprotocol.io) (`src/edges/lps_mcp.pl`), so that any MCP
+client (Claude Desktop, Claude Code, opencode or another) can use an LPS (Logic
+Production System) program. The client opens the program as a **world**, a running
+copy of the program with its own state, and can then:
 
 - Monitor that world.
 - Ask if an action is permitted *before* it does the action.
 - Look forward and see what will follow.
 - Ask why something happened.
 
-LPS gives a different thing from
-[Logical English over MCP](https://le2.logicalcontracts.com/docs/user/api/mcp), and the
-two work together. LE (Logical English) tells you *what follows from these facts*. LPS
-tells you *what happens next, what is permitted now, and what must never become true*.
+LPS gives something other than [Logical English over
+MCP](https://le2.logicalcontracts.com/docs/user/api/mcp), and the two work together.
+LE (Logical English) says *what follows from these facts*; LPS says *what happens
+next, what is permitted now, and what must never become true*.
 
 ## Table of Contents
 
@@ -40,16 +37,15 @@ tells you *what happens next, what is permitted now, and what must never become 
 
 ## Why an agent wants this
 
-An agent is a language model that does actions for a person. Sometimes a language
-model must act in a world that has rules. Then the model has three problems that it
-cannot solve with only the data that it learned:
+An agent is a language model that acts for a person. When it must act in a world
+that has rules, it has three problems that its training data cannot solve:
 
 - The model does not know what is true now.
 - The model cannot calculate correctly what follows from a sequence of actions.
 - No rule can *stop* the model. A rule can only remind the model.
 
-An LPS program solves all three problems. An LPS program is a machine that keeps a
-state. The program changes that state only as its rules (its laws) say:
+An LPS program solves all three. It is a machine that keeps a state, and changes
+that state only as its rules (its laws) say:
 
 | The agent's question | The tool | What answers it |
 |---|---|---|
@@ -59,14 +55,13 @@ state. The program changes that state only as its rules (its laws) say:
 | What just happened, and why? | `explain`, `changes`, `find_first` | the recorded trace, with the law and the line that caused each change |
 | What do I still owe? | `obligations` | the goals that reactive rules made and that nothing has completed |
 
-An integrity constraint is a rule that says what must never become true. A reactive
-rule is a rule that makes a goal when something happens. The engine is the part of
-LPS that runs the program.
+An integrity constraint is a rule that says what must never become true; a reactive
+rule makes a goal when something happens; the engine is the part of LPS that runs
+the program (see the [glossary](../reference/glossary.md)).
 
-The guardrail is the most important part. A guardrail is a barrier that stops an
-action. `propose_action` does not ask the model to be careful. `propose_action` asks
-the engine. The engine replies with the constraint that refuses the action. The reply
-also gives the conditions that make the constraint apply:
+The guardrail is the most important part. `propose_action` does not ask the model to
+be careful: it asks the engine, which replies with the constraint that refuses the
+action and the conditions that make the constraint apply:
 
 ```json
 {"action": "transfer(fariba, 500, bob)",
@@ -80,30 +75,26 @@ also gives the conditions that make the constraint apply:
 
 ## Transports
 
-A transport is the channel that carries the messages between the client and the
-server. There are two transports:
+There are two transports:
 
-- **STDIO**, the plain input and output channels: `./lps mcp` reads one JSON-RPC
-  message on each line of standard input. A JSON-RPC message is a request in the JSON
-  text format. The command writes one reply on each line of standard output. Run the
-  command from the top folder of the project. The server finds the examples and
-  documents through paths that start from that folder.
-- **HTTP**, through the web: send `POST /mcp` to the IDE server (`./lps ide`). The IDE
-  is the editor of LPS2 in a web browser. The port is 3060 if you do not change it.
-  Put one JSON-RPC message in each request. `GET /mcp` replies `405`, because this
+- **STDIO**: `./lps mcp` reads one JSON-RPC message on each line of standard input
+  and writes one reply on each line of standard output. Run it from the top folder
+  of the project, because the server finds the examples and documents through paths
+  relative to that folder.
+- **HTTP**: send `POST /mcp` to the IDE server (`./lps ide`, the LPS2 editor in a
+  web browser), on port 3060 unless you change it, with one JSON-RPC message in each
+  request. `GET /mcp` replies `405`, because this
   server does not send a stream of events to the client.
 
-You can start a server with `LPS_TOKEN`. Such a server accepts the token at the MCP
-address in one of two forms. The first form is `Authorization: Bearer <token>`. The
-second form is `?token=` on the URL. The `/lpsapi` operations use a `token` field. But
-an MCP client has no place for that field. Thus the token goes in one of those two
-places.
+A server started with `LPS_TOKEN` accepts the token at the MCP endpoint either as
+`Authorization: Bearer <token>` or as `?token=` on the URL. The `/lpsapi` operations
+use a `token` field, but an MCP client has no place for that field.
 
 The server can also open `.le` programs if a copy of Logical English is on the
 machine (`LPS_LE2_LIB=<path to LogicalEnglish2>`). These programs are written in LE
-for LPS. LE for LPS is the language that people read and write. These programs
-include the twins that were migrated from Daml, Solidity and Drools programs. A twin
-is a copy of a program from a different system, written again in LE for LPS.
+for LPS, the form of LPS that people read and write, and they include the twins
+migrated from Daml, Solidity and Drools programs. A twin is a program of another
+system, written again in LE for LPS.
 
 ## Client setup
 
@@ -117,8 +108,7 @@ Claude Desktop, `claude_desktop_config.json`, with a local STDIO server:
 }
 ```
 
-Or, for a server that already runs, use `mcp-remote`. `mcp-remote` is a small program
-that sends the messages to the server:
+Or, for a server that already runs, use `mcp-remote`:
 
 ```json
 {
@@ -137,28 +127,26 @@ claude mcp add lps -- npx mcp-remote http://localhost:3060/mcp
 
 ## Worlds
 
-An MCP conversation is not a session. Thus the server gives a handle with a name for
-each world. A handle is a name that identifies one world. A **world** is one of two
-things:
+An MCP conversation is not a session, so the server gives each world a named handle.
+A **world** is one of two things:
 
 - **owned**: a session that this server made with `open_world`. The world moves
   forward when you call `observe`.
-- **attached**: a handle that reads a *live* session. A different person or program
-  controls that session (`list_live`, `attach_live`). Each tool that reads operates
-  in the same way on an attached world. `observe` on an attached world sends the
-  events to the controller of that session. `observe` does not move that session
-  forward itself.
+- **attached**: a handle that reads a *live* session that another person or program
+  controls (`list_live`, `attach_live`). Each tool that reads works in the same way
+  on an attached world. `observe` on an attached world sends the events to the
+  controller of that session, and does not move the session forward itself.
 
 Two rules apply to all tools:
 
-1. **Asking is free.** `propose_action`, `may`, `simulate`,
-   `what_would_violate` and `plan` run on a copy. The cycle of the world is the same
-   after the call as before the call. Each reply says this.
+1. **Asking changes nothing.** `propose_action`, `may`, `simulate`,
+   `what_would_violate` and `plan` run on a copy: the cycle of the world is the same
+   after the call as before it, and each reply says so.
 2. **Acting is explicit.** Only `observe` moves an owned world forward.
 
-A world is in the memory of the server that runs it. The handle of a world has a mark
-that identifies that server (`w3-1de44f`). Thus the server refuses a handle from a
-different server. The server does not think that such a handle is one of its own.
+A world is in the memory of the server that runs it, and its handle has a mark that
+identifies that server (`w3-1de44f`). So a server refuses a handle from another
+server instead of taking it for one of its own.
 
 ## Tools
 
@@ -174,7 +162,7 @@ different server. The server does not think that such a handle is one of its own
 | `list_live` / `attach_live` | – / `live` | the live sessions that run now, and a handle on one of them |
 
 A fluent is a fact that can change from one cycle to the next. `open_world` is the
-most important tool, because its reply gives the agent all of its vocabulary:
+most important tool, because its reply gives the agent its whole vocabulary:
 
 ```json
 {"world": "w1-1de44f", "cycle": 2, "status": "running",
@@ -186,8 +174,8 @@ most important tool, because its reply gives the agent all of its vocabulary:
  "state": ["target(21)", "heating(off)", "window_state(shut)", "temperature(20)"]}
 ```
 
-An agent that reads that reply cannot invent an event that the program does not know.
-The agent also knows, before it starts, which rule will stop it.
+An agent that reads that reply cannot invent an event that the program does not
+know, and it knows, before it starts, which rule will stop it.
 
 ### The guardrail
 
@@ -196,18 +184,16 @@ The agent also knows, before it starts, which rule will stop it.
 | `propose_action` | `world`, `action`, `cycles` | `permitted`; `refused_by` (the constraint, its English reading, its line, and the conditions that are true); `why_not`; and, when the action is permitted, the `consequences` of the action |
 | `may` | `world`, `candidates`, `limit` | one row for each action: permitted, refused, or *some instances*, with the names of the refused instances |
 
-If you give `may` no candidates, `may` tests all the actions that the program
-declares. An action can contain variables. A variable is a part of the action that
-can have different values. Such an action comes back as
-`"permitted": "some instances"`, with the instances that a constraint refuses. For
-example, `heat(A)` is permitted, but `heat(on)` is not permitted. That answer is more
-useful than "yes" or "no".
+If you give `may` no candidates, it tests all the actions that the program declares.
+An action can contain variables, and such an action comes back as `"permitted":
+"some instances"`, with the instances that a constraint refuses: for example,
+`heat(A)` is permitted, but `heat(on)` is not. That answer is more useful than "yes"
+or "no".
 
-The check calculates the constraints of the program one time. The check puts the
-action into the constraints and uses the real state of the world. The check is not a
-run: nothing changes, and no cycle passes. The answer is the same as the answer of the
-engine when the action really occurs. If you `observe` the action, the engine refuses
-it and names the same constraint.
+The check evaluates the program's constraints once, with the action put into them,
+on the real state of the world. It is not a run: nothing changes, and no cycle
+passes. The answer is the same as the engine's when the action really occurs: if you
+`observe` the action, the engine refuses it and names the same constraint.
 
 ### Looking ahead
 
@@ -222,20 +208,20 @@ it and names the same constraint.
 | Tool | Arguments | Reply |
 |---|---|---|
 | `state` | `world`, `at`, `match` | what is true now, or at a past cycle |
-| `observe` | `world`, `events`, `cycles` | **moves the world forward**; tells what changed, what the program did, and if a constraint refused the event |
+| `observe` | `world`, `events`, `cycles` | **moves the world forward**; reports what changed, what the program did, and if a constraint refused the event |
 | `timeline` | `world` | the intervals of each fluent, the events and composites in each cycle, and all that the engine refused. `events` has all that occurred. `actions` has the part of `events` that the program did itself. An event that is not in `actions` came from outside the program |
 | `changes` | `world`, `cycle` | what was initiated, terminated and updated, each with the event that caused it and the line of the law. This is the *cause_of* question |
 | `explain` | `world`, `question` \| `kind`+`what`+`at` | the five question forms, in English |
 | `find_first` | `world`, `holds` \| `happened` | the first cycle where something was true or happened |
 | `obligations` | `world` | the goals that are not complete |
 
-`explain` accepts five question forms. These forms are the forms of the engine:
-`why(happened(A), T)`, `why(holds(F), T)`, `why(stopped(F), T)`,
-`why_not(happened(A), T)`, `why_not(holds(F), T)`.
+`explain` accepts the engine's five question forms: `why(happened(A), T)`,
+`why(holds(F), T)`, `why(stopped(F), T)`, `why_not(happened(A), T)`,
+`why_not(holds(F), T)`.
 
 ## Prompts
 
-A prompt is a set of instructions that the server gives to the language model.
+The server offers two prompts:
 
 | Prompt | Arguments | What it sets up |
 |---|---|---|
@@ -244,7 +230,7 @@ A prompt is a set of instructions that the server gives to the language model.
 
 ## Resources
 
-A resource is a document that the server gives to the client.
+The server offers two resources:
 
 | URI | Content |
 |---|---|
@@ -254,13 +240,12 @@ A resource is a document that the server gives to the client.
 ## Limits and keys
 
 The public server, `lps2.logicalcontracts.com`, answers every client. It is a small
-server, and the IDE uses it too. Thus the server limits the calls of each client,
-so that each client gets a fair share. A server that you start on your own computer
-does not limit the calls that come from the same computer. The limits and the keys
-are the same as those of the Logical English server, and one key is valid on both
-servers. The Logical English document
-[Logical English over MCP](https://le2.logicalcontracts.com/docs/user/api/mcp#limits-and-keys)
-gives all the details and the settings of a server.
+server, and the IDE uses it too, so it limits the calls of each client to give each
+a fair share. A server that you start on your own computer does not limit calls from
+that computer. The limits and the keys are the same as those of the Logical English
+server, and one key is valid on both. The Logical English page [Logical English over
+MCP](https://le2.logicalcontracts.com/docs/user/api/mcp#limits-and-keys) gives all
+the details and the settings of a server.
 
 | Client | Calls in a minute | Calls in a day | Longest program text in a call |
 |---|---|---|---|
@@ -270,20 +255,19 @@ gives all the details and the settings of a server.
 | A client with the key of a licence holder | 300 | 50,000 | 1,000,000 characters |
 
 - `list_programs`, `list_worlds`, `list_live`, `world_status` and `close_world`
-  count as one call. The other tools, which compile or run a program, count as three
-  calls.
+  count as one call; the other tools, which compile or run a program, count as three.
 - A *session* starts when a client sends `initialize`. The reply gives the session
   identifier in the header `Mcp-Session-Id`. Without a key, the limit applies to
-  each session, and all the sessions from one internet address have, together, ten
-  times that limit.
+  each session, and all the sessions from one IP address have ten times that limit
+  together.
 - The program text in a call is the value of `source`.
-- A tool call can run for a maximum of 60 seconds. A maximum of four tool calls run
-  at the same time.
+- A tool call can run for at most 60 seconds, and at most four tool calls run at
+  the same time.
 - The same budget counts the programs that a client runs in the IDE (by their
   seconds) and the requests of the assistant that use the server's key.
 - When the server refuses a call, the reply is a normal result, marked
-  `isError: true`. Its text tells which limit the call reached and how many seconds
-  to wait.
+  `isError: true`. Its text says which limit the call reached and how many seconds
+  remain before the next call is accepted.
 
 To use a key, send it in the header `Authorization: Bearer lc_...`. The key of a
 licence holder also opens what the licence pays for, for example the private
@@ -295,33 +279,29 @@ To get a key, write to Logical Contracts.
 
 - `initialize` replies with the protocol version `2024-11-05`, the capabilities
   `tools`, `prompts` and `resources`, and the server name `LPS2 MCP Server`.
-- The result of a tool is its JSON reply. The text of one `text` content item
-  contains that reply. A reply that has an `error` field also sets `isError: true`.
-- A notification is a message that has no `id`. The server does the notification,
-  but it does not reply.
+- The result of a tool is its JSON reply, in the text of one `text` content item. A reply that has an `error` field also sets `isError: true`.
+- The server acts on a notification (a message with no `id`) but does not reply.
 - An unknown method gives the JSON-RPC code `-32601`. A message with no method gives
-  `-32600`. A tool that raises an exception gives `-32603`. Sometimes a tool cannot
-  answer. Then the tool replies with `error`, and the call does not fail. The reason
-  is that an agent can read an error and act on it.
-- Sometimes a model sends a tool name with unwanted text at the end
-  (`observe<|channel|>…`). The server then cuts the name at the `<`.
+  `-32600`. A tool that raises an exception gives `-32603`. A tool that cannot
+  answer replies with `error` instead of failing the call, because an agent can read
+  an error and act on it.
+- When a model sends a tool name with unwanted text at the end
+  (`observe<|channel|>…`), the server cuts the name at the `<`.
 
 Tests: `tools/mcp_test.pl`
 (`./myswipl.sh -q -g "consult('tools/mcp_test.pl')" -g "mcp_test:main" -t halt`).
 
 ## What this is not
 
-- **Not a way to edit programs.** Here, MCP gives a way to run programs and to ask
-  them questions. The IDE assistant writes programs.
+- **Not a way to edit programs.** Here, MCP runs programs and asks them questions;
+  the IDE assistant writes programs.
 - **Not a way to decide who can come in.** The server examines program text that comes
-  in a request (`open_world` with `source`). The server uses the sandbox rules of this
-  entry point for this check, the same as on `/lpsapi`. The sandbox rules stop a
-  program that does dangerous actions on the computer. The check is on, unless
-  `LPS_SANDBOX=0` declares the installation trusted. The server refuses a program that
-  tries to use the computer outside LPS, and it gives the reasons. The server does
-  not check a program that comes with the server. The command line does not check
-  your own file, for the same reason. *Who* can open a world is a different question.
-  `LPS_TOKEN` controls that question.
+  in a request (`open_world` with `source`) with the same sandbox rules as
+  `/lpsapi`, which stop a program that does dangerous actions on the computer. The
+  check is on unless `LPS_SANDBOX=0` declares the installation trusted, and the
+  server refuses, with the reasons, a program that tries to use the computer outside
+  LPS. The server does not check a program that comes with the server, and the
+  command line does not check your own file, for the same reason. *Who* can open a
+  world is another question, which `LPS_TOKEN` controls.
 - **Not shared with the IDE's sessions.** A world that you open through MCP and a
-  session that you open in the IDE are two different things. They meet at one point
-  only: a *live* session, which `attach_live` reads.
+  session that you open in the IDE are separate. They meet at one point only: a *live* session, which `attach_live` reads.

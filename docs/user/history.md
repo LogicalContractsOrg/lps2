@@ -1,27 +1,26 @@
-# A short history of Logical English and Logic Production Systems
+# A short history of Logical English and the Logic Production System
 
 *Logical English* is a way to write rules in English that a computer can run. For
-each answer, Logical English gives the reasons. *Logic Production Systems* (LPS)
+each answer, Logical English gives the reasons. The *Logic Production System* (LPS)
 runs programs that act over time, for example contracts and processes. These two
-languages did not appear in a short time. This page gives some of their history in
-order.
+languages took decades to develop, and this page gives their history in order.
 
 ## TLDR;
 
-> Logical English and Logic Production Systems come from forty years of research on
+> Logical English and the Logic Production System come from forty years of research on
 > logic programming at Imperial College London. Since 2017, projects on tax rules,
 > derivatives contracts and insurance policies have used them. Their 2026 versions
 > are open source and run in a web browser.
 
 ## Summary
 
-> Logical English and Logic Production Systems come from forty years of research on
+> Logical English and the Logic Production System come from forty years of research on
 > logic programming at Imperial College London. Robert Kowalski led this research. He
 > is one of the founders of logic programming. In 1986, his group implemented a large
 > part of the British Nationality Act as a logic program. This was one of the first
 > laws that a computer ever ran.
 >
-> The first prototype of Logic Production Systems was a student project at Imperial
+> The first prototype of the Logic Production System was a student project at Imperial
 > College in 2013. The implementation followed in 2015 and 2016. Logical English
 > followed in 2020. Since 2017, Logical Contracts has made both languages into
 > working systems. Projects used these systems:
@@ -52,7 +51,7 @@ order.
   Programming Language*, Journal of the ACM 23(4). This work gives the meaning of a
   logic program in three equivalent mathematical forms.
 - **1979.** R. Kowalski, Logic for Problem Solving, Artificial intelligence series 7,
-  North-Holland. “An introduction to logic, the theory of problem-solving,  and computer programming.”
+  North-Holland. “An introduction to logic, the theory of problem-solving, and computer programming.”
   Also R. Kowalski, Algorithm = Logic + Control. This paper says that an algorithm
   is a combination of two components. The logic component specifies the knowledge of
   a domain. The control component uses general strategies to apply that knowledge
@@ -68,7 +67,7 @@ order.
   Fluents are states, kept as a database of facts that change over time. Events
   cause the changes from one state to the next. This distinction is one of the
   foundations of LPS.
-- **1987.** The first version of SWI-Prolog, by Jan Wielemaker
+- **1987.** The first version of SWI-Prolog, by Jan Wielemaker.
 - **1988.** F. Sadri and R. Kowalski, A theorem-proving approach to database
   integrity, Foundations of deductive databases and logic programming, Morgan
   Kaufmann. This work uses forward reasoning to check the integrity of database
@@ -92,7 +91,7 @@ order.
   in *Computational Logic*, volume 9 of the Handbook of the History of Logic,
   Elsevier.
 
-### Logic Production Systems, and the first implementations
+### The Logic Production System, and the first implementations
 
 - **2015.** R. Kowalski and F. Sadri, [*Reactive Computing as Model Generation*](http://www.doc.ic.ac.uk/~rak/papers/LPS%20revision.pdf),
   New Generation Computing 33(1). This paper is the first full description of LPS.
@@ -171,24 +170,24 @@ order.
 
 - **March 2026.** M. Calejo, [*Can we vibe code financial contracts?*](https://www.jibfl.co.uk/articles/can-we-vibe-code-financial-contracts-),
   Butterworths Journal of International Banking and Financial Law, March 2026,
-  pages 162–164. This article tells how an LLM (large language model) and Logical
+  pages 162–164. This article describes how an LLM (large language model) and Logical
   English can work together. Together, they change contract wording into a program.
   A lawyer without technical training can read this program.
 - **April 2026.** Work starts on Logical English 2 (LE2). LE2 is a new
   implementation, written from the start by Miguel Calejo with Claude Code, with
-  help from Jacinto Dávila. LE2 is fully compatible with the previous versions:
+  help from Jacinto Dávila. It is fully compatible with the previous versions:
   [LogicalContractsOrg/LogicalEnglish2](https://github.com/LogicalContractsOrg/LogicalEnglish2).
-  LE2 has its own editor in the browser. It explains each answer and keeps tests
-  inside the program. It operates in six languages (English, Portuguese, Spanish,
+  It has its own editor in the browser, explains each answer and keeps tests
+  inside the program, and operates in six languages (English, Portuguese, Spanish,
   French, Italian and, from November 2026, German).
-- **May 2026.** Work starts on LPS2, the new implementation of Logic Production
-  Systems. You write LPS2 programs in Logical English or in LPS:
+- **May 2026.** Work starts on LPS2, the new implementation of the Logic Production
+  System. You write LPS2 programs in Logical English or in LPS:
   [LogicalContractsOrg/lps2](https://github.com/LogicalContractsOrg/lps2). LPS2 gives
   many visualisations, and runs the programs of the first LPS.
 - **July 2026.** Preview of Logical English 2 at the
   [Workshop of the Prolog Education Group](https://prolog-lang.org/Education/PrologEducationWS2026.html),
   ICLP
-- **3 October 2026.** Logical English 2 and LPS 2 are released as open source, with
+- **3 October 2026.** Logical English 2 and LPS2 are released as open source, with
   the Apache 2.0 licence. Both systems run in the browser:
   <https://le2.logicalcontracts.com> and <https://lps2.logicalcontracts.com/ide>.
 - **October 2026.** Logical Contracts offers the Logical English Translators to
@@ -198,4 +197,4 @@ order.
   rule systems are now in the `migration/` folder of the Logical English 2
   repository. The two translators of LPS2 are again in the LPS2 repository: the
   Drools reader, and Deploy as Solidity.
-- **December 2026.** Logical Contracts team gives tutorial at [JURIX](https://www.irit.fr/jurix2026/workshops-and-tutorials/): "Logical English as a Lingua Franca for Representing and Reasoning with Legal and Business Rules".
+- **December 2026.** The Logical Contracts team gives a tutorial at [JURIX](https://www.irit.fr/jurix2026/workshops-and-tutorials/): "Logical English as a Lingua Franca for Representing and Reasoning with Legal and Business Rules".
