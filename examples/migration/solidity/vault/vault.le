@@ -47,7 +47,7 @@ then the collateral of the caller that is a second amount becomes second amount 
 % borrow
 % RESIDUE Vault_borrow BEGIN: paths of borrow through external_call
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-%   source: function borrow, src 778:270:0
+%   source: function borrow, src 769:270:0
 % The other paths of this function are translated below; these are for the assistant (residue mode) or a person.
 %   solidity:
 %   | function borrow(uint256 amount) external {

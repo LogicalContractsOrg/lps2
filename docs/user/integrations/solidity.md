@@ -1,232 +1,592 @@
 # Solidity and LPS
 
-*Kind: integration guide · Audience: users · Status: current (2026-09-16)*
+*Kind: migration guide · Audience: Solidity developers · Status: current (checked 2026-12-08)*
 
-Solidity is a programming language for smart contracts. A smart contract is a program
-that runs on a blockchain. Most smart contracts on Ethereum and on the other EVM
-chains are in Solidity. (EVM means Ethereum Virtual Machine, the machine that runs the
-contracts.) A contract holds state: numbers, addresses, and mappings. A mapping gives
-a value for each key. The public functions of a contract are the calls that all
-persons can make on the contract.
-
-Some calls fail one of the checks of the contract. Such a call *reverts*. A call that
-reverts changes nothing.
-
-The link between Solidity and LPS (Logic Production System) operates in the two
-directions. **File ▸ Open…** takes a `.sol` contract. It opens the contract as a
-program in Logical English for LPS. The program has one causal law for each write to
-the state of the contract. A causal law tells how an action changes the state. The
-program also has one integrity constraint for each revert. An integrity constraint is
-a sentence that tells what must never be true.
-
-This IDE (the editor where you write and run programs) then runs that program,
-explains it and animates it. **Misc ▸ Deploy as Solidity…** operates in the other
-direction. That menu item writes the LPS program in the editor as a Solidity
-contract. The program can be in LPS or in Logical English for LPS. If the menu item
-cannot write a contract, it tells you why. The menu item opens the contract in Remix.
-Remix is a public editor for Solidity contracts, and it runs in the browser.
-
-To open a contract, Logical English must be installed next to LPS2, as on the hosted
-service. The translator that opens a contract is part of Logical English. To deploy a
-program, you need only LPS2. You need Logical English only for a `.le` program.
-
-The translator that opens a contract and the translator that deploys a program are
-open source. They do not need a licence. On the hosted service, you must sign in
-before you can use them. The sign-in is free.
+This guide is for developers who write Solidity and want to run, question or
+test a contract as a program of LPS, the Logic Production System. You open a
+`.sol` file (Solidity 0.8) and get its *twin*: the same contract rewritten in
+Logical English for LPS, with one causal law for each storage write and one
+integrity constraint for each way a call can revert. LPS2 runs the twin against a
+sequence of calls, shows the state after each call, and explains why a call was
+refused. In the other direction, **Misc ▸ Deploy as Solidity…** writes an LPS
+program as a contract that you can deploy in Remix. External calls, assembly,
+structs, storage arrays and most loops are not translated; see
+[What is not translated](#what-is-not-translated).
 
 ## Contents
 
 - [At a glance](#at-a-glance)
-- [How to use it](#how-to-use-it)
-  - [Opening a contract](#opening-a-contract)
-  - [Running the program](#running-the-program)
-  - [The original and the legal view](#the-original-and-the-legal-view)
-  - [Deploying a program as a contract](#deploying-a-program-as-a-contract)
-  - [What it will cost, before you deploy it](#what-it-will-cost-before-you-deploy-it)
-  - [What the contract refuses and the program does not](#what-the-contract-refuses-and-the-program-does-not)
-  - [When a program is refused](#when-a-program-is-refused)
-  - [Examples to try](#examples-to-try)
-- [How Solidity maps to LPS](#how-solidity-maps-to-lps)
-  - [From a contract to Logical English for LPS](#from-a-contract-to-logical-english-for-lps)
-  - [From an LPS program to a contract](#from-an-lps-program-to-a-contract)
-- [Traps](#traps)
+- [A small example](#a-small-example)
+- [Try it](#try-it)
+- [How Solidity maps to Logical English for LPS](#how-solidity-maps-to-logical-english-for-lps)
+- [Differences in meaning](#differences-in-meaning)
+- [What is not translated](#what-is-not-translated)
+- [Back to Solidity](#back-to-solidity)
+- [How the translation was checked](#how-the-translation-was-checked)
+- [The published twins](#the-published-twins)
 - [See also](#see-also)
 
 ## At a glance
 
-| Direction | Where (menu item) | Files | What you get | Checked against |
-|---|---|---|---|---|
-| Solidity → LPS | **File ▸ Open…** (on installations that have Logical English) | `.sol` (Solidity 0.8) | A program in Logical English for LPS. The state of the contract becomes fluents, its functions become actions, reverts become integrity constraints, and writes become causal laws. The parts that the translator did not translate go into a `% TODO` block. | The Ethereum main network, and the Solidity source. The FiatToken twin replays 822 logged USDC events of the main network (transfers, mints and burns), each event as one call. The twin agrees with the network on 849 of 849 values: the total supply, and the balance of each account in those events. The scenario of each example twin ends in the state that the Solidity source gives for the same calls. The scenario refuses exactly the calls that revert. The developers calculated those expected states by hand from the source. They did not run the original contracts on an EVM. |
-| LPS → Solidity | **Misc ▸ Deploy as Solidity…** (also `lps solidity FILE` from the shell) | The program in the editor: `.lps`, `.pl` or `.le` (target language `lps`) | A Solidity contract that you can copy or open in Remix IDE. Or the list of the parts that have no direct translation, each with its line. | solc (the contracts of the twins compile with no warning) and an EVM in the same process. The scenario of the program, replayed as calls, ends in the final state of LPS2. |
+| | |
+|---|---|
+| Reads | `.sol` source, Solidity 0.8, or a `.zip` of a source tree; OpenZeppelin 5 imports are resolved. The most derived concrete contract is translated |
+| Writes | A `.le` document in Logical English for LPS, and a ledger (`<name>.ledger.md`) that lists each state variable and function with its verdict. Back: a Solidity 0.8 contract (**Misc ▸ Deploy as Solidity…**, or `./lps solidity FILE`) |
+| Needs | Logical English 2 (LE2) installed beside LPS2, as on the hosted service: the translator into LPS is LE2's. The compiler, solc 0.8.26 (solc-js), comes with it. The way back needs only LPS2; measuring its gas needs solc and an EVM for Node |
+| Checked against | The Ethereum main network (822 USDC calls replayed); the expected final states of seven twins; for the way back, solc and an in-process EVM (`@ethereumjs/vm` 10.1.3) |
+| Result | 849 of 849 values agree with the main network; 25 of 25 expected values reached; 5 twins written back run to the same state on the EVM as in LPS2 (all re-run on 8 December 2026) |
+| Twins | `examples/migration/solidity/` in LPS2: seven twins and two replays |
+| Licence of the twins | Each twin keeps its source's licence notice: MIT for the OpenZeppelin twins and for the contracts written for the folder, Apache-2.0 and MIT for the FiatToken subset |
 
-## How to use it
+The translator into LPS is in LE2's repository, `migration/solidity/`; the
+writer back to Solidity is part of LPS2, `src/syntax/lps_solidity.pl`. Both are
+open source under the Apache License 2.0. Developer detail (the files, how to run
+the tests, the history) is in the translator's
+[README](https://github.com/LogicalContractsOrg/LogicalEnglish2/blob/main/migration/solidity/README.md).
+The words *twin*, *ledger*, *residue block* and the three verdicts are defined in
+[the ideas you will meet](index.md#the-ideas-you-will-meet).
 
-### Opening a contract
+## A small example
 
-Note: the translation needs Logical English on the server (`LPS_LE2_LIB`). If Logical
-English is not there, the contract opens as plain text. The status line then shows a
-note that tells what is missing.
+`Vault.sol` is a collateral vault of 32 lines. Anyone can deposit collateral, and
+`borrow` reads a price from an external feed and reverts when the debt would be
+more than half the collateral's value:
 
-Do these steps:
+<!-- from: examples/migration/solidity/vault/sources/Vault.sol -->
+```solidity
+// SPDX-License-Identifier: MIT
+// A small collateral vault that reads a price feed.
+// The translator translates deposit. It leaves borrow, which calls the feed
+// (an external contract), as residue; the residue is filled in by hand in
+// lps2/examples/migration/solidity/vault/vault_oracle.le.
+pragma solidity ^0.8.20;
 
-1. Select **File ▸ Open…**.
-2. Select a `.sol` file.
-3. Read the comment at the start of the document that opens.
+interface IPriceFeed {
+    function latestPrice() external view returns (uint256);
+}
 
-The server compiles the contract with solc 0.8. The server also finds the files that
-the OpenZeppelin imports bring in. The sources can contain many contracts. The server
-translates the **most derived concrete contract**, the contract at the bottom of the
-inheritance chain. The translation opens in a tab as a `.le` document. The document
-has the name of the file (`Counter.sol` becomes `counter.le`).
+contract Vault {
+    IPriceFeed public feed;
+    mapping(address account => uint256) public collateral;
+    mapping(address account => uint256) public debt;
 
-The comment at the start of the document tells what the translator translated and
-how. It also tells that the translator marked each part that it did not translate
-with `TODO`. The notes of the translator are in the same comment, and the status line
-counts them. The notes tell:
+    error Undercollateralised(address account);
 
-- how many elements the translator encoded;
-- how many elements it approximated;
-- how many elements it kept as residue;
-- which parameters of the constructor became named constants.
+    constructor(IPriceFeed feed_) { feed = feed_; }
 
-Here is an example. A contract has the constructor `constructor(address initialOwner)`.
-The contract opens with the parameter as a named constant, not as an invented
-address:
+    function deposit(uint256 amount) external {
+        collateral[msg.sender] += amount;
+    }
+
+    function borrow(uint256 amount) external {
+        uint256 price = feed.latestPrice();
+        if (collateral[msg.sender] * price < 2 * (debt[msg.sender] + amount)) {
+            revert Undercollateralised(msg.sender);
+        }
+        debt[msg.sender] += amount;
+    }
+}
+```
+
+This is the twin that the translator wrote, as published, with its header
+omitted (lines 1 to 17: where the files are, and the disclaimer that every twin
+carries). The scenario at the end was added for the published example; a
+contract that you open yourself has no scenario (see [Try it](#try-it)).
+
+<!-- from: examples/migration/solidity/vault/vault.le lines 19-71 -->
+```
+the target language is: lps.
+
+the maximum time is 4.
+
+the actions are:
+    *a caller* calls deposit with amount *an amount*; known as call_deposit.
+    *a caller* calls borrow with amount *an amount*; known as call_borrow.
+
+the fluents are:
+    the feed of the contract is *an account*; known as feed; the zero address by default.
+    the collateral of *an account* is *an amount*; known as collateral; 0 by default.
+    the debt of *an account* is *an amount*; known as debt; 0 by default.
+
+the constants are:
+    the largest amount is 115792089237316195423570985008687907853269984665640564039457584007913129639935.
+
+the knowledge base vault includes:
+
+% deposit
+% reverts: Panic 0x11 (arithmetic overflow or underflow)
+it must not be true that
+    a caller calls deposit with amount an amount
+    and the collateral of the caller is a second amount
+    and second amount + amount > the largest amount.
+
+when a caller calls deposit with amount an amount
+then the collateral of the caller that is a second amount becomes second amount + amount.
+
+% borrow
+% RESIDUE Vault_borrow BEGIN: paths of borrow through external_call
+% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
+%   source: function borrow, src 769:270:0
+% The other paths of this function are translated below; these are for the assistant (residue mode) or a person.
+%   solidity:
+%   | function borrow(uint256 amount) external {
+%   |         uint256 price = feed.latestPrice();
+%   |         if (collateral[msg.sender] * price < 2 * (debt[msg.sender] + amount)) {
+%   |             revert Undercollateralised(msg.sender);
+%   |         }
+%   |         debt[msg.sender] += amount;
+%   |     }
+% RESIDUE Vault_borrow END
+
+% The final state of the scenario below: what the EVM gives for the same calls, and what the twin's run
+% under LPS2 reaches (checked by the translator's tests; the calls the scenario marks
+% as reverted leave no trace):
+%   - the collateral of alice is 150
+% Run it: Misc > Run in LPS in the Logical English editor, or open it in the LPS2 IDE.
+% Who may do what, as queries: the legal view (Misc > Legal View of This LPS Program in the Logical English editor, View > Legal view in the LPS2 IDE).
+scenario one is:
+    alice calls deposit with amount 100 from 1 to 2.
+    alice calls deposit with amount 50 from 2 to 3.
+```
+
+Read the twin from the declarations down:
+
+- Each state variable became a *fluent*, a fact whose value can change from one
+  call to the next. The two mappings are fluents with one argument for the key,
+  declared `0 by default`, so that an account nobody has written to reads as 0, as
+  it does in storage. The `feed` address is a fluent that is
+  `the zero address by default`.
+- Each external function became an *action*, written as a sentence whose first
+  argument is `msg.sender`. The words *calls deposit with amount* come from the
+  identifiers, because `Vault` is not one of the contracts whose wording was
+  reviewed by hand; the ledger flags them "to review". The `known as` name is the
+  name LPS2 uses internally, and you can reword the sentence without changing it.
+- `deposit` has one way to succeed and one way to revert. The success path became
+  a *causal law*, a `when … then …` sentence that says what the call changes. The
+  revert path is the checked `+=`, which reverts with `Panic(0x11)` on overflow;
+  it became an *integrity constraint*, an `it must not be true that …` sentence,
+  with the revert reason in the comment above it.
+- `borrow` calls another contract, so the translator kept it as a residue block:
+  a comment that holds the function's source word for word. The action
+  `call_borrow` is still declared, but no law or constraint governs it.
+
+The fluents, actions, causal laws and constraints are the ideas of LPS; each is
+defined in the [glossary](../reference/glossary.md), and
+[Logical English for LPS](../reference/le-for-lps.md) is the reference for the
+sentences.
+
+### One run, compared with the EVM
+
+The scenario is two deposits by `alice`. Each call takes one cycle of the LPS
+engine: `from 1 to 2` is the first, `from 2 to 3` the second. This is the run on
+the command line (`./lps run examples/migration/solidity/vault/vault.le`, with
+LPS2's warnings about the three templates that the residue leaves unused
+omitted):
 
 ```
-initially the owner of the contract is the initial owner.
+events/2         [call_deposit(alice,100)]
+fluents/2        [collateral(alice,100)]
+events/3         [call_deposit(alice,50)]
+fluents/3        [collateral(alice,150)]
+fluents/4        [collateral(alice,150)]
+
+success (success)
 ```
 
-A contract that you open has **no scenario**. A scenario is a list of events and
-facts that the program runs. You must add the calls yourself. The end of the document
-gives the sentence of each action in the form that a scenario needs:
+Each `events/N` line is a call that the engine accepted, and the `fluents/N`
+line under it is the state after that call. Only stored entries are listed: the
+debt of `alice` is 0 by default and was never written. The same two calls sent to
+`Vault.sol` itself, compiled with solc 0.8.26 and deployed on an in-process EVM
+(`@ethereumjs/vm` 10.1.3, Cancun) on 8 December 2026, give the same state:
+
+| Call (from `alice`) | LPS2: `collateral`, `debt` | EVM: `collateral(alice)`, `debt(alice)` |
+|---|---|---|
+| `deposit(100)` | 100, 0 | 100, 0 |
+| `deposit(50)` | 150, 0 | 150, 0 |
+
+LPS2 also explains each value. Asked why the collateral of `alice` is 150 after
+the second call, it names the call and the law, with its line in the twin:
 
 ```
-% To run it, add a scenario of calls (and `initially` facts for the state it starts from),
-% each call a sentence of this form, with its time (`at 1`: from 1 to 2):
-%   scenario one is:
-%     *a caller* calls bump with by *an amount* at 1.
+$ ./lps explain examples/migration/solidity/vault/vault.le --ask "why(holds(collateral(alice,150)),3)"
+[holds]
+collateral(alice,150) holds at cycle 3
+  set at cycle 2 and has persisted since — by happens(call_deposit(alice,50),2,3)
+    updated causal law at src(examples/migration/solidity/vault/vault.le,44,0,le) — updated(happens(call_deposit(A,B),C,D),collateral(A,E),E-F,[F is E+B])
 ```
 
-The header gives the names of the menu items of the two editors. In this editor, the
-original and the legal view are both in the **View** menu.
+The command line answers in LPS2's internal form, which uses the `known as`
+names (`collateral`, `call_deposit`) and the law as the engine holds it, in which
+the old collateral `E` plus the amount `B` gives the new value `F`. In the editor you ask the same question by
+right-clicking the bar of the fluent on the **Timeline**, and the line of the law
+is a link into the program. A run
+that includes `borrow` shows what the residue costs you: see
+[What is not translated](#what-is-not-translated).
 
-### Running the program
+## Try it
 
-A program in Logical English for LPS runs as all other programs do here. Click
-**Run**, or open the **Timeline**. To run the program, Logical English must be on the
-server, as for the opening of the contract.
+On the hosted service the translators are available to every signed-in visitor
+(see [the sign-in](index.md#the-ideas-you-will-meet)). On your own installation,
+start LPS2 with LE2 beside it ([Logical English](../guide/ide.md#logical-english)
+in the guide to the editor); without LE2, a `.sol` file opens as plain text.
 
-- An integrity constraint refuses each call that the contract would revert. The
-  timeline shows the refused call in the events strip, crossed out (`✗`). The call is
-  at the cycle where it occurred. Right-click the call and ask **why not**. The answer
-  gives the name of the constraint, the line of the constraint, and the values that
-  the constraint used.
-- The lanes of the fluents show the state after each call. A fluent is a fact that
-  can change with time. A fluent that is declared `0 by default` has one more line,
-  *every other: balance(…, 0)*. That line is for the keys that have the default
-  value.
+To run the published example:
 
-Refer to [Asking why](../guide/ide.md#asking-why) for the questions that the panes
-answer.
+1. Open <https://lps2.logicalcontracts.com/ide?example=migration/solidity/vault/vault.le>,
+   or select **File ▸ Open example from server…** and open *solidity twin: vault*.
+2. Click **Run**, then open the **Timeline**. The lanes show the collateral of
+   `alice` after each call.
+3. Right-click a bar of the lane and read the explanation.
+4. Select **View ▸ The original this was converted from** to see `Vault.sol`.
 
-### The original and the legal view
+On the command line of your own installation, with LE2 checked out beside LPS2,
+the same run is
+`LPS_LE2_LIB=<your LE2 checkout> ./lps run examples/migration/solidity/vault/vault.le`.
 
-- **View ▸ The original this was converted from** shows the Solidity source of a
-  contract that you opened in this session. For a twin that you opened from the
-  server, the menu item shows the files in the `sources/` folder next to the twin. (A
-  twin is a translation of a program from another system.)
-- **View ▸ Legal view: who may do what (Logical English)** changes the program into a
-  Logical English program without time. The legal view has one rule for each action.
-  The rule tells who may make that call. That means that none of the integrity
-  constraints of the action applies. The legal view also has one effect rule for each
-  causal law. It also has a scenario with the state immediately before each call of
-  the scenario of the program. The legal view opens in a tab of its own.
-  The Logical English editor answers the questions of the legal view, not the engine
-  here. Examples of these questions are: Can a person make this call now? What does
-  the call change? What must change to let the call occur?
+To translate a contract of your own:
 
-### Deploying a program as a contract
+1. Select **File ▸ Open…** and select a `.sol` file, or a `.zip` of your sources.
+2. Read the comment at the top of the document that opens. It counts the elements
+   encoded, approximated and kept as residue, and names the constructor
+   parameters that became named constants.
+3. Write a scenario before the end of the document. The last comment lists each
+   action's sentence in the form a scenario needs, for example
+   `*a caller* calls deposit with amount *an amount* at 1.`. Each call needs its
+   time (`at 1`, or `from 1 to 2`).
+4. Click **Run**. A call that the contract would revert is crossed out on the
+   **Timeline**; right-click it and ask **why not** to see the constraint, its
+   line, and the values it was checked with.
 
-Do these steps:
+When you open `Vault.sol` yourself the document is named `vault.le`. It differs
+from the published twin in three ways: it has no scenario, its header says that
+it was translated when it was opened, and it has
+`initially the feed of the contract is the feed.`, because the constructor is run
+with its parameter `feed_` as the named constant *the feed* rather than an
+invented address.
 
-1. Open or write an LPS program. The program can be an LPS file, or a Logical English
-   document that has the sentence `the target language is: lps.`
+To compare a run with the EVM yourself, deploy the contract in
+[Remix](https://app.remix.live/) with a feed that you can set, such as this one,
+and make the same calls from one account:
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+contract FixedFeed {
+    uint256 public latestPrice;
+    constructor(uint256 p) { latestPrice = p; }
+    function report(uint256 p) external { latestPrice = p; }
+}
+```
+
+**View ▸ Legal view: who may do what (Logical English)** turns the twin into a
+timeless Logical English program with one rule for each action (who may make the
+call now: none of its constraints applies) and one effect rule for each causal
+law. The legal view opens in a tab of its own, and the Logical English editor
+answers its questions: whether a caller may make a call in a given state, what
+the call changes, and what would have to change for a refused call to be
+allowed.
+
+## How Solidity maps to Logical English for LPS
+
+The translator follows every path through each public or external function that
+changes state, with modifiers, internal calls, `super` and overrides inlined. A
+path that ends in a revert becomes an integrity constraint. A path that succeeds
+becomes one causal law for each storage write, each law carrying the conditions of
+its path. Paths whose conditions contradict each other are dropped.
+
+| Solidity | Logical English for LPS | Note |
+|---|---|---|
+| `uint256 x` | `the total supply is *an amount*; known as total_supply; 0 by default.` | The default is the zero of the type |
+| `mapping(address => uint256)`, nested mappings | `the balance of *an account* is *an amount*; known as balance; 0 by default.` | One argument for each key |
+| `bool`, `mapping(address => bool)` | A fact that is started and stopped: `*an account* is on the blacklist` | |
+| `address`, `string`, a contract-typed variable | A fluent that holds one value; an address is `the zero address by default` | A new value ends the old one |
+| `constant`, `type(uint256).max` | A named constant: `the unlimited allowance is 1157…935.` | |
+| Constructor | `initially` facts | Its parameters become named constants (`the initial owner`) |
+| Public or external function | An action whose first argument is `msg.sender`: `*a sender* transfers *an amount* to *a recipient*; known as transfer.` | Reviewed wording for the OpenZeppelin and FiatToken functions; `*a caller* calls f with …` otherwise |
+| `require`, `revert E()`, a modifier's check, a checked `+ - *` that can overflow, a `/ %` by a value that can be zero | An integrity constraint headed by `% reverts: E` (or `Panic 0x11`, `Panic 0x12`) | See below |
+| A storage write on a success path | A causal law: `when … then the balance of the recipient that is a second amount becomes second amount + amount.` | `+=` and `-=` become relative updates |
+| `if … else` where both branches succeed | The branch condition on the laws of each branch | |
+| `x / y`, `x % y` | `x // y`, `x mod y` | Integer division |
+| A loop over one array parameter, by one of the known patterns | A law or a constraint over the elements of a list | See below |
+| `unchecked { … }` | No constraint | One ledger row for each block |
+| `emit E(…)` | Nothing of its own: the action records the call | Approximated in the ledger |
+| `view` and `pure` functions | Nothing of their own: read the fluents | |
+| A contract that inherits a reviewed OpenZeppelin model | `the knowledge base my token extends erc20, pausable.` | The twins of the bases are copied beside it |
+| External calls, `delegatecall`, assembly, `try`/`catch`, structs, storage arrays, other loops | A residue block with the function's source | The other paths of the function are still translated |
+
+### A revert is a refused call
+
+LPS2 checks every integrity constraint against the whole call before any causal
+law takes effect, so a call that breaks one has no effect on the state, as a
+revert leaves the contract's storage unchanged. The successful calls take effect whole, because every law
+of a path carries all of that path's conditions. Guards that passed are not
+written into the laws: each guard's failure is its own constraint, and together
+the constraints exclude exactly the reverting calls. For example, the
+OpenZeppelin `_transfer` becomes two constraints and two laws:
+
+<!-- from: examples/migration/solidity/erc20/erc20.le lines 42-58 -->
+```
+% transfer
+% reverts: ERC20InvalidReceiver
+it must not be true that
+    a sender transfers an amount to a recipient
+    and the recipient is equal to the zero address.
+
+% reverts: ERC20InsufficientBalance
+it must not be true that
+    a sender transfers an amount to a recipient
+    and the balance of the sender is a second amount
+    and the second amount < the amount.
+
+when a sender transfers an amount to a recipient
+then the balance of the sender that is a second amount becomes second amount - amount.
+
+when a sender transfers an amount to a recipient
+then the balance of the recipient that is a second amount becomes second amount + amount.
+```
+
+A branch in the function multiplies the paths. `transferFrom` with an allowance
+of `type(uint256).max` skips the allowance update, so the twin has one set of
+constraints for an unlimited allowance and one for any other allowance.
+
+### Mappings and the zero default
+
+An LPS fluent, unlike a mapping, has no value for a key nobody has written. The
+declaration `0 by default` gives it one: an absent entry reads as 0, and an update
+of it reads 0 as the old value. Without the default, a transfer to an account with
+no stored balance would debit the sender and credit nobody. See
+[`; 0 by default`](../reference/le-for-lps.md#-0-by-default).
+
+### Writes in one call
+
+The laws of one call read the state before the call, then apply the writes in
+order: what one update writes, the next update of the same entry reads. Two
+updates of one entry therefore compose as two storage writes do, and a transfer
+to yourself leaves the balance unchanged, as on the EVM.
+
+### Checked and unchecked arithmetic
+
+Under `pragma ^0.8`, each checked `+ - *` that can overflow on its path becomes a
+`Panic 0x11` constraint against the named constant *the largest amount*
+(2^256 − 1), and each `/ %` whose divisor can be zero becomes a `Panic 0x12`
+constraint. The translator solves the path's conditions as linear inequalities
+and leaves out a Panic path that the function has already excluded: after
+`require(fromBalance >= value)`, `fromBalance - value` cannot underflow, so the
+OpenZeppelin twins have no Panic constraint on it. Circle's FiatToken, which
+checks less, gets four.
+
+Inside `unchecked { … }` Solidity does not check, and the arithmetic wraps
+modulo 2^256, so there is no constraint. The ledger has one row for each such block:
+
+| What the block's context says | The twin | Verdict |
+|---|---|---|
+| The path itself excludes the wrap | The plain arithmetic | encoded |
+| A comment states the invariant (OpenZeppelin's do) | The plain arithmetic, with `unchecked at …: assumes <the comment>` | approximated |
+| Nothing | The wrap itself, `mod 2^256` | encoded, with a note that the contract did not explain it |
+
+### Loops over an array parameter
+
+A `for` loop over one array parameter is translated when it matches one of three
+patterns: a `+=` or `-=` keyed by the element (one law for each key in the list,
+counted as often as it occurs), a sum into a local variable, or a `require` inside
+the loop (a constraint that some element fails it). `xs.length` becomes a count.
+A loop that depends on its order (a branch or a `break` in it), two arrays read
+with one index, and a loop over a storage array are kept as residue. The
+`airdrop` twin has examples of each.
+
+## Differences in meaning
+
+- **Events.** An `emit` has no LPS event of its own; the action is the record of
+  the call. The ledger marks events as approximated.
+- **Gas.** The twin has no gas. A loop has no gas limit, and nothing is refused
+  for running out of gas.
+- **Integers.** Whole numbers in LPS have no maximum. The twin refuses an overflow
+  only where the translator wrote a `Panic` constraint.
+- **Absence.** With `0 by default`, `it is not the case that the balance of bob is
+  a thing` is never true, because every account has a balance, 0 at least. A sum
+  or a count over a fluent with a default reads only the stored entries.
+- **Constructor parameters.** *The initial owner* is a name of its own, not an
+  address. For a call by the owner to pass the owner check, the scenario must use
+  that name as the caller, or you replace the name in the `initially` fact with
+  the account that your scenario uses.
+- **Wording.** Outside the reviewed OpenZeppelin and FiatToken functions, the
+  sentences are made from identifiers (`*a caller* calls credit with who
+  *an account* with amount *an amount*`). The ledger flags them for review; you
+  can reword a template safely, because its `known as` name ties it to the
+  program.
+
+## What is not translated
+
+| In the source | What you see in the twin | What to do |
+|---|---|---|
+| A call to another contract (a price feed, a token `transfer`), `delegatecall` and proxies | A residue block, `% RESIDUE <id> BEGIN … END`, with a `% TODO` line and the function's source | Translate it by hand, as `vault/vault_oracle.le` does below |
+| Assembly, `try`/`catch`, structs, storage arrays | The same | The same |
+| A loop that is not one of the known patterns | The same | The same |
+| Solidity 0.4 to 0.7, or a source that does not compile | A `% TODO` comment with the compiler's errors and the source | Port the source to 0.8 |
+| Every contract but the most derived concrete one | Nothing of its own: its code is inlined into the translated contract, or written as `extends` for a reviewed model | |
+
+A residue block is a comment, so the twin runs as if the path it holds did not
+exist. For `Vault`, this means that `borrow` is accepted and changes nothing.
+Replace the second deposit of the scenario with
+`alice calls borrow with amount 90 from 2 to 3.`, and the run ends with
+`collateral(alice,100)` and no debt, where the EVM, with the feed at a price of 2,
+gives a debt of 90.
+
+`vault/vault_oracle.le` fills the residue by hand. It extends the twin, reads the
+price feed as an *event* that the environment reports (an event that comes from
+outside the program, not an action that someone calls), keeps the reported price
+in a fluent, and writes `borrow` as an ordinary constraint and law:
+
+<!-- from: examples/migration/solidity/vault/vault_oracle.le lines 22-62 -->
+```
+the target language is: lps.
+
+the maximum time is 8.
+
+the knowledge base vault with a price feed extends vault.
+
+the events are:
+    the price feed reports *an amount*; known as price_reported.
+
+the fluents are:
+    the price reported by the feed is *an amount*; known as feed_price.
+
+the knowledge base vault with a price feed includes:
+
+initially the price reported by the feed is 2.
+
+% the environment: each report replaces the price
+when the price feed reports an amount
+then the price reported by the feed that is a number becomes the amount.
+
+% borrow — the residue, by the convention: `feed.latestPrice()` is the fluent
+% `the price reported by the feed`, read at the call's start. The collateral
+% and the debt are 0 by default (vault.le), as the contract's mappings are.
+% reverts: Undercollateralised
+it must not be true that
+    a caller calls borrow with amount an amount
+    and the price reported by the feed is a price
+    and the collateral of the caller is a collateral
+    and the debt of the caller is a debt
+    and collateral * price < 2 * (debt + amount).
+
+when a caller calls borrow with amount an amount
+then the debt of the caller that is a second amount becomes second amount + amount.
+
+scenario one is:
+    alice calls deposit with amount 100 at 1.
+    alice calls borrow with amount 90 at 2.
+    alice calls borrow with amount 150 at 3.
+    the price feed reports 1 at 4.
+    alice calls deposit with amount 200 at 5.
+    alice calls borrow with amount 60 at 6.
+```
+
+Its run in LPS2 and the same calls on `Vault.sol` with the `FixedFeed` above
+(EVM as in the small example, 8 December 2026) agree call by call:
+
+| Call | LPS2 | EVM | `collateral`, `debt` of alice after the call (both) |
+|---|---|---|---|
+| alice: `deposit(100)` | accepted | succeeds | 100, 0 |
+| alice: `borrow(90)` at price 2 | accepted | succeeds | 100, 90 |
+| alice: `borrow(150)` | refused by the constraint | reverts `Undercollateralised` | 100, 90 |
+| feed: `report(1)` | event of the environment | succeeds | 100, 90 |
+| alice: `deposit(200)` | accepted | succeeds | 300, 90 |
+| alice: `borrow(60)` at price 1 | accepted | succeeds | 300, 150 |
+
+`vault_oracle.le` is written by hand, and it has no `Panic` constraints: an
+overflow of `collateral * price` or of `debt + amount`, which reverts in
+`borrow`, is accepted by the twin.
+## Back to Solidity
+
+**Misc ▸ Deploy as Solidity…** writes the program in the editor, an `.lps` program
+or a Logical English document for LPS, as one Solidity contract. To deploy it:
+
+1. Open or write the program.
 2. Select **Misc ▸ Deploy as Solidity…**.
-3. If a window shows the contract, click **Copy source** to copy the contract.
-4. Click **Open in Remix IDE ↗** to open [Remix](https://app.remix.live/) in a new tab.
-5. In Remix, select **Deploy & run ▸ Remix VM**.
+3. Read the notes under the contract, then click **Copy source**, or click
+   **Open in Remix IDE ↗**, which opens the contract, already compiled, in a new
+   Remix workspace.
+4. In Remix, select **Deploy & run ▸ Remix VM** and deploy.
+5. Make the calls that the `@custom:scenario` comment at the top of the contract
+   lists, from the Remix accounts that you give the constructor.
 
-After step 2, the server compiles the program and translates it. If the server can
-translate the program, a window shows the contract, its length, and all notes. For
-example, a note can tell that a `% RESIDUE` block of the document is not in the
-contract.
+From the shell, `./lps solidity FILE` writes the contract to standard output, or
+the reasons for refusing it to standard error with exit status 1; `--json` adds
+the Remix address.
 
-After step 4, the contract is already compiled in a new workspace in Remix. You do not
-have to install software, and you do not need a wallet.
+The writer reverses the mapping above:
 
-After step 5, Remix puts the contract on a chain inside the page. The chain has test
-accounts that already have funds. The constructor asks for an address for each
-account that the program names in its initial state (`alice_` for `alice`). The
-comment at the top of the contract gives the scenario of the program as the calls to
-make, in sequence. The comment also tells who makes each call:
+| LPS | Solidity |
+|---|---|
+| A fluent with no arguments | `bool` |
+| A fluent that holds one value for each key, with a zero default | `mapping(K… => V) public f` |
+| The same, with no default | The mapping, and `mapping(K… => bool) public hasF` beside it |
+| Any other fluent | A set: `mapping(A… => bool)` |
+| An action `a(Caller, P…)` | `function a(P…) external`; the caller is `msg.sender`; addresses first, then values |
+| An integrity constraint on one action | `if (…) revert("reason")` before the writes, or after them if it reads the state after the call |
+| A constraint that names no action | An invariant checked after each call |
+| Causal laws | Storage writes, in LPS order: endings, then beginnings, then updates |
+| A named constant | A `constant` |
+| `initially` | The constructor, with one `address` parameter for each account that the program names |
+| The scenario | The `@custom:scenario` comment |
 
-```
-/// @custom:scenario The program's own scenario, as calls (deploy, then call in this order):
-///   1. (time 2) alice: transfer(bob, 300)
-///   2. (time 3) bob: transfer(carol, 500)
-```
+A whole number is `uint256`, or `int256` where a negative number occurs; text is
+`string`; the caller's position and the zero address are `address`; any other
+name is `bytes32`.
 
-At the command line, `lps solidity FILE` writes the contract on the usual output
-channel, standard output. Sometimes the command cannot write a contract. Then it
-writes the reasons on the error channel, standard error, and it stops with status 1.
-If you add `--json`, the command also writes the Remix address.
+The export writes nothing, and lists each problem with its code and its line,
+when the program has something a contract cannot do:
 
-### What it will cost, before you deploy it
+| Code | What it is |
+|---|---|
+| `reactive_rule` | A reactive rule (`if … then …`): a contract does nothing on its own, it only answers calls |
+| `intensional_fluent`, `composite_event` | A fluent or an event defined by a rule |
+| `planning` | A program that plans |
+| `environment_event` | An event that the environment reports: write it as an action of whoever reports it |
+| `concurrency` | A constraint over two actions at the same time |
+| `timed_constraint`, `mixed_constraint`, `timed_law` | A constraint or law that reads a state other than just before or just after the call (a constraint that reads both: write it as two) |
+| `timeless_rule`, `prolog` | A timeless rule, or Prolog in the program (lists, `member`, `sum_list`): only timeless facts are written, as lookups |
+| `non_integer` | A fraction: write `//` |
+| `enumeration` | A condition that would need to search a mapping |
+| `two_values`, `update_positions` | A fluent that can hold two values for one key |
+| `mixed_types` | A position that holds both numbers and names |
+| `default_not_zero` | A default that is not the zero of its type, such as `; 100 by default` |
 
-Note: the measurement needs solc (the Solidity compiler) and the EVM modules for
-Node. LPS2 looks for them in its folder `build/evm/node_modules`. To install them,
-run this command in the LPS2 folder:
+So `airdrop.le` (lists) and `vault_oracle.le` (an event of the environment) are
+refused. A residue block is a comment, so it is in neither the program nor the
+contract, and a note says so.
 
-```sh
-npm i --prefix build/evm solc@0.8.26 @ethereumjs/vm@10 @ethereumjs/common@10 @ethereumjs/util@10
-```
+The contract is a contract of the program, not of a standard. Functions take the
+action's `known as` name in camel case: the vault twin's `deposit` comes back as
+`callDeposit(uint256)`, with another selector than the original's, and its
+`borrow` (the residue) as a function that only emits an event. Getters are named
+after the fluents (`balance`, not `balanceOf`), events after the actions, and a
+revert carries its reason as a string, not a custom error. Where the program's
+names are the standard's, the selectors agree: `transfer(address,uint256)` keeps
+the ERC-20 selector. Check the interface before you give the contract to a wallet
+or a block explorer.
 
-The settings `LPS_SOLC_MODULES` and `LPS_EVM_MODULES` can give other folders. If solc
-is not in the folder, LPS2 uses the solc of a Logical English installation
-(`migration/solidity/node_modules`).
+Under `pragma ^0.8` the contract reverts on an overflow that the program, with
+unbounded integers, accepts. The export reports each such `+` or `*` as an
+`unbounded_arithmetic` note with the sentence that would close the gap, using
+*the largest whole number*; it does not edit your program. Once you add the
+sentence, the program refuses what the chain would. (The note also appears for
+the translator's own `Panic 0x11` constraints, which use the constant
+*the largest amount* instead: for a twin, the note is already answered.)
 
-`lps solidity FILE --cost` measures the contract that it wrote. It does not estimate
-the cost. The command compiles the contract with solc. Then it replays the scenario
-of the program on an EVM. Then it gives these values:
-
-- The size of the **deployed bytecode** and of the **creation code**. The command
-  compares each size with its limit: 24,576 bytes (EIP-170) and 49,152 bytes
-  (EIP-3860). If a size is more than its limit, you cannot deploy the contract. Thus
-  the export is **refused**. It is not only a note.
-- The **deployment gas**. (Gas is the unit of the cost of work on the chain.)
-- For each call of the scenario: the **gas it used**, and the **intrinsic and
-  calldata** gas that a transaction also pays (21,000 plus 4 and 16 for each byte, as
-  in EIP-2028). Also the total, and if the call reverted.
-- The functions for which solc could not find a cost limit from the code. Solc says
-  "infinite" for these functions. This word means *the analysis of solc found no
-  limit*. It does not mean *expensive*.
-- The **fork** and the **solc version** of the values. The command writes them with
-  each value. `--fork NAME` calculates the cost for a different hardfork (the default
-  is Cancun). `--optimizer-runs N` compiles the contract with a different optimiser
-  setting. Each of the two options changes all the numbers. Thus the report gives
-  both.
-
-The values are correct for that fork, for the calls of the scenario, and for the
-state that the scenario gives. A call on a live chain can cost a different amount.
-The chain can be on a later fork: the Ethereum main network moved to forks later than
-Cancun in 2025. The state of the contract on the chain can also be different.
-
-The *intrinsic and calldata* value does not include the minimum price for calldata
-that EIP-7623 added in the Prague fork. Thus, for a call that does little work, a
-chain with EIP-7623 can charge more than the total in the report.
-
-A typical report, of the ERC-20 twin:
+`./lps solidity FILE --cost` compiles the contract and replays the scenario on an
+in-process EVM, then reports the deployed and creation code sizes against EIP-170
+(24,576 bytes) and EIP-3860 (49,152 bytes), refusing a contract above either; the
+deployment gas; and for each call the execution gas, the intrinsic and calldata
+gas (EIP-2028), and whether it reverted. `--fork NAME` (default `cancun`) and
+`--optimizer-runs N` change every figure, and the report names both. The figures
+hold for that fork and the scenario's state, and the calldata figure does not
+include the EIP-7623 floor of Prague. A program can state a budget, such as
+`it must not be true that the gas of transfer is an amount and the amount > 60000.`
+(see [Budgets](../reference/le-for-lps.md#310-budgets-and-the-size-of-a-whole-number));
+the export then measures without `--cost`, refuses a contract that breaks a
+budget, and warns within 20% of it. For the ERC-20 twin:
 
 ```
 info: code_size: the deployed bytecode: 2759 bytes of the EIP-170 limit of 24576 (11.2%).
@@ -235,336 +595,78 @@ info: cost_call: alice: transfer(bob, 300): 27986 gas of execution, 21584 intrin
 info: cost_call: bob: transfer(carol, 500): 699 gas of execution, 21584 intrinsic and calldata, 22283 in all — it reverted, and on chain the intrinsic is paid anyway.
 ```
 
-A program can **state a budget**, for example
-`it must not be true that the gas of transfer is an amount and the amount > 60000.`
-(refer to Logical English for LPS §3.10). Then the command measures the contract also
-when you do not give `--cost`. If the contract breaks a budget, the command refuses
-the export, and the message gives the value. If a call comes within 20% of its
-budget, the command gives a warning. The same values show as notes in **Misc ▸ Deploy
-as Solidity**. They also show in the ledger of a twin that came from a contract,
-below *What it costs to deploy*.
+The measurement needs solc and `@ethereumjs/vm` installed for LPS2; the README
+says where.
 
-### What the contract refuses and the program does not
+Two warnings before you deploy anywhere but a test chain. The contract is not
+audited: the export checks it against the program's scenario on an EVM, and
+nobody has reviewed it for reentrancy, access control beyond the program's
+constraints, or upgrades. And it starts with
+`// SPDX-License-Identifier: UNLICENSED`; choose a licence before you publish the
+source.
 
-The contract says `pragma ^0.8`. Thus each `+ - *` in the contract reverts when the
-number becomes larger than the largest number that the EVM can hold (Panic 0x11).
-Each `/ %` reverts when the divisor is zero (Panic 0x12). But whole numbers in the
-program have no maximum. Sometimes the program does not already forbid a thing that
-the contract would refuse. Then the export gives the location and the sentence that
-closes the gap. The export never writes that sentence into the document for you:
+## How the translation was checked
 
-```
-info: unbounded_arithmetic (erc20.le:49): the contract reverts if an addition goes past
-  the largest whole number (Panic 0x11) in a call of transfer, and the program does not
-  forbid it: the balance + the second thing the call is given. … To forbid it, write an
-  integrity constraint about this call … with `and the largest whole number is an amount
-  and the balance + the second thing the call is given > the amount.` added to it.
-```
+| Check | Against | What was compared | Result | When |
+|---|---|---|---|---|
+| Replay of USDC (`replay/usdc_window_12.le`) | Ethereum main network, blocks 25968820 to 25968831, read from a public node | The FiatToken twin bound to the chain's state at block 25968819, with each of the 822 Transfer, Mint and Burn logs of the window replayed as a call (810 transfers, 10 mints, 2 burns); then the total supply and the balance of each of the 848 accounts the logs touch | 849 of 849 values agree with the chain; no call refused | Data of 13 September 2026 (`usdc_window_12.results.md`) |
+| A shorter replay (`replay/usdc_window.le`) | Blocks 25968821 to 25968823 | 201 logged calls; 215 values | 215 of 215 agree | 13 September 2026 |
+| Expected final states | The Solidity semantics of each contract, worked out by hand | 25 expected values in the scenarios of the seven twins, and, call by call, that the twin refuses exactly the calls marked as reverting | 25 of 25 reached; every marked call refused, every other accepted (the translator's 48 tests, SWI-Prolog 10.1.12, all passed) | 8 December 2026 |
+| `Vault.sol` on an EVM | solc 0.8.26 and `@ethereumjs/vm` 10.1.3 | The two runs of this guide | Same state after every call | 8 December 2026 |
+| The way back (LPS2's `tools/solidity_test.pl`) | solc 0.8.26 and `@ethereumjs/vm` 10.1.3 | Five twins written back (ERC-20, Ownable, Pausable, MyToken, FiatToken): each compiles with no warning, and its scenario replayed as calls leaves the contract in LPS2's final state | 170 values agree; 39 checks of the gate passed, among them the refusals and the cost figures | 8 December 2026 |
 
-When you write the sentence, the program refuses the same call that the chain would
-revert. The writer then knows that your sentence is the same limit that Solidity
-applies at that `+`. Thus the writer does *not* put the limit into the contract a
-second time as a separate revert.
+The expected states in the scenarios were not obtained by running the original
+contracts on an EVM: they were worked out by hand from the source, and they are
+listed in the translator's catalogue. The headers of the twins say "what the EVM
+gives", meaning the result the Solidity semantics gives. The checks that ran on a
+machine are the replay against the main network, the way back on an EVM, and,
+for `Vault` alone, the runs in this guide. The replay has a negative control: the
+same 201 calls against a twin whose fluents have no default agree on only 165 of
+215 values.
 
-### When a program is refused
+The replay approximates two things. A Transfer made by `transferFrom` is replayed
+as a `transfer` by the owner of the funds, which moves the same balances but not
+the allowance; Approval logs are not replayed. USDC's implementation at the
+replayed block is FiatTokenV2_2, compiled with solc 0.6.12; the twin is of
+`FiatTokenSubset.sol`, a port to 0.8 of the FiatTokenV1 logic that V2_2 keeps for
+transfer, mint and burn.
 
-Sometimes a part of the program has no direct translation. Then the export **writes
-nothing**. The window *Deploy as Solidity — not translatable* gives a list of the
-problems. For each problem, the list gives its code, its message and a link to its
-line. For example:
+## The published twins
 
-```
-reactive_rule: a reactive rule (if … then …): a contract does nothing on its own — it only answers calls.
-non_integer: division with / can give a fraction, and the EVM has integers only: write // (integer division) if that is what is meant.
-```
+The twins are in LPS2's `examples/migration/solidity/`; **File ▸ Open example
+from server…** lists them as *solidity twin: …*. Each folder holds the twin, its
+ledger, and the contract it came from in `sources/`.
 
-If a program does not compile, the window tells you so, and it gives the messages of
-the compiler. Some programs have no actions. Examples are a legal view, and a Logical
-English program that only answers questions. The export refuses such a program in one
-sentence. [Traps](#traps) gives the full list of reasons.
+| Folder | Source | What it shows |
+|---|---|---|
+| `erc20/` | OpenZeppelin 5.0.2 `ERC20` with an initial mint | A transfer beyond the balance and a `transferFrom` beyond the allowance refused; a transfer to yourself unchanged. Written back by the export |
+| `ownable/`, `pausable/` | OpenZeppelin `Ownable`, `Pausable` | `pausable` extends `ownable` |
+| `mytoken/` | A token like the OpenZeppelin Contracts Wizard's (ERC-20, Ownable, Pausable; the owner mints) | `the knowledge base my token extends erc20, pausable.` |
+| `fiat_token/` | Circle's FiatTokenV1 logic: minters with allowances, a blacklist, a pause | Four `Panic 0x11` constraints |
+| `airdrop/` | Batch calls written for the folder | The loop patterns, and an order-dependent loop kept as residue; refused by the export |
+| `vault/` | `Vault.sol`, written for the folder | This guide's example: `vault.le`, `vault_oracle.le`, and `vault_view.le`, a legal view in which the price is a question to the user |
+| `replay/` | USDC on the main network | The two replays, their chain data (`.json`) and results (`.results.md`) |
 
-### Examples to try
-
-Open the examples with **File ▸ Open example from server…**. The list shows them as
-*solidity twin: …* (the folder is `examples/migration/solidity/`). The translator
-wrote each twin from the contract in the `sources/` folder of that twin. Each twin has
-a ledger (`<twin>.ledger.md`). The ledger tells what the translator translated and
-how. Each twin also has a scenario of calls. A comment above the scenario gives the
-final state that those calls must reach.
-
-| Program | What it shows |
-|---|---|
-| `erc20/erc20.le` | The ERC-20 of OpenZeppelin. It refuses a transfer that is more than the balance, and a `transferFrom` that is more than the allowance. A transfer to the same account does not change the balance. You can deploy it. |
-| `ownable/ownable.le`, `pausable/pausable.le` | Ownable and Pausable of OpenZeppelin. `pausable` extends `ownable`. |
-| `mytoken/mytoken.le` | A token like the tokens of the OpenZeppelin Contracts Wizard (ERC-20, Ownable, Pausable; the owner mints). It is written as `the knowledge base my token extends erc20, pausable.` |
-| `fiat_token/fiat_token.le` | A part of the FiatToken logic of Circle: minters with allowances, a blacklist, and a pause. The contract in `sources/` is a changed copy of Circle's code. Its first comment gives the licences and the changes. |
-| `airdrop/airdrop.le` | Loops over array parameters, as aggregates over a list. A loop that depends on the sequence stays as residue. Deploy as Solidity refuses this program (lists). |
-| `vault/vault.le`, `vault/vault_oracle.le` | A borrow that calls a price feed, kept as residue. The extension, written by hand, makes the price a fluent that an environment event sets. Deploy refuses the oracle version (an environment event). |
-| `replay/usdc_window.le` | The FiatToken laws on the mainnet state of USDC, with 201 logged calls as the scenario. `usdc_window.results.md` compares the final state with the state of the chain. |
-
-## How Solidity maps to LPS
-
-### From a contract to Logical English for LPS
-
-The translator follows each public or external function that changes the state. It
-follows each path through that function. As it goes, it puts the modifiers, the
-internal calls, `super` and the overrides in their place. A path that ends in a revert
-becomes a constraint. A path that succeeds becomes one law for each write to the
-state. Each of those laws has the conditions of its path.
-
-| Solidity | Logical English for LPS |
-|---|---|
-| `uint256 x` | A fluent with a default: `the total supply is *an amount*; known as total_supply; 0 by default.` |
-| `mapping(address => uint256)` (also nested mappings) | A fluent with one argument for each key: `the balance of *an account* is *an amount*; known as balance; 0 by default.` |
-| `bool`, `mapping(address => bool)` | A proposition that the program initiates and terminates. |
-| `address`, `string` | A fluent that holds one value. An address is `the zero address by default`. |
-| A public or external function | An action. Its first argument is the caller (`msg.sender`): `*a sender* transfers *an amount* to *a recipient*; known as transfer.` Contracts that are not reviewed reference models get neutral words: `*a caller* calls bump with by *an amount*` |
-| A revert path (`require`, `revert E()`, the check of a modifier) | An integrity constraint, with the reason above it: `% reverts: ERC20InsufficientBalance` then `it must not be true that a sender transfers an amount to a recipient and the balance of the sender is a second amount and the second amount < the amount.` |
-| A storage write on a success path | A causal law: `when a sender transfers an amount to a recipient then the balance of the recipient that is a second amount becomes second amount + amount.` |
-| `if … else …` where the two sides succeed | The branch condition on the laws of each side. |
-| `x / y`, `x % y` | `//` and `mod` |
-| `type(uint256).max`, a `constant` | A named constant: `the unlimited allowance is 115792089237316195423570985008687907853269984665640564039457584007913129639935.` |
-| A loop over one array parameter, with independent writes, a sum, or a `require` | Aggregates over a list: `a number is the count of each an element such that the element is in the list` |
-| `emit Event(…)` | The action itself records the call (approximated: it is not a separate LPS event). |
-| `view` and `pure` functions | The fluents give the answers. |
-| The constructor | `initially` facts. Its parameters become named constants (`the initial owner`). |
-| A contract that inherits from a reference model | `extends` the twin of that model. |
-| External calls, `delegatecall`, assembly, try/catch, structs, storage arrays, other loops | A residue block, `% RESIDUE … BEGIN` … `END`, with a `% TODO` line and the exact source of the function. The translator still translates the other paths of the function. |
-
-**Why constraints operate as reverts.** LPS checks each integrity constraint against
-the full call before a causal law starts. Thus a refused call has no effect. That is
-the meaning of a revert. A successful call starts all its laws, because each law has
-the conditions of its path.
-
-**Why the defaults are important.** A Solidity mapping gives a value for each key. A
-key that nobody wrote to has the value 0. An LPS fluent is a relation. Thus an entry
-that is not there does not exist. Without `0 by default`, a problem occurs with a
-transfer to an account that has no balance fact. The transfer takes the money from
-the sender and gives it to nobody. With `0 by default`, a missing entry has the value
-0, and an update uses 0 as the old value. Refer to
-[`; 0 by default`](../reference/le-for-lps.md#-0-by-default).
-
-**The sequence of writes in a call** is the sequence of LPS. The program reads the
-conditions on the state before the call. Then it applies the terminations, the
-initiations and the updates. Each update reads the value that the earlier updates
-left. Thus two updates of one entry operate as two EVM storage writes do. For this
-reason, a transfer to the same account does not change the balance.
-
-**Arithmetic that reverts, and `unchecked`.** Since Solidity 0.8, a checked `+ - *`
-reverts when the number goes out of range. A checked `/ %` reverts when the divisor
-is zero. Each of these reverts is a revert path of the function, as the other revert
-paths are. Each one becomes an integrity constraint:
-
-```
-% reverts: Panic 0x11 (arithmetic overflow or underflow)
-it must not be true that
-    a minter mints an amount for a recipient
-    and the total supply is a second amount
-    and second amount + amount > the largest amount.
-```
-
-Most such paths cannot occur. For example, a function refuses the call when
-`fromBalance < value`. Then the function cannot go below zero at
-`fromBalance - value`. The translator does not include such paths. It first checks
-that the conditions of the path agree with each other. Then it removes a constraint
-that the path already makes impossible. For this reason, the OpenZeppelin twins are
-the same as before this check existed. The FiatToken of Circle has fewer guards, and
-it gets four constraints.
-
-Inside `unchecked { … }`, the EVM wraps around and does not revert. Thus there is no
-constraint. The ledger records what the twin does in that case, one row for each such
-block:
-
-| what the block says | the twin |
-|---|---|
-| The path itself forbids the wrap. | The plain arithmetic, `encoded`. |
-| A comment gives the invariant (the comments of OpenZeppelin do). | The plain arithmetic, `approximated`, with `unchecked at …: assumes <the comment>`. The assumption is that of the contract, and the chain replay tests it. |
-| Nothing. | The wrap as it occurs, `mod 2^256`. The ledger tells that the contract did not explain it. |
-
-### From an LPS program to a contract
-
-The translation is fixed. It is the reverse of the translation above.
-
-| LPS | Solidity |
-|---|---|
-| A fluent with no arguments | `bool` |
-| A fluent `f(K…, V)` that holds one value for each key | `mapping(K… => V) public f`, with `mapping(K… => bool) public hasF` next to it |
-| The same, declared with a zero default (0, the zero address, false, the empty text) | Only the mapping, with no presence flag |
-| All other fluents | A set: `mapping(A… => bool)` |
-| An action `a(Caller, P…)` | `function a(P…) external`. The caller is `msg.sender`. Addresses come first, then values. |
-| An integrity constraint on one action, that reads the state before | A check at the start of the function: `if (…) revert(…)` |
-| The same, that reads the state after | The same check, after the writes |
-| A constraint that names no action | An invariant that the contract checks after each call |
-| Causal laws | State writes, in the sequence of LPS |
-| A named constant | A Solidity `constant` |
-| `initially` | The constructor. It takes an address for each account that the program names. |
-| The scenario (`observe`) | The comment `@custom:scenario`: the calls to make |
-| A Logical English template | Parameter names, and the sentence as a comment above each function, fluent and check |
-
-A fluent becomes a mapping to one value only when the program shows that the fluent
-holds one value for each key. For this, these conditions must be true:
-
-- Each initiation of the fluent has a guard that the key is absent, or the same
-  action also has a termination that clears the key.
-- No initial state gives two values to a key.
-
-All other fluents become sets.
-
-The writer finds the types from the values that go to each position. A whole number
-gives `uint256`, or `int256` when a negative number occurs. Text gives `string`. The
-position of the caller, and the zero address, give `address`. All other names give
-`bytes32`.
-
-The deployed ERC-20 twin starts with these lines:
-
-```
-    // ---- named constants ----
-    uint256 public constant THE_UNLIMITED_ALLOWANCE = 115792089237316195423570985008687907853269984665640564039457584007913129639935;
-
-    // ---- the fluents ----
-    /// the allowance of *an owner* for *a spender* is *an amount*
-    mapping(address => mapping(address => uint256)) public allowance;
-    /// the balance of *an account* is *an amount*
-    mapping(address => uint256) public balance;
-```
-
-These are the checks of its transfer:
-
-```
-        if (recipient == address(0)) revert("ERC20InvalidReceiver");
-        if (balance[msg.sender] < amount) revert("ERC20InsufficientBalance");
-```
-
-## Traps
-
-**Opening a contract**
-
-- **Solidity 0.8 only.** The server compiles sources with solc 0.8. A contract for
-  versions 0.4 to 0.7 does not compile. It opens as a `% TODO` comment with the errors
-  of the compiler and the source itself. The server does the same with all other
-  sources that do not compile.
-- **The translator translates only one contract**: the most derived concrete
-  contract. The contracts that it inherits from are written inside it. For the
-  reviewed reference models, they are written as `extends`.
-- **Residue is not in the program.** The translator keeps some parts of a contract
-  word for word in `% RESIDUE` blocks. These parts are:
-  - calls to other contracts (a price oracle, a `transfer` of a token on a different
-    contract);
-  - `delegatecall` and proxies;
-  - assembly, try/catch, structs and storage arrays;
-  - all loops that are not the known patterns over one array parameter (for example,
-    a loop with a `break` or a branch, or two arrays with the same index).
-
-  The program runs without those paths. Thus the program does not model a call that
-  would use one of them. `vault/vault_oracle.le` shows how to fill such a gap by hand.
-- **The program does not model gas.** LPS has no gas limit for a loop. Whole numbers
-  in the program have no maximum. The program refuses a number that is out of range
-  only where the translator wrote a `Panic` constraint. Refer to *Arithmetic that
-  reverts, and `unchecked`* above.
-- **Events are approximated.** The call itself records an `emit`. There is no
-  separate LPS event for it. `view` functions have no action of their own, because
-  the fluents give their answers.
-- **The words outside the reviewed models are mechanical**
-  (`*a caller* calls credit with who *an account* with amount *an amount*`). The
-  ledger marks such words for review. You can safely change the name of a template,
-  because the `known as` name connects the template to the predicate.
-- **A default changes how absence reads.** With `0 by default`,
-  `it is not the case that the balance of bob is a thing` is never true, because bob
-  has a balance of 0 at a minimum. An aggregate over a fluent that has a default
-  counts or adds only the entries that are stored.
-- **No scenario, no run.** A contract that you open has no calls. A scenario sentence
-  needs its time (`from 1 to 2` or `at 1`). A sentence without a time is an error. It
-  is not a call at time 0.
-- **A `.zip` of sources** is read as a folder of sources. The translator translates
-  the most derived concrete contract that is defined anywhere in it.
-- **Named constants from the constructor are names, not addresses.**
-  `the initial owner` is a constant of its own. The program must know that a caller
-  is the owner. For this, the scenario must use the same name. Or you must replace
-  the name in `initially` with the account that you use.
-
-**Deploying a program**
-
-- **These parts have no direct translation, and the export refuses them.** The
-  export gives the line of each part, when it has one:
-  - a reactive rule (`reactive_rule`): a contract does nothing by itself, it only
-    answers calls;
-  - an intensional fluent or a composite event;
-  - planning: `lps_engine(planning, …)` or a goal to achieve;
-  - an event that the environment observes, not an action that a person calls
-    (`environment_event`). Model it as an action of the person who reports it;
-  - a constraint over two actions that occur at the same time (`concurrency`);
-  - a constraint about a state that is not immediately before or immediately after
-    the call, or a constraint that reads the two states (write it as two
-    constraints);
-  - a causal law with conditions that read a state that is not the state before the
-    call;
-  - a rule without time, or a condition that calls Prolog, including lists, `member`,
-    `sum_list` and `length` (thus the export refuses `airdrop.le`). The export writes
-    *facts* without time as lookups;
-  - a fraction: `/` or a number that is not a whole number (`non_integer`). Write
-    `//`;
-  - a read that must search a mapping, because nothing gives a value to the key
-    (`enumeration`);
-  - a fluent that the program lets hold two values for one key (`two_values`);
-  - a position that holds both numbers and names (`mixed_types`);
-  - a default that is not the zero of its type (`default_not_zero`).
-- **The contract is a contract of the program, not of a standard.** The functions
-  have the names of the actions (`transfer`, `transferFrom`). They take addresses
-  first and values after. Thus `transfer(address,uint256)` of ERC-20 keeps its
-  selector. The other parts do not follow the standard:
-  - The getters have the names of the fluents (`balance`, not `balanceOf`).
-  - The events have the names of the actions (`TransferFrom`).
-  - A revert gives its reason as text (`revert("ERC20InsufficientBalance")`), not as
-    a custom error.
-  - A fluent without a zero default gets a `has…` flag next to it.
-
-  Thus a wallet or a block explorer will not know that the contract is an ERC-20.
-  Examine this before you give the contract to a wallet or a block explorer.
-- **Underflow reverts in the contract, not in the program.** Underflow is when a
-  number goes below zero. A number is `uint256` if no negative number occurs in its
-  position. Some programs let a balance go below zero. Such a program continues in
-  LPS, but the contract reverts that call. Write the check as an integrity
-  constraint, as the twins do.
-- **Accounts are constructor parameters.** A program cannot know addresses. Thus each
-  account that the initial state names becomes an argument of the constructor. You
-  must match the callers of the scenario to the test accounts of Remix.
-- **The export does not include residue.** A `% RESIDUE` block of a Logical English
-  document is a comment. Thus the block is not in the program and not in the
-  contract. The window tells this in a note.
-- **Only zero defaults.** The export refuses a fluent with a different default (for
-  example `; 100 by default`). For such a default, the contract would need a flag for
-  each key, to tell if a value was set for that key. But the purpose of the default
-  was to remove that flag.
-- **Not audited.** The export checks the contract against the scenario of the program
-  on an EVM. Nobody checked the contract for reentrancy, for gas, for access control
-  other than the constraints of the program, or for upgrades. Get a security review
-  before you put the contract on a public chain.
-- **The licence line is `UNLICENSED`.** Each contract that the export writes starts
-  with `// SPDX-License-Identifier: UNLICENSED`. In Solidity, this value tells that
-  the source has no licence. The export does not select a licence for your contract.
-  Change the line before you publish the source.
+OpenZeppelin Contracts is under the MIT licence, whose text is in the folder
+(`LICENSE-OpenZeppelin.txt`). `FiatTokenSubset.sol` is a changed copy of parts of
+Circle's `stablecoin-evm`, under Apache-2.0 and MIT; its first comment lists the
+licences and the changes. The other contracts were written for the folder and are
+offered under MIT. OpenZeppelin, Circle and the Solidity team took no part in
+this work and did not review it.
 
 ## See also
 
-- In this documentation:
-  - [Integrations overview](index.md)
-  - [Drools and LPS](drools.md), [Daml and LPS](daml.md): the other imports of
-    systems that are similar to contracts
-  - [Using the editor: the menus](../guide/ide.md#the-menus) and
-    [Asking why](../guide/ide.md#asking-why)
-  - Logical English for LPS: [`extends`](../reference/le-for-lps.md#11-extends--a-knowledge-base-built-on-others),
-    [`; 0 by default`](../reference/le-for-lps.md#-0-by-default),
-    [`the constants are:`](../reference/le-for-lps.md#the-constants-are),
-    [integrity constraints](../reference/le-for-lps.md#37-it-must-not-be-true-that---integrity-constraints)
-  - The LPS language: [defaults](../reference/lps.md#3a-defaults) and
-    [constraints and preconditions](../reference/lps.md#10-constraints-and-preconditions)
-- In the Logical English editor:
-  - [Opening another system's file](https://le2.logicalcontracts.com/docs/user/integrations/index#opening-another-systems-file)
-    and [Show the Original](https://le2.logicalcontracts.com/docs/user/integrations/index#show-the-original)
-  - [Logical English for LPS](https://le2.logicalcontracts.com/docs/user/reference/lps-target)
-- The documentation of Solidity and of the contracts:
-  - [Solidity documentation](https://docs.soliditylang.org/en/latest/)
-  - [Remix IDE documentation](https://remix-ide.readthedocs.io/en/latest/) and
-    [Remix IDE](https://app.remix.live/)
-  - [OpenZeppelin Contracts 5.x](https://docs.openzeppelin.com/contracts/5.x/)
-  - [Circle's stablecoin-evm (FiatToken)](https://github.com/circlefin/stablecoin-evm)
+- [Other systems and LPS](index.md) and [the Migration Gallery](gallery.md)
+- [Daml and LPS](daml.md), [Drools and LPS](drools.md)
+- [Logical English for LPS](../reference/le-for-lps.md):
+  [`extends`](../reference/le-for-lps.md#11-extends--a-knowledge-base-built-on-others),
+  [`; 0 by default`](../reference/le-for-lps.md#-0-by-default),
+  [`the constants are:`](../reference/le-for-lps.md#the-constants-are),
+  [integrity constraints](../reference/le-for-lps.md#37-it-must-not-be-true-that---integrity-constraints);
+  the [glossary](../reference/glossary.md)
+- [Using the editor: the menus](../guide/ide.md#the-menus) and
+  [Asking why](../guide/ide.md#asking-why)
+- [Solidity documentation](https://docs.soliditylang.org/en/latest/),
+  [Remix IDE](https://remix-ide.readthedocs.io/en/latest/),
+  [OpenZeppelin Contracts 5.x](https://docs.openzeppelin.com/contracts/5.x/),
+  [Circle's stablecoin-evm](https://github.com/circlefin/stablecoin-evm)

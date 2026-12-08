@@ -77,7 +77,7 @@
       "in_program":"action call_borrow",
       "kind":"function",
       "mapping":"0 success path(s) -> laws, 1 revert path(s) -> constraints; modifiers and internal calls inlined",
-      "note":"external_call at 845:18:0; wording generated from the identifiers: to review",
+      "note":"external_call at 836:18:0; wording generated from the identifiers: to review",
       "verdict":"residue"
     }
   ],
@@ -92,7 +92,7 @@
       "contracts/Vault.sol: a collateral vault reading a price feed (the E12 worked example)",
       "contracts/Vault.sol"
     ],
-    "date":"2026-09-20",
+    "date":"2026-12-08",
     "licence":"MIT",
     "program":"vault",
     "source":"Solidity",
