@@ -1,0 +1,12 @@
+[
+  {
+    "policy_id": "approval_before_deploy",
+    "status": "failed",
+    "checked_at_action_id": 3,
+    "violating_action_ids": [
+      3
+    ],
+    "name": "approval_before_deploy",
+    "severity": "error"
+  }
+]

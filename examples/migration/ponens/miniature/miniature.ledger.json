@@ -1,0 +1,13 @@
+{
+  "counts": {"approximated":0,"encoded":1,"residue":0},
+  "entries": [
+    {
+      "element":"approval_before_deploy",
+      "in_program":"approval_before_deploy",
+      "kind":"error",
+      "mapping":"G(φ): a breach at each step where φ fails, found when the step ends",
+      "note":"",
+      "verdict":"encoded"
+    }
+  ]
+}

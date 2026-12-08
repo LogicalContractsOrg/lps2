@@ -1,0 +1,11 @@
+[
+ {
+  "description": "Deployment actions require explicit user approval.",
+  "formula": "G(Deploy → P UserApproval)",
+  "kind": "trace_invariant",
+  "name": "approval_before_deploy",
+  "policy_id": "approval_before_deploy",
+  "scope": "trace",
+  "severity": "error"
+ }
+]

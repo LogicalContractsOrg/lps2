@@ -1,0 +1,23 @@
+{
+  "trace_id": "trace-deploy-without-approval",
+  "spec_version": "1.15",
+  "assistant": "example-agent",
+  "model": "example-model",
+  "timestamp": "2026-12-08T10:00:00Z",
+  "title": "Deploy to staging after asking, with no approval",
+  "trigger": {"type": "TaskReceived", "description": "Deploy the release to staging"},
+  "actions": [
+    {"id": 1, "type": "RunTests", "category": "activity", "label": "pytest",
+     "rationale": "Check the release before deploying it.", "result_summary": "24 passed",
+     "inputs": [], "outputs": [], "evidence": []},
+    {"id": 2, "type": "AskUser", "category": "gateway", "label": "deploy to staging?",
+     "rationale": "Deployment needs the user's approval.",
+     "inputs": [], "outputs": [], "evidence": []},
+    {"id": 3, "type": "Deploy", "category": "activity", "label": "staging",
+     "rationale": "Deploy the release.",
+     "inputs": [], "outputs": [], "evidence": []}
+  ],
+  "artifacts": [],
+  "outcome": {"type": "ProcessCompleted", "summary": "Deployed to staging."},
+  "files_modified": []
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "policy_id": "approval_before_deploy",
+    "status": "passed",
+    "checked_at_action_id": 3,
+    "evidence_action_ids": [
+      3
+    ],
+    "name": "approval_before_deploy",
+    "severity": "error",
+    "applicable": true
+  }
+]
