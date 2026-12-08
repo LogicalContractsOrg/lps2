@@ -485,7 +485,7 @@ They are © Graham Nelson 2006–2022, under the Artistic License 2.0
 finished stories (`iqtest.le`, `boston_cream.le`, `mre.le`, `negated_rp.le` and
 others) are in `examples/if/`, under Apache-2.0 as LPS2. The translator, how it is
 checked and its history are in
-[`src/syntax/README_inform.md`](../../../src/syntax/README_inform.md).
+[`src/syntax/README_inform.md`](https://github.com/LogicalContractsOrg/lps2/blob/main/src/syntax/README_inform.md).
 
 ## See also
 

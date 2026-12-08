@@ -42,7 +42,7 @@ predicates, trajectory constraints or preferences (see
 
 The reader, the simulator and the tests are part of LPS2 (`src/syntax/lps_pddl.pl`)
 and open source under the Apache License 2.0. Developer detail, and the record of
-each check, is in the translator's [README](../../../src/syntax/README_pddl.md).
+each check, is in the translator's [README](https://github.com/LogicalContractsOrg/lps2/blob/main/src/syntax/README_pddl.md).
 
 ## A small example
 
