@@ -1,355 +1,464 @@
 # PDDL and LPS
 
-*Kind: integration guide · Audience: users · Status: current (2026-12-05)*
+*Kind: migration guide · Audience: planning researchers and PDDL users · Status: current (checked 2026-12-08)*
 
-PDDL is the Planning Domain Definition Language. PDDL is the standard language of
-automated planning and of the International Planning Competition. A PDDL program has
-two files. The *domain* file declares predicates and actions. For each action, it
-gives the preconditions that the action needs and the effects that the action has.
-The *problem* file gives the objects, the initial state and the goal.
-
-LPS2 reads the two files together. It changes them into a usual LPS (Logic Production
-System) program. The goal of that program is an `achieve`. The planner of LPS2 then
-finds a solution. The translation goes in one direction only: from PDDL into LPS.
-Nothing writes an LPS program as PDDL. The PDDL reader is part of LPS2 itself, and it
-needs nothing more. It does not need Logical English or a planner from outside.
-
-In the IDE, you get to the reader with **File ▸ Open example from server…**, in the
-*Planning* folder. You can also use **File ▸ Open…**. The IDE is the editor in which
-you write and run programs. On the command line, you get to the reader with
-`./lps pddl`.
+This guide is for people who write planning domains and problems in PDDL, the
+Planning Domain Definition Language, and want to see what LPS, the Logic
+Production System, makes of them. We assume that you know PDDL and classical
+planning well, and we explain only the LPS side. LPS2 reads a domain and a problem
+together and writes one LPS program: each action becomes causal laws for its
+effects and denials for its preconditions, `:init` becomes the initial state, and
+`:goal` becomes an `achieve` that LPS2's own planner solves. The planner is not
+specific to PDDL: it is the one that every LPS program with an `achieve` uses, and
+the plan it finds is carried out, monitored and explained by the ordinary LPS
+cycle. The translation goes one way only; nothing writes an LPS program as PDDL.
+It covers STRIPS and ADL, but not numeric fluents, durative actions, derived
+predicates, trajectory constraints or preferences (see
+[What is not translated](#what-is-not-translated)).
 
 ## Contents
 
 - [At a glance](#at-a-glance)
-- [How to use it](#how-to-use-it)
-  - [From the examples on the server](#from-the-examples-on-the-server)
-  - [Your own PDDL files](#your-own-pddl-files)
-  - [On the command line](#on-the-command-line)
-  - [What the converted program looks like](#what-the-converted-program-looks-like)
+- [A small example](#a-small-example)
+- [Try it](#try-it)
 - [How PDDL maps to LPS](#how-pddl-maps-to-lps)
-  - [Preconditions are denials](#preconditions-are-denials)
-  - [Static predicates are timeless facts](#static-predicates-are-timeless-facts)
-  - [The goal and the planner](#the-goal-and-the-planner)
-  - [How plans are checked](#how-plans-are-checked)
-- [Traps](#traps)
+- [Differences in meaning](#differences-in-meaning)
+- [What is not translated](#what-is-not-translated)
+- [How the translation was checked](#how-the-translation-was-checked)
+- [The examples](#the-examples)
 - [See also](#see-also)
 
 ## At a glance
 
-| Direction | Where (menu item) | Files | What you get | Checked against |
-|---|---|---|---|---|
-| PDDL into LPS | **File ▸ Open example from server…** (folder *Planning*); **File ▸ Open…** (refer to the trap about how to open two files) | a domain `.pddl` and a problem `.pddl` | an LPS program in the written form, with the name of the problem (`blocks-p1.lps`). A note tells the origin of the program. You can run the program with the planner immediately. | a separate PDDL plan simulator. The simulator reads the PDDL files, not the translation. It tells if the plan is correct and gets to the goal. A test also compares the plan lengths with the known shortest plans of the benchmarks |
-| PDDL into a plan | command line: `./lps pddl DOMAIN PROBLEM` | the same two files | the plan in the plan format of PDDL, followed by the verdict of the simulator | the same simulator |
+| | |
+|---|---|
+| Reads | A domain file and a problem file (`.pddl`). Requirements: `:strips`, `:typing`, `:negative-preconditions`, `:disjunctive-preconditions`, `:equality`, `:existential-preconditions`, `:universal-preconditions`, `:quantified-preconditions`, `:conditional-effects`, `:adl` |
+| Writes | One LPS program, in LPS's own written form, named after the problem (`hanoi-p2.lps`); from the command line, a plan in the plan format of the International Planning Competition (IPC), followed by the simulator's verdict |
+| Needs | Nothing outside LPS2: neither Logical English nor an outside planner |
+| Checked against | A plan simulator in LPS2 that applies each plan to the PDDL definitions, not to the LPS program; for the twelve STRIPS problems, pyperplan 2.1, which parses and grounds the files itself |
+| Result | All 14 example problems get a plan that both checks accept. A\* search finds a shortest plan for all 13 problems whose shortest length is known (8 December 2026) |
+| Examples | `examples/planning/`: seven domains and fourteen problems |
+| Licence | No LPS program is stored: LPS2 writes it each time a problem is opened. The PDDL examples are published with LPS2 (Apache-2.0); `examples/planning/MAKING_OF.md` gives the origin of each file |
 
-## How to use it
+The reader, the simulator and the tests are part of LPS2 (`src/syntax/lps_pddl.pl`)
+and open source under the Apache License 2.0. Developer detail is in the
+translator's [README](../../../src/syntax/README_pddl.md).
 
-### From the examples on the server
+## A small example
 
-Do these steps:
+The towers of Hanoi have one action. This is the domain, restated from the
+classic encoding of planning.domains:
 
-1. Select **File ▸ Open example from server…**.
-2. Open the *Planning* folder (`examples/planning/`). The folder contains seven
-   domains and their problems. The domains are `blocks`, `gripper`, `hanoi`,
-   `elevator`, `rover`, `logistics` and `lights`. `lights` uses types, quantifiers,
-   disjunctions and conditional effects.
-3. Select a **problem** file, for example `blocks-p1.pddl`.
+<!-- from: examples/planning/hanoi-domain.pddl -->
+```lisp
+;; Towers of Hanoi, STRIPS.
+;; Provenance: the classic encoding used in the IPC tutorials and in
+;; planning.domains' `hanoi` domain — https://planning.domains/ — restated here
+;; so this repository has no external fetch. Three pegs, N discs, one action.
+(define (domain hanoi)
+  (:requirements :strips)
+  (:predicates (clear ?x) (on ?x ?y) (smaller ?x ?y))
 
-The server finds the related domain for you. The problem file says
-`(:domain BLOCKS)`. Thus the server uses the domain file in the same folder that says
-`(define (domain BLOCKS) …)`. The two files become one LPS program, in one tab.
-
-Then do these steps:
-
-1. Click **Run**.
-2. Look at the **Timeline** pane. It shows the actions.
-3. Look at the **Changes** pane. It shows what each action did.
-4. Look at the status line, at the top. It tells the length of the plan, the
-   search that found it, and the number of states that the search examined.
-5. Right-click an action on the timeline. A box opens. In the row **and why**,
-   select **did not happen** and type a different action. In the field **at
-   cycle**, type the cycle. Click **Why not?**. If a precondition of that action
-   did not hold, the answer names the precondition and its value, for example
-   `holding(d) did not hold`.
-6. Click `denial, line 34` in the answer. The editor selects the denial in the
-   translation: `false stack(A,B) from T1 to T2, not holding(A) at T1.` A step of
-   the plan links in the same way to the `achieve` line, and a fluent of the
-   first state to the `initially` line.
-
-The planner looks for a plan. Then the usual cycle of LPS does the plan, one action
-in each cycle, from cycle 2. **View ▸ The original this was converted from** shows
-the two source files, one after the other. Each file is below a `% ==== name ====`
-line.
-
-If you select a *domain* file alone, the tab contains only the note and an error:
-`a PDDL domain has no goal on its own`.
-
-### Your own PDDL files
-
-**File ▸ Open…** accepts `.pddl` files. It sends them to the server for conversion.
-Select the domain and its problem together, at the same time. The server finds which
-file is which from the text in each file (`(define (problem …` or
-`(define (domain …`), not from the file names. The server then puts each problem
-together with the domain that the problem names. It opens each pair as one program.
-Possibly you select a problem without its domain, or a domain without a problem.
-Then the file opens with an error that tells what is missing.
-
-After the conversion, the tab contains a usual LPS program. You can save, edit and
-run the program, as all other programs. The program has no connection to the PDDL
-files after the conversion.
-
-### On the command line
-
-```sh
-./lps pddl examples/planning/blocks-domain.pddl examples/planning/blocks-p1.pddl
+  (:action move
+    :parameters (?disc ?from ?to)
+    :precondition (and (smaller ?disc ?to) (on ?disc ?from)
+                       (clear ?disc) (clear ?to))
+    :effect (and (clear ?from) (on ?disc ?to) (not (on ?disc ?from))
+                 (not (clear ?to)))))
 ```
 
+and this is a problem with two discs, whose shortest plan has 2² − 1 = 3 moves:
+
+<!-- from: examples/planning/hanoi-p2.pddl -->
+```lisp
+;; Two discs — 3 moves optimal. Here so there is a hanoi problem that finishes
+;; quickly under breadth-first search as well as under the heuristic.
+(define (problem hanoi-2)
+  (:domain hanoi)
+  (:objects peg1 peg2 peg3 d1 d2)
+  (:init (smaller d1 peg1) (smaller d1 peg2) (smaller d1 peg3)
+         (smaller d2 peg1) (smaller d2 peg2) (smaller d2 peg3)
+         (smaller d1 d2)
+         (clear peg2) (clear peg3) (clear d1)
+         (on d2 peg1) (on d1 d2))
+  (:goal (and (on d2 peg3) (on d1 d2))))
 ```
-; plan for examples/planning/blocks-p1.pddl (6 steps)
-; plan of 6 steps, by breadth-first search, within its budget; 107 states expanded, 124 generated, 48 ms
-0: (pick-up b)
-1: (stack b a)
-2: (pick-up c)
-3: (stack c b)
-4: (pick-up d)
-5: (stack d c)
-; VALIDATION: valid
-```
 
-The command writes the plan in the plan format of PDDL. The second line tells which
-search found the plan, how many states it examined (expanded) and kept (generated),
-and the time. The simulator then examines the plan. The command stops with status 1 when it finds no plan. It also stops with
-status 1 when the plan that it found is not correct. You can set the options of the
-planner with flags:
-
-| Flag | Default | Meaning |
-|---|---|---|
-| `--horizon N` | 20 | the longest plan, in cycles |
-| `--search bfs\|greedy\|astar\|auto` | `auto` | the search method; refer to [Planning](../reference/lps.md#14-planning) |
-| `--max-time N` | horizon + 4 | the `maxTime` of the program |
-
-When the command finds no plan, it tells the horizon that it used, and suggests a
-larger one. Usually, a search that finds no plan stopped at the horizon. It did not
-prove that no plan exists.
-
-Before the plan, the command prints a warning for each part of the PDDL that it did
-not translate. A requirement in `:requirements` that the translation does not
-support, for example `:action-costs`, gets one warning with its name. The warnings go to the error channel, standard error. They do not go
-into the plan.
-
-### What the converted program looks like
-
-The start of `blocks-p1.lps`, as the IDE shows it:
+Opening `hanoi-p2.pddl` gives the following LPS program. LPS2 writes it on each
+opening and does not store it, so this copy was made on 8 December 2026; only the
+time in its first line changes from one opening to the next.
 
 ```prolog
-% Converted from blocks-domain.pddl + blocks-p1.pddl by LPS2 on 2026-09-16 15:59.
+% Converted from hanoi-domain.pddl + hanoi-p2.pddl by LPS2 on 2026-12-08 00:55.
 %
 % PDDL: preconditions became denials, effects became causal laws, and the
 % problem's :goal became `achieve`. The planner is the one every other LPS
 % program uses.
 
-actions 'pick-up'(_), 'put-down'(_), stack(_,_), unstack(_,_).
-fluents handempty, clear(_), holding(_), ontable(_), on(_,_).
+actions move(_,_,_).
+fluents clear(_), on(_,_).
 
-initially clear(c), clear(a), clear(b), clear(d), ontable(c), ontable(a), ontable(b), ontable(d), handempty.
-```
+smaller(d1, peg1).
+smaller(d1, peg2).
+smaller(d1, peg3).
+smaller(d2, peg1).
+smaller(d2, peg2).
+smaller(d2, peg3).
+smaller(d1, d2).
 
-and its end:
+initially clear(peg2), clear(peg3), clear(d1), on(d2,peg1), on(d1,d2).
 
-```prolog
-achieve on(d,c), on(c,b), on(b,a).
+move(A,B,C) from T1 to T2 initiates clear(B).
+move(A,B,C) from T1 to T2 initiates on(A,C).
+move(A,B,C) from T1 to T2 terminates on(A,B).
+move(A,B,C) from T1 to T2 terminates clear(C).
+
+false move(A,B,C) from T1 to T2, not smaller(A,C).
+false move(A,B,C) from T1 to T2, not on(A,B) at T1.
+false move(A,B,C) from T1 to T2, not clear(A) at T1.
+false move(A,B,C) from T1 to T2, not clear(C) at T1.
+
+achieve on(d2,peg3), on(d1,d2).
 
 :- lps_engine(planning,[search(auto),horizon(20),max_concurrency(1)]).
 maxTime(24).
 ```
 
-The translator adds the last two lines. With these lines, the program runs without
-changes. The reason is that `achieve` is an error when the program is not in
-planning mode.
+Each part of the domain and problem has a counterpart here (the LPS terms are
+defined in the [glossary](../reference/glossary.md)):
 
-Possibly the translator did not translate a part of the PDDL. Then the note at the
-top of the program gets a section with the heading `% What did not carry over:`. The
-section has one line for each warning.
+1. The action schema `move` became an action declaration, and the two
+   predicates that its effects change became *fluents*, facts that hold over an
+   interval of time.
+2. `smaller` occurs in no effect, so it never changes. It became seven
+   *timeless clauses*, ordinary Prolog facts outside the state, and the
+   precondition that uses it asks about it without a time.
+3. Each literal of the effect became a *causal law*: `initiates` for an add
+   effect, `terminates` for a delete effect. `?disc`, `?from` and `?to` became
+   the variables `A`, `B` and `C`, shared by every sentence of the action.
+4. Each literal of the precondition became a *denial*, a `false` sentence that
+   forbids the action when the literal does not hold in the state at its start
+   (`at T1`).
+5. The conjunctive goal became `achieve`, and the last two lines put the
+   program into planning mode with one action per cycle, a horizon of 20
+   cycles, and a run of 24 cycles.
 
-The program that you see is in the written form of LPS. It is not in the internal
-form that the translator makes. The writer examines its own work. It reads the
-sentences that it wrote, and compares them with the data that it received. If the
-two do not agree, the tab shows the internal form. A comment above the internal form
-tells this. The tab also shows the warning
-`shown in internal syntax: the surface rendering did not round-trip`.
+On the command line the same pair gives a plan in the IPC format, with the
+search that found it and the simulator's verdict:
+
+```sh
+./lps pddl examples/planning/hanoi-domain.pddl examples/planning/hanoi-p2.pddl
+```
+
+```
+; plan for examples/planning/hanoi-p2.pddl (3 steps)
+; plan of 3 steps, by breadth-first search, within its budget; 5 states expanded, 8 generated, 4 ms
+0: (move d1 d2 peg2)
+1: (move d2 peg1 peg3)
+2: (move d1 peg2 d2)
+; VALIDATION: valid
+```
+
+pyperplan 2.1, run with breadth-first search on the same two files, returns the
+same three moves. In the editor the plan runs as an ordinary LPS run, one move in
+each of cycles 2, 3 and 4, and you can ask why an action did not occur. Asked why
+`move(d2,peg1,peg3)` did not happen at cycle 2, LPS2 answers with a tree that reads
+as follows when written out:
+
+```
+move(d2,peg1,peg3) did not occur at cycle 2
+    it could not happen then: in the state at cycle 1, a constraint on it held
+        clear(d2) did not hold
+        denial, line 27
+    the plan schedules it for cycle 3, as step 1
+        for achieve [on(d2,peg3),on(d1,d2)]
+```
+
+Line 27 is `false move(A,B,C) from T1 to T2, not clear(A) at T1.`, the denial made
+from `(clear ?disc)`: `d1` is still on `d2`. Steps are numbered from 0, as in the
+plan above.
+
+## Try it
+
+On the hosted service the PDDL reader is open to every visitor, without a sign-in
+(see [the ideas you will meet](index.md#the-ideas-you-will-meet)). To run the example:
+
+1. Open <https://lps2.logicalcontracts.com/ide?example=planning/hanoi-p2.pddl>, or
+   select **File ▸ Open example from server…**, open the *Planning* folder, and
+   select `hanoi-p2.pddl`. The problem says `(:domain hanoi)`, so the server takes
+   the file in the same folder that defines `(domain hanoi)`, and the pair opens
+   as one program in one tab.
+2. Click **Run**. The **Timeline** pane shows the three moves, and the status line
+   gives the length of the plan, the search that found it and the number of states
+   it examined; hovering over the status line adds the states generated and the
+   time.
+3. Right-click a move on the timeline. In the box that opens, select **did not
+   happen** in the row **and why**, type `move(d2,peg1,peg3)`, type `2` in the
+   field **at cycle**, and click **Why not?**.
+4. Click `denial, line 27` in the answer. The editor selects that denial in the
+   program.
+5. Select **View ▸ The original this was converted from** to see the two PDDL
+   files, each under a `% ==== name ====` line.
+
+To open files of your own, select **File ▸ Open…** and choose the domain and the
+problem together, in one selection. The server recognises each file by its
+text, not its name: a file is taken for a problem when the word `problem` comes within a
+few characters after `define`, anywhere in the file, comments included. It then
+pairs each problem with the domain that it names. A domain or a problem opened
+alone gives a tab with an error that says which file is missing. Once converted,
+the program has no link to the PDDL files: edit the PDDL and open it again to see
+a change.
+
+On your own installation, `./lps pddl DOMAIN PROBLEM` plans from the command line
+and exits with status 1 when it finds no plan or when the simulator rejects the
+plan. Warnings about what was not translated go to standard error, before the plan.
+Three options set the planner:
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--horizon N` | 20 | the longest plan, in cycles |
+| `--search bfs\|greedy\|astar\|auto` | `auto` | the search (see [The goal and the planner](#the-goal-and-the-planner)) |
+| `--max-time N` | horizon + 4 | the length of the run, `maxTime`, which must exceed the plan's length |
 
 ## How PDDL maps to LPS
 
-| PDDL | LPS | Example (from `blocks` and `gripper`) |
+The examples in the third column are from the programs that LPS2 writes for
+`blocks`, `gripper` and `lights` in `examples/planning/`.
+
+| PDDL | LPS | Example |
 |---|---|---|
+| `:requirements` | one warning for each requirement outside the list under [At a glance](#at-a-glance) | |
+| `:types`, and the types of `:constants` and `:objects` | a timeless fact `of_type(Object, Type)` for each object and each of its types and supertypes, written only for the types that the program asks about | `of_type(hall, room).` |
+| a parameter of type `(either t1 t2)` | one denial with a test for each type: the argument must have one of them | |
+| `:predicates`, for a predicate that some effect changes or that `:init` does not mention | a fluent declaration | `fluents handempty, clear(_), holding(_), ontable(_), on(_,_).` |
+| `:predicates`, for a predicate that no effect changes and that `:init` mentions | no declaration; its `:init` atoms become timeless facts | `room(rooma).` |
 | `(:action a :parameters …)` | an action declaration | `actions 'pick-up'(_), 'put-down'(_), stack(_,_), unstack(_,_).` |
-| a predicate that an effect changes | a fluent declaration | `fluents handempty, clear(_), holding(_), ontable(_), on(_,_).` |
-| a positive literal in `:effect` | a causal law with `initiates` | `'pick-up'(A) from T1 to T2 initiates holding(A).` |
-| `(not L)` in `:effect` | a causal law with `terminates` | `'pick-up'(A) from T1 to T2 terminates ontable(A).` |
-| a positive literal in `:precondition` | a denial: the action cannot occur when the literal is false at its start | `false 'pick-up'(A) from T1 to T2, not clear(A) at T1.` |
-| `(not L)` in `:precondition` | a denial: the action cannot occur when the literal is true at its start | in a general form, `false a(X) from T1 to T2, p(X) at T1.` |
-| `(or A B)` in `:precondition` | one denial for the two negations: the action cannot occur when A and B are both false | `false go(A,B) from T1 to T2, not door(A,B), not door(B,A).` |
-| `(= ?x ?y)` | a comparison of the two names, not a state | `false go(A,B) from T1 to T2, A==B.` |
-| `(exists (?l - lamp) P)` | a variable that its type generates; in a denial, a negation of the conjunction | `false flip(A,B) from T1 to T2, not [of_type(C,lamp),wired(A,C)] at T1.` |
-| `(forall (?l - lamp) P)`, `(imply A B)` | `(not (exists (?l - lamp) (not P)))`, `(or (not A) B)` | `false 'tidy-up'(A) from T1 to T2, of_type(B,lamp), B in A, on(B) at T1, broken(B).` |
-| `(when C E)`, `(forall (?v) E)` in `:effect` | a causal law with conditions (one for each alternative of C), calculated in the state at the start of the action | `flip(A,B) from T1 to T2 initiates on(C) if of_type(C,lamp), wired(A,C), not broken(C).` |
-| a typed parameter `?x - room` | a denial: the action cannot occur with an argument of a different type (not added when all objects have the type) | `false go(A,B) from T1 to T2, not of_type(A,room).` |
-| `:types`, `:objects` and `:constants` with types | a timeless fact for each object and type, also for the supertypes, for the types that the program asks about | `of_type(hall, room).` |
-| a predicate that no effect changes, true in `:init` | timeless facts | `room(rooma).` |
-| a precondition on such a predicate | a denial that calls the fact, with no time | `false move(A,B) from T1 to T2, not room(A).` |
-| the remaining part of `:init` | `initially` | `initially 'at-robby'(rooma), free(left), free(right), …` |
-| `(:goal (and …))` | `achieve` | `achieve on(d,c), on(c,b), on(b,a).` |
-| `(not L)` in the `:goal` | `not L` in `achieve` | `achieve at(kitchen), not on('strip-light').` |
-| all other forms of `:goal` (`or`, `exists`, `forall`) | an intensional fluent, with one clause for each alternative, and `achieve` of that fluent | `goal_reached at T1 if tidy(kitchen) at T1, not on('ceiling-lamp') at T1.` |
-| a PDDL name | a Prolog atom in lower case, with quotes when it contains a hyphen | `(PICK-UP B)` becomes `'pick-up'(b)` |
-| `?x` | a variable, the same in all the sentences of one action | `stack(A,B) … initiates on(A,B).` |
+| a typed parameter `?x - room` | a denial: the action cannot take an argument without that type. Left out when every object has the type | `false go(A,B) from T1 to T2, not of_type(A,room).` |
+| a literal in `:precondition` | a denial: the action cannot occur when the literal is false at its start | `false 'pick-up'(A) from T1 to T2, not clear(A) at T1.` |
+| `(not L)` in `:precondition` | a denial: the action cannot occur when L is true at its start | |
+| a precondition on a static predicate | a denial that calls the timeless fact, with no time | `false move(A,B) from T1 to T2, not room(A).` |
+| `(or A B)` in `:precondition` | one denial with both negations | `false go(A,B) from T1 to T2, not door(A,B), not door(B,A).` |
+| `(= ?x ?y)` | a comparison of the two names | `false go(A,B) from T1 to T2, A==B.` |
+| `(exists (?l - lamp) P)` | a variable generated by its type; in a denial, the negation of the conjunction | `false flip(A,B) from T1 to T2, not [of_type(C,lamp),wired(A,C)] at T1.` |
+| `(forall (?v - t) P)`, `(imply A B)` | `(not (exists (?v - t) (not P)))`, `(or (not A) B)` | `false 'tidy-up'(A) from T1 to T2, of_type(B,lamp), B in A, on(B) at T1, broken(B).` |
+| an add effect | a causal law with `initiates` | `'pick-up'(A) from T1 to T2 initiates holding(A).` |
+| a delete effect `(not L)` | a causal law with `terminates` | `'pick-up'(A) from T1 to T2 terminates ontable(A).` |
+| `(when C E)`, `(forall (?v - t) E)` in `:effect` | a causal law with conditions, one for each disjunct of C, evaluated in the state at the start of the action | `flip(A,B) from T1 to T2 initiates on(C) if of_type(C,lamp), wired(A,C), not broken(C).` |
+| `:init`, the atoms of fluents | `initially` | `initially 'at-robby'(rooma), free(left), free(right), …` |
+| `:goal`, a conjunction of literals | `achieve`, with `not F` for a negative literal | `achieve on('desk-lamp'), tidy(study), at(kitchen), not on('strip-light').` |
+| `:goal` with `or`, `exists`, `forall` or a static predicate | an *intensional fluent* (one that rules define, and the engine computes) `goal_reached`, one rule per disjunct, and `achieve goal_reached` | `goal_reached at T1 if tidy(kitchen) at T1, not on('ceiling-lamp') at T1.` |
+| a name | a Prolog atom in lower case, quoted when it contains a hyphen | `(PICK-UP B)` becomes `'pick-up'(b)` |
 
-### Preconditions are denials
+A formula is put in disjunctive normal form before it is written, so a large
+nested precondition becomes several denials, and a large nested condition of a
+`when` several causal laws. If the domain already has a predicate called `of_type`
+or `goal_reached`, the program uses `pddl_of_type` or `pddl_goal_reached` instead.
 
-A PDDL precondition is a condition that an action needs before the action can occur.
-LPS does not have a separate idea of a guard. A guard is a condition that must be
-true before an action can occur. LPS has constraints (`false …`) instead. A
-constraint tells what must never occur. Each literal of a precondition becomes a
-separate denial. A denial is a constraint that says that a combination must never be
-true. The denial is about the state at the *start* of the action (`at T1`). An LPS
-author who writes preconditions by hand uses exactly the same mechanism
+### Preconditions become denials
+
+LPS has no guard on an action. What it has is the integrity constraint, a `false`
+sentence that says a combination must never hold; one that mentions an action
+forbids the action whenever the rest of the sentence holds
 ([Constraints and preconditions](../reference/lps.md#10-constraints-and-preconditions)).
-Thus a translated program explains a refused action in the same way as all other
-LPS programs.
+A PDDL precondition P is therefore written as one denial for each disjunct of
+`not P`, each about the state at the start of the action (`at T1`). For a
+conjunction of literals that is one denial per literal, as in the Hanoi example.
+For `go` in `lights`, whose precondition has an `or` and an `=`:
 
-### Static predicates are timeless facts
+<!-- from: examples/planning/lights-domain.pddl lines 17-20 -->
+```lisp
+  (:action go
+    :parameters (?from - room ?to - room)
+    :precondition (and (at ?from) (not (= ?from ?to))
+                       (or (door ?from ?to) (door ?to ?from)))
+```
 
-Many PDDL domains write types as predicates. For example, gripper has `(room ?r)`,
-`(ball ?b)` and `(gripper ?g)`. Possibly a predicate is in `:init`, but it is not in
-the effect of an action. Then the predicate never changes. Such a predicate becomes
-a set of timeless facts, not a fluent. A precondition that refers to the predicate
-calls the fact directly. Because the predicate is not a fluent, it is not in the
-states that the planner makes.
+the program has five denials, the last two from the parameter types:
+
+```prolog
+false go(A,B) from T1 to T2, not at(A) at T1.
+false go(A,B) from T1 to T2, A==B.
+false go(A,B) from T1 to T2, not door(A,B), not door(B,A).
+false go(A,B) from T1 to T2, not of_type(A,room).
+false go(A,B) from T1 to T2, not of_type(B,room).
+```
+
+Because an LPS author who writes a precondition by hand writes the same sentence,
+a translated program explains a refused action as every other LPS program does,
+naming the denial and the condition that failed.
+
+### Static predicates become timeless facts
+
+Many domains write types as predicates: `gripper` has `(room ?r)`, `(ball ?b)` and
+`(gripper ?g)`. A predicate that occurs in `:init` and in no effect can never
+change, so the program states its atoms once, as timeless facts, rather than
+carrying them in every state the planner builds. Preconditions on it become
+denials that call the fact directly, as `not smaller(A,C)` does in the Hanoi
+example.
 
 ### The goal and the planner
 
-The goal becomes `achieve`. The translator puts the program into planning mode with
-`search(auto)`, a horizon of 20 cycles, and one action in each cycle
-(`max_concurrency(1)`). One action in each cycle agrees with PDDL plans, which do one
-action at a time. All LPS programs use the same planner. No part of the planner is
-special for PDDL.
+The planner works on the program, not on the PDDL: it uses the same causal laws
+and denials as the ordinary cycle, and its plan is handed back to the cycle, which
+carries it out with the ordinary checks. With `max_concurrency(1)` a plan has one
+action per cycle, which is a sequential PDDL plan. There are four searches
+([Planning](../reference/lps.md#14-planning) in the language reference):
 
-`auto` starts with a breadth-first search, which finds a shortest plan. The
-breadth-first search can visit only a fixed maximum number of states. When it gets
-to that maximum, `auto` changes to a greedy best-first search. A greedy best-first
-search finds a plan quickly, but the plan is possibly not a shortest plan. Refer to
-[Planning](../reference/lps.md#14-planning) for the options.
+- `bfs`, breadth-first search, which returns a shortest plan within the horizon;
+- `greedy`, greedy best-first search on h<sub>add</sub> computed from the layers
+  of the delete relaxation (the sum, over the goal atoms, of the layer at which
+  each first appears). The relaxation keeps the positive preconditions that
+  are not part of an `or`, and ignores negative ones; a state from which it cannot reach the goal is pruned; negative
+  goals and an intensional `goal_reached` cost nothing;
+- `astar`, A\* search on h<sub>max</sub> (the layer at which the last goal atom is
+  reached), which is admissible here, so the plan is a shortest one; states are
+  re-opened when a shorter path to them is found;
+- `auto`, the default, which runs breadth-first search for at most 1,000
+  expanded states (the option `nodes(N)` of the `lps_engine` directive) and then
+  switches to greedy search.
+
+The horizon bounds every search, so "no plan found" means none within the
+horizon. `./lps pddl` says which horizon it used and suggests twice that.
+
+## Differences in meaning
+
+Within the subset it reads, the program has the same transitions as the PDDL: an
+action is applicable when its precondition holds in the state at its start, a
+conditional effect's condition is evaluated in that state, and deletions are
+applied before additions, so an atom that one action both deletes and adds is
+true afterwards. Negation is negation as failure over the state, which is PDDL's
+closed world, and quantifiers range over the problem's objects and the domain's
+constants. The differences are these.
+
+- **Plans are bounded and not always shortest.** No search looks beyond the
+  horizon. With `auto`, a problem that exhausts the breadth-first budget gets a
+  greedy plan: `gripper-p2` gets 23 steps where the shortest has 17, which A\*
+  search finds. Choose `bfs` or `astar` when the length matters.
+- **Types are checked on action arguments only.** A typed parameter gives a
+  denial, and the simulator checks the same. The argument types declared in
+  `:predicates` are not checked, in `:init` or anywhere else.
+- **Numbers and costs are not part of the program.** The planner minimises the
+  number of steps; see [What is not translated](#what-is-not-translated) for what
+  happens to numeric conditions, effects and `:metric`.
+- **Names are folded to lower case.** PDDL is not case sensitive, so nothing is
+  lost, but the program's atoms are lower case, and a name with a hyphen is
+  quoted (`'pick-up'`); keep the quotes when you edit. A predicate whose name is
+  an LPS operator is written in operator form: gripper's `(at ?b ?r)` appears as
+  `ball1 at rooma` and is still the fluent `at/2`, not a time. If the written form
+  would not read back as the same program, the tab shows LPS2's internal form
+  instead, with a warning that says so.
+- **One action per cycle is a choice.** LPS can do several actions in a cycle; a
+  larger `max_concurrency` gives steps that are sets of actions, which are not a
+  sequential PDDL plan. `./lps pddl` always uses 1.
+
+## What is not translated
+
+The translator reads PDDL 1.2 with ADL. A requirement it does not implement gets
+one warning that names it and what it is for; an unknown requirement gets a
+warning that it is not known. Then each part that the requirement brings is
+reported on its own:
+
+| Construct | What the translator does |
+|---|---|
+| `:functions`, `:durative-action`, `:derived`, `:constraints` in the domain; `:metric`, `:constraints` in the problem | a warning, and the section is ignored |
+| a numeric effect, `(increase (total-cost) 1)` | a warning, and the effect is ignored |
+| a numeric condition, `(> (fuel) 0)` | a warning, and the condition is read as true |
+| a numeric value in `:init`, `(= (fuel) 3)` | a warning, and the value is left out |
+| any other `:init` entry that is not an atom, such as a timed initial literal | a warning, and the entry is left out |
+| `:action-costs` | a warning; the plan has the fewest steps, not the least cost |
+
+So a domain whose plans depend on numbers gets plans that ignore them. There is no
+residue block and no ledger for PDDL: the warnings are the record. In the editor
+they are at the top of the program, under `% What did not carry over:`, one line
+each; on the command line they go to standard error. Action costs and derived
+predicates are the next constructs we expect to add.
+
+## How the translation was checked
+
+Every plan is checked by a simulator, `pddl_plan_valid/4`, that applies the plan
+to the PDDL: it evaluates each precondition, conditional effect and the goal
+directly on the PDDL formulas (`and`, `or`, `not`, `imply`, `exists`, `forall`,
+`=`, parameter types), and never looks at the LPS program. A mistake in the
+translation of an action therefore cannot hide in the check. The simulator is in
+the same module as the translator, however, and reads the files with the same
+reader (`pddl_read/2`, `pddl_domain/2`, `pddl_problem/2`), so a mistake in reading
+PDDL text would reach both; the simulator also reads a numeric condition as true,
+as the translator does. The plans of the twelve STRIPS problems were therefore
+also checked with pyperplan 2.1, which has its own parser and grounding: each
+plan's actions were applied in turn to pyperplan's grounded task, every action
+was applicable, and every plan reached the goal. pyperplan cannot read the ADL of `lights`, so those two plans have only the
+first check.
 
 ### How plans are checked
 
-The simulator that examines a plan reads the PDDL files. It uses the PDDL definitions
-directly. The precondition of each action must be true in the state at the start of
-the action. The goal must be true at the end. The simulator and the translation are
-separate, and they have no code in common. Thus a mistake in the translation cannot
-hide inside the check. The simulator does not tell if a plan is the shortest plan.
-But the test of this integration gives the length of each plan next to the shortest
-known length for that benchmark.
+The figures below are from `tools/pddl_test.pl` on 8 December 2026 (LPS2 with the
+planner of 5 December 2026, SWI-Prolog 10.1.12 on Linux), with pyperplan 2.1 on
+Python 3.13. The shortest lengths are pyperplan's breadth-first plans for the
+STRIPS problems, which for Hanoi are 2ⁿ − 1; for `lights` they come from LPS2's own
+breadth-first search, so they are not independent.
 
-The simulator itself calculates the truth of the PDDL formulas. It knows `and`, `or`,
-`not`, `imply`, `exists` and `forall` over the objects of the problem. It also knows
-`=`, the types of the arguments of an action, and conditional and universal effects.
+| Problem | Horizon | `auto`: steps (search) | Shortest | A\*: steps | Both checks |
+|---|---|---|---|---|---|
+| `blocks-p1` | 14 | 6 (bfs) | 6 | 6 | valid |
+| `blocks-p2` | 14 | 10 (bfs) | 10 | 10 | valid |
+| `blocks-p3` | 14 | 6 (bfs) | 6 | 6 | valid |
+| `gripper-p1` | 24 | 11 (bfs) | 11 | 11 | valid |
+| `gripper-p2` | 30 | 23 (greedy) | 17 | 17 | valid |
+| `hanoi-p2` | 10 | 3 (bfs) | 3 | 3 | valid |
+| `hanoi-p1` | 16 | 7 (bfs) | 7 | 7 | valid |
+| `elevator-p1` | 16 | 7 (bfs) | 7 | 7 | valid |
+| `elevator-p2` | 12 | 4 (bfs) | 4 | 4 | valid |
+| `rover-p1` | 14 | 3 (bfs) | 3 | 3 | valid |
+| `rover-p2` | 20 | 7 (bfs) | 7 | 7 | valid |
+| `lights-p1` | 10 | 6 (bfs) | 6 | 6 | valid (simulator only) |
+| `lights-p2` | 8 | 3 (bfs) | 3 | 3 | valid (simulator only) |
+| `logistics-p1` | 40 | 30 (greedy, set by the test) | unknown | no plan in 25 minutes | valid |
 
-These are the current results for `examples/planning/` (`tools/pddl_test.pl`,
-2026-12-05). The planner finds a correct plan for all fourteen problems. A shortest
-plan is known for twelve problems, and with the default search (`auto`) the planner
-finds a shortest plan for all twelve. A\* search (`astar`) also finds a shortest plan
-for all twelve, and the test fails if it does not. Each of the thirteen smaller
-problems takes less than two seconds. `logistics-p1` needs greedy search and a
-horizon of 40. Then it gets a correct plan of 30 steps in about three minutes. A\*
-search on `logistics-p1` found no plan in 25 minutes. No shortest plan is known for
-`logistics-p1` and `gripper-p2`.
+All fourteen problems get a plan that the checks accept. Of the thirteen problems
+whose shortest plan is known, `auto` finds a shortest plan for twelve, and A\*
+search for all thirteen; the test fails if A\* search returns a longer plan for
+any of the twelve it lists, and `gripper-p2`'s A\* run was made by hand
+(`--search astar --horizon 30`). The test also runs 17 checks of the translation
+itself, one for each construct beyond STRIPS, for the refusal of numeric fluents
+and for the why-not explanation; all 17 pass.
 
-Before a review of the planner on 2026-12-05
-(`docs/project/reviews/PlanningSpecialistReview.md`), `gripper-p1` took 26 seconds
-and got a plan of 15 steps, and `logistics-p1` did not end in forty minutes.
+Each of the thirteen smaller problems is planned in about two seconds or less
+(`gripper-p2` with `auto` is the slowest; with A\* search it takes 9.7 seconds),
+and eleven of them in less than 0.1 second. `logistics-p1` is the exception:
+greedy search, which the test sets for it, finds a plan of 30 steps in about three
+minutes (180 seconds of planning in the test, 185 in a second run), while pyperplan's
+greedy best-first search with the h<sub>FF</sub> heuristic finds one of 26 steps in
+0.6 seconds. A\* search found no plan in 25 minutes (5 December 2026), and
+pyperplan's A\* search with LM-cut did not finish in ten minutes either, so the
+shortest plan of `logistics-p1` is not known. The time of LPS2's planner goes
+mostly into the heuristic, which evaluates each condition with the general LPS
+query engine on an ungrounded program; a planner built for PDDL grounds the task
+first.
 
-## Traps
+## The examples
 
-- **You must select the domain and the problem together.** If you open them one
-  after the other in **File ▸ Open…**, you get two tabs and two errors:
-  `a PDDL domain has no goal on its own` and `a PDDL problem has no actions on its own`.
-- **The translator does not accept numeric fluents, durative actions, axioms or
-  trajectory constraints.** The translator refuses five full sections with a warning,
-  and then ignores them. These sections are `:functions`, `:durative-action`,
-  `:derived` and `:constraints` in the domain, and `:metric` (and also
-  `:constraints`) in the problem. Inside an action, the init or the goal, each part
-  of arithmetic gets its own warning with its name. The translator ignores a numeric
-  effect (`(increase (total-cost) 1)`). It reads a numeric condition
-  (`(> (fuel) 0)`) as already true. It does not include a numeric value in `:init`
-  (`(= (fuel) 3)`). Thus a domain whose plans depend on numbers gets plans that
-  ignore the numbers. Read the warnings.
-- **Quantifiers are about the objects of the problem and of `:constants`.** A
-  variable without a type is about all of those objects. The translator expands
-  each quantifier into denials and conditions. It writes the formula again as a list
-  of alternatives (disjunctive normal form). Thus one large nested formula becomes
-  many sentences.
-- **A goal that is not a conjunction of literals** becomes `goal_reached`, an
-  intensional fluent. An intensional fluent is a fluent that a rule defines. The
-  greedy search measures the distance to `goal_reached` as one goal. Thus the
-  measurement helps the search less than a list of separate literals.
-- **The translator examines the types of arguments, not of facts.** A typed
-  parameter gives a denial on the action. Nothing here prevents `:init` from saying
-  `(at wall-switch)` for a switch that is not a room. PDDL itself also does not
-  prevent this.
-- **The translation uses the name `of_type` for itself.** The type facts have the
-  form `of_type(Object, Type)`. When the domain already has a predicate with that
-  name, the translation uses `pddl_of_type` instead. The goal fluent uses the same
-  method. Usually its name is `goal_reached`. But its name is `pddl_goal_reached`
-  when the domain already uses the name.
-- **Names change to lower case.** For PDDL, capital letters have no effect. For LPS,
-  they have an effect. `BLOCKS` and `C` become `blocks` and `c`. A name with a hyphen
-  becomes an atom with quotes, `'pick-up'`. When you edit the program, you must keep
-  the quotes.
-- **`at` is an LPS operator.** Possibly a PDDL predicate has the name `at`, as
-  `(at ?b ?r)` in gripper. The converted program writes it as `ball1 at rooma` and
-  `_ at _`. The predicate is still the fluent `at/2`, not a time. It only looks like
-  a time.
-- **The horizon can be too short.** The converted program plans a maximum of 20
-  cycles forward, with `maxTime(24)`. Possibly the shortest plan of a problem is
-  longer than that. Then the planner finds no plan. To correct this, make
-  `horizon(…)` larger in the `lps_engine` directive. Make `maxTime` larger at the
-  same time (`maxTime` must be larger than the length of the plan). The test runs
-  `gripper-p2` with a horizon of 30, and `logistics-p1` with a horizon of 40.
-- **Plans are sequential.** `max_concurrency(1)` gives one action in each cycle, as
-  in PDDL. LPS can do more than one action in one cycle. A larger `max_concurrency`
-  can make a run shorter. But then the plan becomes a list of sets of actions. A list
-  of sets is not a PDDL plan.
-- **Large problems are slow.** The breadth-first search becomes very much larger
-  when plans become longer. A\* search examines fewer states, but it calculates a
-  score for each state, and the score takes time. The greedy search is the
-  fastest, but its plans are possibly not shortest. `logistics-p1` takes about
-  three minutes with greedy search. A planner made only for PDDL takes less than
-  a second for the same problem. The LPS planner calculates its scores with the
-  same engine that runs every LPS program, and that engine is not made for this
-  work.
-- **Action costs are not used.** A domain with `:action-costs` gets a warning,
-  and the planner ignores the costs. The plan is a plan with the fewest steps
-  (with `bfs` or `astar`), not a plan of least cost.
-- **The conversion is a copy, not a link.** When you edit the converted program, the
-  PDDL does not change. To use a change in the PDDL, you must open the PDDL again.
-- **The server finds the problem file from its text.** The server thinks that a file
-  is a problem when the word `problem` comes a few characters after the word
-  `define`. This can be at any position in the file, also in comments. Thus a domain
-  that contains such a comment by accident looks like a problem to the server.
+`examples/planning/` holds seven domains and fourteen problems: `blocks`,
+`gripper` and `logistics` are competition instances copied unchanged from the
+collection `potassco/pddl-instances`; `hanoi`, `elevator` (a reduced Miconic) and
+`rover` (a reduced Rovers) were restated from well-known domains, with new
+problems; `lights` was written for LPS2 to exercise typing, `or`, quantifiers,
+conditional effects, and negative and disjunctive goals. `MAKING_OF.md` in that
+folder gives each file's origin. No program translated from PDDL is stored
+there, because LPS2 writes it when a problem is opened; the folder's one LPS
+file, `goat_two_laws.pl`, is a test of the planner.
 
 ## See also
 
-- In this documentation:
-  - [Other systems and LPS](index.md), the overview of the integrations.
-  - [Planning](../reference/lps.md#14-planning) and
-    [Constraints and preconditions](../reference/lps.md#10-constraints-and-preconditions)
-    in the language reference.
-  - [Planning: `achieve`](../tutorials/lps-tutorial.md#10-planning-achieve) in the tutorial.
-  - [The menus](../guide/ide.md#the-menus) in the editor guide.
-  - [PDDL, inside](../overview/introducing-lps2-technical.md#12-pddl-inside) in
-    *LPS2 in detail*. This document tells how we made and tested this translation.
-- Other PDDL resources:
-  - The International Planning Competition, the origin of the benchmark domains:
-    <https://www.icaps-conference.org/competitions/>
-  - VAL, the plan validator that the planning community uses:
-    <https://github.com/KCL-Planning/VAL>
+- PDDL: [planning.wiki](https://planning.wiki/), a guide and reference by
+  version; [the International Planning Competition](https://www.icaps-conference.org/competitions/),
+  where the benchmark domains come from; [pyperplan](https://github.com/aibasel/pyperplan),
+  the planner used for the cross-check; [VAL](https://github.com/KCL-Planning/VAL),
+  the community's plan validator, which was not used here.
+- In this documentation: [Planning](../reference/lps.md#14-planning) and
+  [Constraints and preconditions](../reference/lps.md#10-constraints-and-preconditions)
+  in the language reference; [Planning: `achieve`](../tutorials/lps-tutorial.md#10-planning-achieve)
+  in the tutorial; [Asking why](../guide/ide.md#asking-why) and
+  [the menus](../guide/ide.md#the-menus) in the guide to the editor; the
+  [glossary](../reference/glossary.md); [Other systems and LPS](index.md).
+- [PDDL, inside](../overview/introducing-lps2-technical.md#12-pddl-inside), in
+  *LPS2 in detail*: how the translator and its check were built.

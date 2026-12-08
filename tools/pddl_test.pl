@@ -42,7 +42,7 @@ problem('blocks-domain',    'blocks-p1',    14, 6).
 problem('blocks-domain',    'blocks-p2',    14, 10).
 problem('blocks-domain',    'blocks-p3',    14, 6).
 problem('gripper-domain',   'gripper-p1',   24, 11).
-problem('gripper-domain',   'gripper-p2',   30, unknown).
+problem('gripper-domain',   'gripper-p2',   30, 17).
 %  Hanoi's optimum is 2^n - 1, which is a number you compute rather than look
 %  up — a rare case where "is this plan optimal?" has an exact answer.
 problem('hanoi-domain',     'hanoi-p2',     10, 3).
