@@ -6,6 +6,7 @@
       "items": [
         {"path": "tutorials/lps-tutorial", "title": "Learning LPS", "blurb": "The tutorial: from a two-line program to planning, live sessions and pictures.", "menu": "Learning LPS — the tutorial", "menuTip": "A step-by-step introduction to LPS, in a new tab", "landing": true},
         {"path": "tutorials/how-lps-runs", "title": "How a program runs", "blurb": "The order in which LPS does things: the cycle, which goal goes first, when an action waits, and why a run fails.", "menu": "How a program runs", "menuTip": "The order in which the engine does things, cycle by cycle, in a new tab", "landing": true},
+        {"path": "tutorials/le-for-lps-tutorial", "title": "Learning Logical English for LPS", "blurb": "The language of the twins of contracts and processes, step by step: a fire, a bank transfer and an escrow agreement, run, explained, changed and extended with a deadline.", "menu": "Learning Logical English for LPS", "menuTip": "A step-by-step introduction to LPS programs written in English, in a new tab", "landing": true},
         {"path": "tutorials/inform-users", "title": "LPS for Inform users", "blurb": "Interactive fiction on LPS, for Inform 7 authors: what maps onto what, and two stories worked through.", "landing": true}
       ]
     },
@@ -28,8 +29,8 @@
     {
       "title": "Other systems",
       "items": [
-        {"path": "integrations/index", "title": "Other systems", "blurb": "The map of the systems LPS2 reads and writes — PDDL, Drools, Inform 7, Solidity, Daml, and the others through Logical English — and what the menus do with them.", "menu": "Other systems: import and export", "menuTip": "The map of the integrations with other systems, and a document for each, in a new tab", "landing": true},
-        {"path": "integrations/gallery", "title": "The Migration Gallery in LPS2", "blurb": "The systems whose programs run in LPS2 (Daml, Drools, Epilog games, L4 contracts, PDDL, Ponens, Solidity): what each translation was checked against, the result, an example to open and a video.", "menu": "Migration Gallery", "menuTip": "Each system whose programs LPS2 reads, with its test result, an example to open and a video, in a new tab"},
+        {"path": "integrations/index", "title": "Other systems", "blurb": "The map of the systems LPS2 reads and writes — PDDL, Drools, Inform 7, Solidity, Daml, L4, Ponens, and the others through Logical English — and what the menus do with them.", "menu": "Other systems: import and export", "menuTip": "The map of the integrations with other systems, and a document for each, in a new tab", "landing": true},
+        {"path": "integrations/gallery", "title": "The Migration Gallery in LPS2", "blurb": "The systems whose programs run in LPS2 (Daml, Drools, Epilog games, Inform 7, L4 contracts, PDDL, Ponens, Solidity): what each translation was checked against, the result, an example to open and a video.", "menu": "Migration Gallery", "menuTip": "Each system whose programs LPS2 reads, with its test result, an example to open and a video, in a new tab"},
         {"path": "integrations/pddl", "title": "PDDL and LPS", "blurb": "Planning domains and problems as LPS programs, solved by LPS2's planner and checked."},
         {"path": "integrations/drools", "title": "Drools and LPS", "blurb": "DRL rule bases, through LPS2's own reader or the Logical English translator, and how the two differ."},
         {"path": "integrations/inform-7", "title": "Inform 7 and LPS", "blurb": "Inform 7 stories as interactive fiction in LPS: what maps onto what, and the traps."},
@@ -56,7 +57,7 @@
     {
       "title": "History",
       "items": [
-        {"path": "history", "title": "A short history of Logical English and Logic Production Systems", "blurb": "Where the two languages come from: forty years of research on logic programming at Imperial College London, the first implementations, the projects for clients, and the 2026 versions.", "menu": "History", "menuTip": "Where Logical English and Logic Production Systems come from, in a new tab"}
+        {"path": "history", "title": "A short history of Logical English and the Logic Production System", "blurb": "Where the two languages come from: forty years of research on logic programming at Imperial College London, the first implementations, the projects for clients, and the 2026 versions.", "menu": "History", "menuTip": "Where Logical English and the Logic Production System come from, in a new tab"}
       ]
     }
   ]
