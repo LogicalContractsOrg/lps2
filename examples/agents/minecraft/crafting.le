@@ -10,13 +10,11 @@
 %
 %     ./lps run examples/agents/minecraft/crafting.le
 %
-% This document says in Logical English what the LPS program craft.lps says
-% in the older syntax, with two differences. craft.lps tells the planning
-% engine to plan one action for each cycle; a Logical English document cannot
-% set the planning engine, so this document says it as four constraints: the
-% bot does one thing at a time. The picture of the inventory has no Logical
-% English form: it is in the companion file crafting.lps, which the engine
-% reads together with this document.
+% The planning engine is set by three facts at the top of the knowledge
+% base: it plans one action for each cycle, looks no further than 14 cycles
+% ahead, and chooses its own search. The picture of the inventory has no
+% Logical English form: it is in the companion file crafting.lps, which the
+% engine reads together with this document.
 
 the target language is: lps.
 
@@ -32,6 +30,11 @@ the fluents are:
     the object nearest to the bot is *a place*; known as near.
 
 the knowledge base crafting includes:
+
+% How the planning engine works on the goal at the end of the document.
+the maximum number of planned actions in a cycle is 1.
+the planning horizon is 14.
+the planning search is auto.
 
 initially the object nearest to the bot is nothing.
 
@@ -72,23 +75,5 @@ it must not be true that
 it must not be true that
     the bot makes wooden_pickaxe
     and it is not the case that the bot has stick.
-
-% The bot does one thing at a time.
-it must not be true that
-    the bot walks to a place from a time to a second time
-    and the bot cuts down a plant from the time to the second time.
-
-it must not be true that
-    the bot walks to a place from a time to a second time
-    and the bot makes an item from the time to the second time.
-
-it must not be true that
-    the bot cuts down a plant from a time to a second time
-    and the bot makes an item from the time to the second time.
-
-it must not be true that
-    the bot makes an item from a time to a second time
-    and the bot makes a second item from the time to the second time
-    and the item is different from the second item.
 
 the goal is that the bot has wooden_pickaxe.

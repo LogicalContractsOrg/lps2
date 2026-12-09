@@ -38,10 +38,12 @@
  *     `LPS_LE2_LIB` must name an LE2 checkout. With LE2 reached over HTTP or
  *     as a subprocess there is no way to hand it a list of Prolog terms, so
  *     the answer is a diagnostic saying which variable to set, never a guess.
- *   - **A directive is not carried over.** `:- lps_engine(planning, ...)` has
- *     no Logical English form; the document is written without it and the
- *     caller is told, because a converted program that had quietly stopped
- *     planning would be worse than one that refused.
+ *   - **The planning engine's settings are sentences.** The options of
+ *     `:- lps_engine(planning, ...)` are written as facts (`the planning
+ *     horizon is 14.`, le-for-lps.md §3.8). An option with no sentence, and
+ *     any other directive, has no Logical English form; the document is
+ *     written without it and the caller is told, because a converted program
+ *     that quietly ran another way would be worse than one that refused.
  *   - **A companion is not a program.** Five `.lps` files under `examples/le/`
  *     are the companions of `.le` documents (drawing rules, Prolog helpers),
  *     not programs in their own right. Converting one alone is meaningless,

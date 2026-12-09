@@ -22,7 +22,7 @@
  *
  * Usage:
  *   node world.mjs &                       # a local server, no account needed
- *   node bot.mjs --program safety.lps      # or craft.lps, or safety.le, crafting.le
+ *   node bot.mjs --program safety.le       # or crafting.le
  *
  * Then open http://localhost:3007 for the first-person view; the bot's current
  * LPS plan is drawn into the world as a line.
@@ -46,7 +46,7 @@ const CONFIG = {
   port: Number(arg('port', 25565)),
   username: arg('username', 'lps'),
   api: arg('api', 'http://localhost:3060/lpsapi'),
-  program: arg('program', 'safety.lps'),
+  program: arg('program', 'safety.le'),
   cycleMs: Number(arg('cycle-ms', 500)),
   viewerPort: Number(arg('viewer-port', 3007)),
   noViewer: process.argv.includes('--no-viewer'),
@@ -307,7 +307,7 @@ const ACTIONS = {
   stop_mining: () => { bot.stopDigging?.(); busy = null; },
   resume_mining: () => { /* the controller tier picks this up on its own */ },
 
-  //  craft.lps's actions
+  //  crafting.le's actions
   walk_to: (what) => {
     const block = findBlock(String(what));
     if (!block) { console.log(`[bot] no ${what} in sight`); return; }

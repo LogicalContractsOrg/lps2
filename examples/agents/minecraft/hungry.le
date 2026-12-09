@@ -1,10 +1,4 @@
 % Hungry: a constraint refuses an action, and explains the refusal.
-% lps-converted-from: hungry.lps
-%
-% This document says in Logical English what the LPS program hungry.lps says
-% in the older syntax, and the two run alike. The line above keeps the older
-% file from being read as this document's companion, which would run every
-% rule twice.
 %
 % The world is written as two scenarios, so the run needs no Minecraft
 % server. In both, the bot sees a cow and becomes hungry, and the hunger rule

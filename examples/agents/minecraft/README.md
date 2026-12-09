@@ -6,18 +6,16 @@ craft a tool. The world runs on your own machine, and no Minecraft account
 is needed.
 
 ## Start here
-Each program is written twice: as a Logical English document (`.le`), and in
-LPS's older syntax (`.lps`). The two say the same thing and run alike.
+The three programs are Logical English documents (`.le`).
 
-- Hungry ([Logical English](hungry.le), [older syntax](hungry.lps)): hunger
-  makes the bot hunt, and a constraint stops it from attacking while it is
-  hurt.
-- Safety ([Logical English](safety.le), [older syntax](safety.lps)): goals
-  that interrupt whatever the bot is doing when its health drops.
-- Crafting ([Logical English](crafting.le), [older syntax](craft.lps)): the
-  planner finds the steps from a tree to a wooden pickaxe. `crafting.lps` is
-  not a third program: it holds the picture of the inventory for
-  `crafting.le`, because a picture has no Logical English form.
+- [Hungry](hungry.le): hunger makes the bot hunt, and a constraint stops it
+  from attacking while it is hurt.
+- [Safety](safety.le): goals that interrupt whatever the bot is doing when
+  its health drops.
+- [Crafting](crafting.le): the planner finds the steps from a tree to a
+  wooden pickaxe. `crafting.lps` is not a fourth program: it holds the
+  picture of the inventory for `crafting.le`, because a picture has no
+  Logical English form.
 
 ## Try this
 1. Open [Crafting](crafting.le) and press **Run**. On the **Timeline**, the
@@ -33,8 +31,7 @@ LPS's older syntax (`.lps`). The two say the same thing and run alike.
    again. Nothing hurts the bot in this scenario, and it attacks the cow.
 5. To watch the bot in a world, follow *Running it without buying Minecraft* in [Details](DETAILS.md):
    `npm install`, then `node demo.mjs --program safety.le`. The server must
-   have Logical English (`LPS_LE2_LIB`) to read a `.le` document;
-   `--program safety.lps` needs nothing else.
+   have Logical English (`LPS_LE2_LIB`) to read a `.le` document.
 
 ## More
 - [Details](DETAILS.md): how the two parts divide the work, how to run the

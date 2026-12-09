@@ -1,10 +1,4 @@
 % Safety: the goals and the constraints of a bot in a Minecraft world.
-% lps-converted-from: safety.lps
-%
-% This document says in Logical English what the LPS program safety.lps says
-% in the older syntax. The line above keeps the older file from being read as
-% this document's companion, which would run every rule twice. The fluents,
-% events and actions that safety.lps declares and no rule uses are left out.
 %
 % A JavaScript program (bot.mjs) moves the bot: it walks, jumps, digs and
 % follows a path, at the speed of the game. This document decides what the

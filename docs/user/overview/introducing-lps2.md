@@ -1003,9 +1003,9 @@ controller receives it. Whatever must happen faster than the supervisor can thin
 You need no account, no copy of the game and nothing to buy: the example has its own
 small Minecraft server.
 
-The first program, `safety.lps`, reacts: it moves away from a threat, eats when it is
-hungry, and puts a torch down when night comes. The second, `craft.lps`, plans: it
-says only `achieve has(wooden_pickaxe)`, with the recipes as causal laws and the
+The first program, `safety.le`, reacts: it moves away from a threat, eats when it is
+hungry, and puts a torch down when night comes. The second, `crafting.le`, plans: it
+says only `the goal is that the bot has wooden_pickaxe`, with the recipes as causal laws and the
 need for the right tool as a constraint, and the engine finds every other step:
 
 ```

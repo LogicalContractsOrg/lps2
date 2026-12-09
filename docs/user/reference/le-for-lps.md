@@ -771,6 +771,32 @@ A document with a goal also needs the line `:- lps_engine(planning).`, which
 `le_lps.pl` writes for you. A goal is how a document says that the program is a
 planning problem.
 
+The settings of the planning engine are facts, written in the knowledge base
+like any other fact. Each is a sentence of a template that Logical English
+already has, so the document declares nothing:
+
+```
+    the maximum number of planned actions in a cycle is 1.
+    the planning horizon is 14.
+    the planning search is auto.
+```
+→ `:- lps_engine(planning, [max_concurrency(1), horizon(14), search(auto)]).`
+
+| Sentence | Option of the planning engine | Value |
+|---|---|---|
+| `the maximum number of planned actions in a cycle is N.` | `max_concurrency(N)` | a whole number, 1 or more |
+| `the planning horizon is N.` | `horizon(N)`, the longest plan in cycles | a whole number, 1 or more |
+| `the planning search is S.` | `search(S)` | `auto`, `bfs`, `greedy` or `astar` |
+| `the maximum number of planning nodes is N.` | `nodes(N)` | a whole number, 1 or more |
+| `the policy after a failed plan is P.` | `on_plan_failure(P)` | `replan` or `reactive` |
+
+[The planning section of the LPS reference](lps.md#14-planning) says what each option does and what the engine
+uses when a document does not state it, with one difference: a document that
+does not state the search gets `bfs`, not `auto`. Another value than those in
+the table is an error. A setting in a document that has no goal is a warning,
+because nothing is planned. `examples/agents/minecraft/crafting.le` uses the
+three sentences above.
+
 ### 3.9 Observations
 
 A scenario is a list of events, each with its time:
@@ -1225,7 +1251,6 @@ the conversion:
 
 | What | Why | What to do |
 |---|---|---|
-| the settings of the planning engine, `:- lps_engine(planning, [search(...), horizon(...), max_concurrency(...)])` | A document with a goal asks for the planning engine automatically (§3.8), but not with these settings. | Keep the line in a companion `.lps` file. |
 | drawing rules, `display/2` and `display3d/2` | A list of shapes and coordinates (§3.11). | The same. |
 | one name for two kinds of thing, for example `temperature` as an event and as a fluent | Here, the section of its template says whether a sentence is an event, an action or a fluent, and one name cannot be in two sections. | Rename one of them, or keep the program in the older syntax. |
 | a term in a term, for example `command(open(case))` | An argument of a sentence holds a name, a number, a date or a list. | Rewrite the relation with one argument for each part. |

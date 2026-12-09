@@ -13,7 +13,7 @@ every action can be asked why it was taken or refused.
 ## Try this
 1. Open [the approval gate](llm/approval_ide.lps) and read its opening comment:
    it is a six-step walk-through in the live panel.
-2. Open [the hungry bot](minecraft/hungry.lps) and press **Run**. The bot is
+2. Open [the hungry bot](minecraft/hungry.le) and press **Run**. The bot is
    hungry and sees a cow, but it is badly hurt.
 3. Right-click the timeline and ask `why_not(happened(attack(cow)), 4)`. A
    constraint forbids attacking while health is low, and the answer names it.

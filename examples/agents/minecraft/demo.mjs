@@ -4,14 +4,14 @@
  * thing can be watched (or screenshotted) without three terminals. Assumes an
  * LPS server on :3060 — `./lps ide` from the repository root.
  *
- *   node demo.mjs [--program craft.lps] [--seconds 60]
+ *   node demo.mjs [--program crafting.le] [--seconds 60]
  */
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const seconds = Number(arg('seconds', 60));
-const program = arg('program', 'safety.lps');
+const program = arg('program', 'safety.le');
 
 const children = [];
 const start = (name, args) => {

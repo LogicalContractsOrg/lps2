@@ -7,6 +7,8 @@
  * that is enough to watch an LPS agent decide things.
  *
  *   node world.mjs                 # then, in another shell, node bot.mjs
+ *   OPS=1 node world.mjs           # every player may use the server's commands:
+ *                                  # /summon zombie, /give, /teleport, /time
  *
  * Against a real server instead, run `node bot.mjs --host … --port …`; the bot
  * does not care which it is talking to.
@@ -28,6 +30,7 @@ createMCServer({
   port,
   'max-players': 10,
   'online-mode': false,
+  'everybody-op': process.env.OPS === '1',
   logging: true,
   gameMode: 0,
   difficulty: 1,

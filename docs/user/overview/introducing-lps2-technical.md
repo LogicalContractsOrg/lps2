@@ -655,12 +655,12 @@ no sign-in to any service:
 ```sh
 cd examples/agents/minecraft
 node world.mjs &                # a local server on port 25565
-node bot.mjs --program safety.lps
+node bot.mjs --program safety.le
 ```
 
 ```
 [bot] spawned
-[lps] safety.lps running as live3, one cycle every 500 ms
+[lps] safety.le running as live3, one cycle every 500 ms
 [lps→bot] place_torch
 [lps→bot] place_torch
 ```

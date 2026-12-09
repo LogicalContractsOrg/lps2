@@ -31,13 +31,13 @@ cd ../.. && ./lps ide &         # the LPS server, on :3060
 cd examples/agents/minecraft
 
 node world.mjs &                # a local server on :25565
-node bot.mjs --program safety.lps
+node bot.mjs --program safety.le
 ```
 
 or all three at once:
 
 ```sh
-node demo.mjs --program safety.lps --seconds 60
+node demo.mjs --program safety.le --seconds 60
 ```
 
 Against a real server instead: `node bot.mjs --host … --port …`. The bot does
@@ -121,60 +121,72 @@ sudo apt install build-essential libcairo2-dev libpango1.0-dev \
 
 ## The programs
 
-### `safety.lps` — maintenance goals that interrupt
+### `safety.le` — maintenance goals that interrupt
 
-Health, food, light and threats arrive as events; the program decides. The
+Health, food, light and threats arrive as events; the document decides. The
 demonstration is the first rule:
 
-```prolog
-if   health(H) at T, H < 8
-then stop_mining from T to T2,
-     flee(danger) from T2 to T3,
-     say('breaking off — health low') from T3 to T4.
+```
+if the health of the bot is a number at a time
+    and the number < 8
+then the bot stops mining from the time to a second time
+    and the bot flees from danger from the second time to a third time
+    and the bot says "breaking off: health low" from the third time to a fourth time.
 ```
 
 That is not a suggestion weighed against whatever the bot is doing. It fires the
 moment health drops and `stop_mining` goes out in the same cycle: the dig is
 abandoned. A maintenance goal is not a task on a list.
 
-### `hungry.lps` — a constraint blocking an action, and explaining itself
+### `hungry.le` — a constraint blocking an action, and explaining itself
 
 Hunger makes the bot hunt. Being hurt makes that a bad idea, and the constraint
 says so:
 
-```prolog
-false attack(Mob) from T1 to _, passive(Mob), health(H) at T1, H < 15.
+```
+it must not be true that
+    the bot attacks an animal
+    and the animal is passive
+    and the health of the bot is a number
+    and the number < 15.
 ```
 
 Run it and ask:
 
 ```sh
-./lps run examples/agents/minecraft/hungry.lps
-./lps explain examples/agents/minecraft/hungry.lps --ask "why_not(happened(attack(cow)), 4)"
+./lps run examples/agents/minecraft/hungry.le
+./lps explain examples/agents/minecraft/hungry.le --ask "why_not(happened(attack(cow)), 4)"
 ```
 
 ```
 [blocked_by_denial]
 attack(cow) did not occur at cycle 4
-  a denial blocked attack(cow) — false [happens(attack(cow),3,4), passive(cow),
-                                        holds(health(4),3), 4<15]
+  a denial blocked attack(cow) — false [happens(attack(cow),3,4),passive(cow),holds(health(4),3),4<15]
+    denial at src(examples/agents/minecraft/hungry.le,56,0,le)
 ```
 
-The answer names the clause and the bindings that made it fire. Not "the agent
-decided not to" — *this rule refused, on these grounds*.
+The answer names the constraint, the line of the document it is on, and the
+values that made it fire. Not "the agent decided not to" — *this rule refused,
+on these grounds*.
 
-### `craft.lps` — planning over crafting
+### `crafting.le` — planning over crafting
 
-```prolog
-achieve has(wooden_pickaxe).
+```
+the goal is that the bot has wooden_pickaxe.
 ```
 
 and the planner finds the chain: walk to a tree, chop it, planks, sticks,
-pickaxe. Nothing in the file says how; the recipes are causal laws and the tool
-requirements are denials.
+pickaxe. Nothing in the document says how; the recipes are causal laws and the
+tool requirements are constraints. Three facts set the planning engine:
+
+```
+the maximum number of planned actions in a cycle is 1.
+the planning horizon is 14.
+the planning search is auto.
+```
 
 ```sh
-./lps run examples/agents/minecraft/craft.lps
+./lps run examples/agents/minecraft/crafting.le
 ```
 
 ```
@@ -198,7 +210,7 @@ Counting is the controller tier's job.
 
 It is a demonstration of the interface, not a good Minecraft player. The bot has
 no combat tactics, no inventory management and no understanding of the world
-beyond what `safety.lps` names. What it does have is a decision layer you can
+beyond what `safety.le` names. What it does have is a decision layer you can
 interrogate: every action it took has a `why`, and every action it declined has
 a `why_not`.
 

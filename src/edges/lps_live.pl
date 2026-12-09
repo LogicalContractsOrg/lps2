@@ -215,8 +215,13 @@ note_(Id, Line) :-
    is honoured if it asks for something slower than the request did — a program
    that says it wants a second per cycle means it.
 */
+%	The session's record is read under the mutex. update_/2 and note_/2
+%	replace the record with a retract and an assert, and a driver that
+%	looked between the two found no session and ended without a word, its
+%	status still `running`: with a client that polls four times a second
+%	and observes events, about one session in two within two minutes.
 live_loop(Id) :-
-	(   live(Id, S)
+	(   with_mutex(lps_live, live(Id, S))
 	->  (   S.stop == true
 	    ->	true
 	    ;	S.paused == true, S.step_once \== true

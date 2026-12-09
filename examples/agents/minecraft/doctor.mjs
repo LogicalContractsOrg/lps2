@@ -82,7 +82,7 @@ say('');
 if (ok) {
   say('canvas loads, so the viewer will start — provided the bot spawns at all.');
   if (stale.length) say('It will not, until `npm run reset` (above).');
-  say('  node demo.mjs --program safety.lps --seconds 60');
+  say('  node demo.mjs --program safety.le --seconds 60');
   say('  then open http://localhost:3007');
   process.exit(stale.length ? 1 : 0);
 }
