@@ -22,7 +22,7 @@
  *
  * Usage:
  *   node world.mjs &                       # a local server, no account needed
- *   node bot.mjs --program safety.lps      # or craft.lps
+ *   node bot.mjs --program safety.lps      # or craft.lps, or safety.le, crafting.le
  *
  * Then open http://localhost:3007 for the first-person view; the bot's current
  * LPS plan is drawn into the world as a line.
@@ -31,7 +31,7 @@ import mineflayer from 'mineflayer';
 import pathfinderPkg from 'mineflayer-pathfinder';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, isAbsolute } from 'node:path';
+import { dirname, join, isAbsolute, basename } from 'node:path';
 
 const { pathfinder, Movements, goals } = pathfinderPkg;
 const here = dirname(fileURLToPath(import.meta.url));
@@ -79,7 +79,11 @@ async function api(body) {
 async function startSession() {
   const path = isAbsolute(CONFIG.program) ? CONFIG.program : join(here, CONFIG.program);
   const source = readFileSync(path, 'utf8');
-  const { program } = await api({ operation: 'compile', source, syntax: 'legacy' });
+  //  A Logical English document (`.le`) is compiled by another operation, which
+  //  needs a server that has Logical English (LPS_LE2_LIB).
+  const { program } = /\.le$/.test(CONFIG.program)
+    ? await api({ operation: 'le_compile', source, name: basename(CONFIG.program) })
+    : await api({ operation: 'compile', source, syntax: 'legacy' });
   const { live } = await api({ operation: 'live_start', program, cycle_ms: CONFIG.cycleMs });
   console.log(`[lps] ${CONFIG.program} running as ${live}, one cycle every ${CONFIG.cycleMs} ms`);
   return live;
@@ -271,7 +275,7 @@ function execute(term) {
 }
 
 const ACTIONS = {
-  say: (what) => bot.chat(String(what).replace(/^'|'$/g, '')),
+  say: (what) => bot.chat(String(what).replace(/^['"]|['"]$/g, '')),
 
   flee: () => {
     const away = bot.entity.position.offset(

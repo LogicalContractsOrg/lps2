@@ -1,0 +1,21 @@
+/* crafting.lps — the companion of crafting.le.
+ *
+ * The engine reads this file together with crafting.le. It holds the one
+ * thing that has no Logical English form: the picture of the inventory. The
+ * rules are all in crafting.le; has/1 and near/1 are the names that its
+ * templates give with "known as".
+ */
+
+%  A 2D view of the inventory, so the plan can be watched rather than read.
+display(has(Item), [type:rectangle, from:[X, 0], to:[X2, 40], label:Item,
+		    fillColor:'#85bb65']) :-
+	item_x(Item, X), X2 is X + 40.
+display(near(Where), [type:text, point:[10, 160], content:(at:Where),
+		      fontSize:14, fillColor:'#dfe3ea']).
+display(timeless, [[type:rectangle, from:[-10, -10], to:[230, 180],
+		    strokeColor:'#2a2f3a']]).
+
+item_x(log, 0).
+item_x(plank, 50).
+item_x(stick, 100).
+item_x(wooden_pickaxe, 150).

@@ -1,0 +1,94 @@
+% Crafting: the planner finds the steps from a tree to a wooden pickaxe.
+%
+% The document states a goal, that the bot has a wooden pickaxe, and does not
+% say how to reach it. The recipes are written as what each action changes,
+% and the materials each action needs as constraints. The planner finds the
+% order: walk to a tree, chop it, make planks, then sticks, then the pickaxe.
+%
+% The bot has an item or does not have it: the document does not count items.
+% A plan is about the order of the steps, and bot.mjs does the counting.
+%
+%     ./lps run examples/agents/minecraft/crafting.le
+%
+% This document says in Logical English what the LPS program craft.lps says
+% in the older syntax, with two differences. craft.lps tells the planning
+% engine to plan one action for each cycle; a Logical English document cannot
+% set the planning engine, so this document says it as four constraints: the
+% bot does one thing at a time. The picture of the inventory has no Logical
+% English form: it is in the companion file crafting.lps, which the engine
+% reads together with this document.
+
+the target language is: lps.
+
+the maximum time is 16.
+
+the actions are:
+    the bot walks to *a place*; known as walk_to.
+    the bot cuts down *a plant*; known as chop.
+    the bot makes *an item*; known as craft.
+
+the fluents are:
+    the bot has *an item*; known as has.
+    the object nearest to the bot is *a place*; known as near.
+
+the knowledge base crafting includes:
+
+initially the object nearest to the bot is nothing.
+
+% Getting to a tree, and chopping it.
+when the bot walks to a place
+then the object nearest to the bot that is a second place becomes the place.
+
+when the bot cuts down tree
+then the bot has log.
+
+% The recipes.
+when the bot makes plank
+then the bot has plank.
+
+when the bot makes stick
+then the bot has stick.
+
+when the bot makes wooden_pickaxe
+then the bot has wooden_pickaxe.
+
+% What each action needs.
+it must not be true that
+    the bot cuts down tree
+    and it is not the case that the object nearest to the bot is tree.
+
+it must not be true that
+    the bot makes plank
+    and it is not the case that the bot has log.
+
+it must not be true that
+    the bot makes stick
+    and it is not the case that the bot has plank.
+
+it must not be true that
+    the bot makes wooden_pickaxe
+    and it is not the case that the bot has plank.
+
+it must not be true that
+    the bot makes wooden_pickaxe
+    and it is not the case that the bot has stick.
+
+% The bot does one thing at a time.
+it must not be true that
+    the bot walks to a place from a time to a second time
+    and the bot cuts down a plant from the time to the second time.
+
+it must not be true that
+    the bot walks to a place from a time to a second time
+    and the bot makes an item from the time to the second time.
+
+it must not be true that
+    the bot cuts down a plant from a time to a second time
+    and the bot makes an item from the time to the second time.
+
+it must not be true that
+    the bot makes an item from a time to a second time
+    and the bot makes a second item from the time to the second time
+    and the item is different from the second item.
+
+the goal is that the bot has wooden_pickaxe.

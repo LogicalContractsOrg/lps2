@@ -1,0 +1,141 @@
+% Safety: the goals and the constraints of a bot in a Minecraft world.
+% lps-converted-from: safety.lps
+%
+% This document says in Logical English what the LPS program safety.lps says
+% in the older syntax. The line above keeps the older file from being read as
+% this document's companion, which would run every rule twice. The fluents,
+% events and actions that safety.lps declares and no rule uses are left out.
+%
+% A JavaScript program (bot.mjs) moves the bot: it walks, jumps, digs and
+% follows a path, at the speed of the game. This document decides what the
+% bot should do, a few times a second: flee, eat, light a torch, hunt, and
+% what the bot must never do. bot.mjs sends what it sees as the events below,
+% and carries out the actions that this document decides.
+%
+% The document has no scenario: it is made for a session that does not end.
+%
+%     node demo.mjs --program safety.le
+
+the target language is: lps.
+
+the events are:
+    the health of the bot is measured as *a number*; known as tick.
+    the bot is hurt and left with *a number* health points; known as damaged.
+    the food level of the bot changes to *a number*; known as food_level.
+    the bot spots *a monster*; known as spotted.
+    the bot loses sight of *a monster*; known as lost.
+    the bot sees *an animal*; known as saw.
+    night falls; known as night.
+    day breaks; known as day.
+
+the actions are:
+    the bot flees from *a danger*; known as flee.
+    the bot eats; known as eat.
+    the bot attacks *an animal*; known as attack.
+    the bot places a torch; known as place_torch.
+    the bot says *a message*; known as say.
+    the bot stops mining; known as stop_mining.
+
+the fluents are:
+    the health of the bot is *a number*; known as health.
+    the food level of the bot is *a number*; known as food.
+    the light around the bot is *a number*; known as light.
+    the threat to the bot is *a monster*; known as threat.
+    *an animal* is in sight; known as animal.
+
+the templates are:
+    *an animal* is passive; known as passive.
+
+the knowledge base safety includes:
+
+initially the health of the bot is 20
+    and the food level of the bot is 20
+    and the light around the bot is 15
+    and the threat to the bot is none.
+
+% What the world tells the bot.
+
+when the bot is hurt and left with a number health points
+then the health of the bot that is a second number becomes the number.
+
+when the health of the bot is measured as a number
+then the health of the bot that is a second number becomes the number.
+
+when the food level of the bot changes to a number
+then the food level of the bot that is a second number becomes the number.
+
+when the bot spots a monster
+then the threat to the bot that is a second monster becomes the monster.
+
+when the bot loses sight of a monster
+then the threat to the bot that is a second monster becomes none.
+
+when the bot sees an animal
+then the animal is in sight.
+
+when night falls
+then the light around the bot that is a number becomes 0.
+
+when day breaks
+then the light around the bot that is a number becomes 15.
+
+% What the bot's own actions change.
+
+when the bot flees from a danger
+then the threat to the bot that is a monster becomes none.
+
+when the bot eats
+then the food level of the bot that is a number becomes 20.
+
+when the bot places a torch
+then the light around the bot that is a number becomes 14.
+
+% A goal that interrupts what the bot is doing: when its health is low, the
+% bot stops mining in the same cycle, then flees, then says so.
+if the health of the bot is a number at a time
+    and the number < 8
+then the bot stops mining from the time to a second time
+    and the bot flees from danger from the second time to a third time
+    and the bot says "breaking off: health low" from the third time to a fourth time.
+
+if the threat to the bot is a monster
+    and the monster is different from none
+    and the health of the bot is a number
+    and the number < 15
+then the bot flees from the monster.
+
+if the food level of the bot is a number
+    and the number < 12
+then the bot eats.
+
+if the light around the bot is a number
+    and the number < 4
+then the bot places a torch.
+
+% Hunger makes the bot hunt.
+if the food level of the bot is a number
+    and the number < 12
+    and an animal is in sight
+then the bot attacks the animal.
+
+% Never attack a passive animal while hurt.
+it must not be true that
+    the bot attacks an animal
+    and the animal is passive
+    and the health of the bot is a number
+    and the number < 15.
+
+% Never attack and flee at the same time.
+it must not be true that
+    the bot attacks an animal from a time to a second time
+    and the bot flees from a danger from the time to the second time.
+
+cow is passive.
+
+sheep is passive.
+
+pig is passive.
+
+chicken is passive.
+
+villager is passive.

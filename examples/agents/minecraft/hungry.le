@@ -1,0 +1,83 @@
+% Hungry: a constraint refuses an action, and explains the refusal.
+% lps-converted-from: hungry.lps
+%
+% This document says in Logical English what the LPS program hungry.lps says
+% in the older syntax, and the two run alike. The line above keeps the older
+% file from being read as this document's companion, which would run every
+% rule twice.
+%
+% The world is written as two scenarios, so the run needs no Minecraft
+% server. In both, the bot sees a cow and becomes hungry, and the hunger rule
+% asks for an attack on the cow. In the scenario "hurt" the bot is also down
+% to 4 health points out of 20: the constraint refuses the attack, and the run
+% ends there, because the rule asks for the attack in that same cycle. In the
+% scenario "healthy" nothing refuses the attack.
+%
+%     ./lps run examples/agents/minecraft/hungry.le
+%     ./lps run examples/agents/minecraft/hungry.le --scenario healthy
+%     ./lps explain examples/agents/minecraft/hungry.le \
+%           --ask "why_not(happened(attack(cow)), 4)"
+
+the target language is: lps.
+
+the maximum time is 6.
+
+the events are:
+    the bot sees *an animal*; known as saw.
+    the bot is hurt and left with *a number* health points; known as damaged.
+    the food level of the bot changes to *a number*; known as food_level.
+
+the actions are:
+    the bot attacks *an animal*; known as attack.
+
+the fluents are:
+    the health of the bot is *a number*; known as health.
+    the food level of the bot is *a number*; known as food.
+    *an animal* is in sight; known as animal.
+
+the templates are:
+    *an animal* is passive; known as passive.
+
+the knowledge base hungry includes:
+
+initially the health of the bot is 20
+    and the food level of the bot is 20.
+
+when the bot is hurt and left with a number health points
+then the health of the bot that is a second number becomes the number.
+
+when the food level of the bot changes to a number
+then the food level of the bot that is a second number becomes the number.
+
+when the bot sees an animal
+then the animal is in sight.
+
+% Hunger makes the bot hunt.
+if the food level of the bot is a number
+    and the number < 12
+    and an animal is in sight
+then the bot attacks the animal.
+
+% Never attack a passive animal while hurt.
+it must not be true that
+    the bot attacks an animal
+    and the animal is passive
+    and the health of the bot is a number
+    and the number < 15.
+
+cow is passive.
+
+sheep is passive.
+
+pig is passive.
+
+chicken is passive.
+
+scenario hurt is:
+    the bot sees cow from 1 to 2.
+    the food level of the bot changes to 8 from 2 to 3.
+    the bot is hurt and left with 4 health points from 2 to 3.
+
+scenario healthy is:
+    the bot sees cow from 1 to 2.
+    the food level of the bot changes to 8 from 2 to 3.
