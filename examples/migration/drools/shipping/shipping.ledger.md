@@ -2,7 +2,7 @@
 
 Source: a Drools rule base (DRL) — shipping.drl
 Translator: LE2 migration/drools (drl_twin.pl, over LPS2's lps_drools.pl)
-Date: 2026-09-15
+Date: 2026-12-09
 
 ## Summary
 

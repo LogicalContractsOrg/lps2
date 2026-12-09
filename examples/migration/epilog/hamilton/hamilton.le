@@ -42,199 +42,104 @@ the knowledge base hamilton includes:
 the text of the game is at "sources/hamilton.hrf".
 
 "a" is the connected of b.
-
 "a" is the connected of e.
-
 "a" is the connected of h.
-
 b is the connected of "a".
-
 b is the connected of c.
-
 b is the connected of j.
-
 c is the connected of b.
-
 c is the connected of d.
-
 c is the connected of l.
-
 d is the connected of c.
-
 d is the connected of e.
-
 d is the connected of n.
-
 e is the connected of "a".
-
 e is the connected of d.
-
 e is the connected of f.
-
 f is the connected of e.
-
 f is the connected of g.
-
 f is the connected of o.
-
 g is the connected of f.
-
 g is the connected of h.
-
 g is the connected of q.
-
 h is the connected of "a".
-
 h is the connected of g.
-
 h is the connected of i.
-
 i is the connected of h.
-
 i is the connected of j.
-
 i is the connected of r.
-
 j is the connected of b.
-
 j is the connected of i.
-
 j is the connected of k.
-
 k is the connected of j.
-
 k is the connected of l.
-
 k is the connected of s.
-
 l is the connected of c.
-
 l is the connected of k.
-
 l is the connected of m.
-
 m is the connected of l.
-
 m is the connected of n.
-
 m is the connected of t.
-
 n is the connected of d.
-
 n is the connected of m.
-
 n is the connected of o.
-
 o is the connected of n.
-
 o is the connected of f.
-
 o is the connected of p.
-
 p is the connected of o.
-
 p is the connected of q.
-
 p is the connected of t.
-
 q is the connected of g.
-
 q is the connected of p.
-
 q is the connected of r.
-
 r is the connected of i.
-
 r is the connected of q.
-
 r is the connected of s.
-
 s is the connected of k.
-
 s is the connected of r.
-
 s is the connected of t.
-
 t is the connected of m.
-
 t is the connected of s.
-
 t is the connected of p.
 
 the scorenext of 0 is 1.
-
 the scorenext of 1 is 2.
-
 the scorenext of 2 is 4.
-
 the scorenext of 4 is 6.
-
 the scorenext of 6 is 9.
-
 the scorenext of 9 is 12.
-
 the scorenext of 12 is 16.
-
 the scorenext of 16 is 20.
-
 the scorenext of 20 is 25.
-
 the scorenext of 25 is 30.
-
 the scorenext of 30 is 36.
-
 the scorenext of 36 is 42.
-
 the scorenext of 42 is 49.
-
 the scorenext of 49 is 56.
-
 the scorenext of 56 is 64.
-
 the scorenext of 64 is 72.
-
 the scorenext of 72 is 81.
-
 the scorenext of 81 is 90.
-
 the scorenext of 90 is 100.
 
 the successor of 1 is 2.
-
 the successor of 2 is 3.
-
 the successor of 3 is 4.
-
 the successor of 4 is 5.
-
 the successor of 5 is 6.
-
 the successor of 6 is 7.
-
 the successor of 7 is 8.
-
 the successor of 8 is 9.
-
 the successor of 9 is 10.
-
 the successor of 10 is 11.
-
 the successor of 11 is 12.
-
 the successor of 12 is 13.
-
 the successor of 13 is 14.
-
 the successor of 14 is 15.
-
 the successor of 15 is 16.
-
 the successor of 16 is 17.
-
 the successor of 17 is 18.
-
 the successor of 18 is 19.
-
 the successor of 19 is 20.
 
 the move move with a node is legal at a time if

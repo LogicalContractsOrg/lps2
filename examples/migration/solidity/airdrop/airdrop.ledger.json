@@ -1,8 +1,5 @@
 {
-  "cost": {
-    "measured":false,
-    "reason":"this twin is not translated back to Solidity: a condition calls member(F,C), which is Prolog, not state the contract holds."
-  },
+  "cost": {"measured":false,"reason":"the translator or the EVM tools are not installed here"},
   "counts": {"approximated":0,"encoded":5,"residue":1},
   "entries": [
     {
@@ -42,7 +39,7 @@
       "in_program":"action call_pay_first_empty",
       "kind":"function",
       "mapping":"1 success path(s) -> laws, 2 revert path(s) -> constraints; modifiers and internal calls inlined",
-      "note":"Break at 1761:5:0; wording generated from the identifiers: to review",
+      "note":"Break at 1755:5:0; wording generated from the identifiers: to review",
       "verdict":"residue"
     },
     {
@@ -70,12 +67,13 @@
       "contracts/Airdrop.sol: batch calls, the loops over arrays of Phase 1e (d)",
       "contracts/Airdrop.sol"
     ],
-    "date":"2026-09-20",
+    "date":"2026-12-09",
     "licence":"MIT",
     "program":"airdrop",
     "source":"Solidity",
     "translator":"the Solidity translator (with solcjs)"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }

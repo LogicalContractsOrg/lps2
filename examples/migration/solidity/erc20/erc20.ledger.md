@@ -2,7 +2,7 @@
 
 Source: Solidity — OpenZeppelin Contracts 5.0.2, token/ERC20/ERC20.sol, contracts/RefERC20.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-09-20
+Date: 2026-12-09
 Source licence: MIT (OpenZeppelin Contracts)
 
 ## Summary
@@ -59,27 +59,10 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 ## The scenario
 
-The twin's scenario runs under LPS2 (`lps state erc20.le`); each row of *Source tests* above compares one fluent of the final state with the value the EVM gives for the same calls (the Solidity semantics, worked by hand in sol_migrate.pl's catalogue). Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
+The twin's scenario runs under LPS2 (`lps state erc20.le`); each row of *Source tests* above compares one fluent of the final state with the value Solidity's semantics give for the same calls, worked out by hand in sol_migrate.pl's catalogue. Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
 
 Contract: RefERC20 (contracts/RefERC20.sol).
 
 ## What it costs to deploy
 
-*Deploy as Solidity* writes this twin back as a contract; these are that contract's figures, measured with solc 0.8.26 at the cancun fork, optimiser 200 runs. Gas is what the EVM used; *intrinsic* is the 21,000 a transaction pays plus its calldata (EIP-2028); *total* is what the sender is charged.
-
-| | Bytes | Limit | |
-|---|---|---|---|
-| deployed bytecode | 2759 | 24,576 (EIP-170) | 11.2% |
-| creation code | 3360 | 49,152 (EIP-3860) | 6.8% |
-
-Deployment: 686243 gas.
-
-| Call | Gas | Intrinsic | Total | |
-|---|---|---|---|---|
-| `alice: transfer(bob, 300)` | 27986 | 21584 | 49570 |  |
-| `bob: transfer(carol, 500)` | 699 | 21584 | 22283 | reverted |
-| `bob: approve(dan, 200)` | 24444 | 21572 | 46016 |  |
-| `dan: transferFrom(bob, carol, 150)` | 34797 | 21940 | 56737 |  |
-| `dan: transferFrom(bob, carol, 100)` | 1169 | 21940 | 23109 | reverted |
-| `carol: transfer(carol, 150)` | 6086 | 21572 | 27658 |  |
-
+Not measured: the translator or the EVM tools are not installed here

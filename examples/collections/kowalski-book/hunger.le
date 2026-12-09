@@ -35,13 +35,10 @@ when a thing picks up a second thing
 then the thing has the second thing.
 
 when a thing eats a second thing
-then it is not the case that the thing has the second thing.
-
-when a thing eats a second thing
-then it is not the case that the hungry is the thing.
+then it is not the case that the thing has the second thing
+    and it is not the case that the hungry is the thing.
 
 the food is apple.
-
 the food is bread.
 
 if the hungry is a thing at a time

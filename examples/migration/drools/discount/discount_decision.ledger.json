@@ -26,11 +26,12 @@
   },
   "meta": {
     "artifacts": ["discount.drl" ],
-    "date":"2026-09-17",
+    "date":"2026-12-09",
     "program":"discount",
     "source":"a Drools rule base (DRL), as a decision service",
     "translator":"LE2 migration/drools (drl_twin.pl)"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":1
 }

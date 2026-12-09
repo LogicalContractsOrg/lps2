@@ -37,22 +37,16 @@ when a thing pushes
 then the trolley on that is a second thing becomes side.
 
 when divert
-then it is not the case that one is alive.
-
-when divert
-then the dead is one.
+then the dead is one
+    and it is not the case that one is alive.
 
 when do nothing
-then it is not the case that five is alive.
-
-when do nothing
-then the dead is five.
+then the dead is five
+    and it is not the case that five is alive.
 
 when a thing pushes
-then it is not the case that the thing is alive.
-
-when a thing pushes
-then the dead is the thing.
+then the dead is the thing
+    and it is not the case that the thing is alive.
 
 save the five from a time to a second time if
     bystander pushes from the time to the second time.

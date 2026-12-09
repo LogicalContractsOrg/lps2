@@ -29,13 +29,9 @@ initially mary is settled
     and the citizen is mary.
 
 when a thing borns a second thing with a third thing
-then the thing is the born in the second thing.
-
-when a thing borns a second thing with a third thing
-then the third thing is parent the thing.
-
-when a thing borns a second thing with a third thing
-then the age of the thing is 0.
+then the thing is the born in the second thing
+    and the third thing is parent the thing
+    and the age of the thing is 0.
 
 when a thing settles
 then the thing is settled.

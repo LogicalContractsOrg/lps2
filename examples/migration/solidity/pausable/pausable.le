@@ -62,7 +62,7 @@ it must not be true that
 when a pauser unpauses the token
 then it is not the case that the token is paused.
 
-% The final state of the scenario below: what the EVM gives for the same calls, and what the twin's run
+% The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks
 % as reverted leave no trace):
 %   - the owner of the token is alice

@@ -2,7 +2,7 @@
 pragma solidity ^0.8.20;
 
 /// A token with batch calls: the loops over arrays of
-/// lpsPlus/docs/migration/roadmap.md, Phase 1e (d).
+/// the design notes roadmap.md, Phase 1e (d).
 contract Airdrop {
     mapping(address => uint256) public balances;
     uint256 public totalSupply;

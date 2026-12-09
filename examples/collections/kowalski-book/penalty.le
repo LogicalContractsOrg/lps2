@@ -6,8 +6,8 @@ the target language is: lps.
 the maximum time is 6.
 
 the events are:
-    *a thing* emergenies occurs; known as emergency_occurs.
-    *a thing* presss; known as press.
+    *a thing* emergency occurs.
+    *a thing* presses; known as press.
 
 the actions are:
     *a thing* fines *a second thing*; known as fine.
@@ -22,13 +22,13 @@ the templates are:
 
 the knowledge base penalty includes:
 
-when a thing emergenies occurs
+when a thing emergency occurs
 then the emergency is the thing.
 
 when a thing fines a second thing
 then the thing is fined the second thing.
 
-if a thing presss to a time
+if a thing presses to a time
     and it is not the case that the emergency is a second thing at the time
 then the thing fines 50 from the time.
 
@@ -40,4 +40,4 @@ the offender is vandal.
 
 
 scenario one is:
-    vandal presss from 2 to 3.
+    vandal presses from 2 to 3.

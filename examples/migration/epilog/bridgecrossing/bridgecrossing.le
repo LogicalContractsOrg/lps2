@@ -47,21 +47,14 @@ the knowledge base bridgecrossing includes:
 the text of the game is at "sources/bridgecrossing.hrf".
 
 the pace of "a" is 1.
-
 the pace of b is 2.
-
 the pace of c is 5.
-
 the pace of d is 10.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
 
 the move left with a person is legal at a time if

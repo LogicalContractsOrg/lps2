@@ -92,363 +92,190 @@ blue cdr a thing with a second thing if
     the second thing is the cdryellow of the thing.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
-
 the succ of 7 is 8.
-
 the succ of 8 is 9.
-
 the succ of 9 is 10.
-
 the succ of 10 is 11.
-
 the succ of 11 is 12.
-
 the succ of 12 is 13.
-
 the succ of 13 is 14.
-
 the succ of 14 is 15.
-
 the succ of 15 is 16.
-
 the succ of 16 is 17.
-
 the succ of 17 is 18.
-
 the succ of 18 is 19.
-
 the succ of 19 is 20.
-
 the succ of 20 is 21.
-
 the succ of 21 is 22.
-
 the succ of 22 is 23.
-
 the succ of 23 is 24.
-
 the succ of 24 is 25.
-
 the succ of 25 is 26.
-
 the succ of 26 is 27.
-
 the succ of 27 is 28.
-
 the succ of 28 is 29.
-
 the succ of 29 is 30.
-
 the succ of 30 is 31.
-
 the succ of 31 is 32.
-
 the succ of 32 is 33.
-
 the succ of 33 is 34.
-
 the succ of 34 is 35.
-
 the succ of 35 is 36.
-
 the succ of 36 is 37.
-
 the succ of 37 is 38.
-
 the succ of 38 is 39.
-
 the succ of 39 is 40.
-
 the succ of 40 is 41.
-
 the succ of 41 is 42.
-
 the succ of 42 is 43.
-
 the succ of 43 is 44.
-
 the succ of 44 is 45.
-
 the succ of 45 is 46.
-
 the succ of 46 is 47.
-
 the succ of 47 is 48.
-
 the succ of 48 is 49.
-
 the succ of 49 is 50.
-
 the succ of 50 is 51.
-
 the succ of 51 is 52.
-
 the succ of 52 is 53.
-
 the succ of 53 is 54.
-
 the succ of 54 is 55.
-
 the succ of 55 is 56.
-
 the succ of 56 is 57.
-
 the succ of 57 is 58.
-
 the succ of 58 is 59.
-
 the succ of 59 is 60.
-
 the succ of 60 is 61.
 
 c1 is the carmagenta of d1.
-
 d1 is the carmagenta of e1.
-
 c2 is the carmagenta of d2.
-
 e1 is the carmagenta of f2.
-
 d2 is the carmagenta of e2.
-
 c3 is the carmagenta of d3.
-
 f2 is the carmagenta of g3.
-
 e2 is the carmagenta of f3.
-
 d3 is the carmagenta of e3.
-
 c4 is the carmagenta of d4.
-
 f3 is the carmagenta of g4.
-
 e3 is the carmagenta of f4.
-
 d4 is the carmagenta of e4.
-
 c5 is the carmagenta of d5.
-
 f4 is the carmagenta of g5.
-
 e4 is the carmagenta of f5.
-
 d5 is the carmagenta of e5.
-
 f5 is the carmagenta of g6.
-
 e5 is the carmagenta of f6.
-
 f6 is the carmagenta of g7.
 
 c1 is the cdrmagenta of c2.
-
 d1 is the cdrmagenta of d2.
-
 c2 is the cdrmagenta of c3.
-
 e1 is the cdrmagenta of e2.
-
 d2 is the cdrmagenta of d3.
-
 c3 is the cdrmagenta of c4.
-
 f2 is the cdrmagenta of f3.
-
 e2 is the cdrmagenta of e3.
-
 d3 is the cdrmagenta of d4.
-
 c4 is the cdrmagenta of c5.
-
 g3 is the cdrmagenta of g4.
-
 f3 is the cdrmagenta of f4.
-
 e3 is the cdrmagenta of e4.
-
 d4 is the cdrmagenta of d5.
-
 g4 is the cdrmagenta of g5.
-
 f4 is the cdrmagenta of f5.
-
 e4 is the cdrmagenta of e5.
-
 g5 is the cdrmagenta of g6.
-
 f5 is the cdrmagenta of f6.
-
 g6 is the cdrmagenta of g7.
 
 a1 is the carred of b1.
-
 b1 is the carred of c3.
-
 b2 is the carred of c4.
-
 c3 is the carred of d2.
-
 c4 is the carred of d3.
-
 c5 is the carred of d4.
-
 d2 is the carred of e1.
-
 d3 is the carred of e2.
-
 d4 is the carred of e3.
-
 d5 is the carred of e4.
-
 e2 is the carred of f2.
-
 e3 is the carred of f3.
-
 e4 is the carred of f4.
-
 e5 is the carred of f5.
-
 f3 is the carred of g3.
-
 f4 is the carred of g4.
-
 f5 is the carred of g5.
-
 g4 is the carred of h1.
-
 g5 is the carred of h2.
-
 h2 is the carred of i1.
 
 a1 is the cdrred of b2.
-
 b1 is the cdrred of c4.
-
 b2 is the cdrred of c5.
-
 c3 is the cdrred of d3.
-
 c4 is the cdrred of d4.
-
 c5 is the cdrred of d5.
-
 d2 is the cdrred of e2.
-
 d3 is the cdrred of e3.
-
 d4 is the cdrred of e4.
-
 d5 is the cdrred of e5.
-
 e1 is the cdrred of f2.
-
 e2 is the cdrred of f3.
-
 e3 is the cdrred of f4.
-
 e4 is the cdrred of f5.
-
 f2 is the cdrred of g3.
-
 f3 is the cdrred of g4.
-
 f4 is the cdrred of g5.
-
 g3 is the cdrred of h1.
-
 g4 is the cdrred of h2.
-
 h1 is the cdrred of i1.
 
 c7 is the caryellow of c6.
-
 c6 is the caryellow of c5.
-
 d6 is the caryellow of d5.
-
 c5 is the caryellow of c4.
-
 d5 is the caryellow of d4.
-
 e5 is the caryellow of e4.
-
 c4 is the caryellow of c3.
-
 d4 is the caryellow of d3.
-
 e4 is the caryellow of e3.
-
 f5 is the caryellow of f4.
-
 g5 is the caryellow of g4.
-
 d3 is the caryellow of d2.
-
 e3 is the caryellow of e2.
-
 f4 is the caryellow of f3.
-
 e2 is the caryellow of e1.
-
 f3 is the caryellow of f2.
-
 g4 is the caryellow of g3.
-
 f2 is the caryellow of f1.
-
 g3 is the caryellow of g2.
-
 g2 is the caryellow of g1.
 
 c7 is the cdryellow of d6.
-
 c6 is the cdryellow of d5.
-
 d6 is the cdryellow of e5.
-
 c5 is the cdryellow of d4.
-
 d5 is the cdryellow of e4.
-
 e5 is the cdryellow of f5.
-
 c4 is the cdryellow of d3.
-
 d4 is the cdryellow of e3.
-
 e4 is the cdryellow of f4.
-
 f5 is the cdryellow of g5.
-
 c3 is the cdryellow of d2.
-
 d3 is the cdryellow of e2.
-
 e3 is the cdryellow of f3.
-
 f4 is the cdryellow of g4.
-
 d2 is the cdryellow of e1.
-
 e2 is the cdryellow of f2.
-
 f3 is the cdryellow of g3.
-
 e1 is the cdryellow of f1.
-
 f2 is the cdryellow of g2.
-
 f1 is the cdryellow of g1.
 
 the move move with a thing and a second thing is legal at a time if

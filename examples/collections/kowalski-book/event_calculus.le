@@ -25,10 +25,8 @@ initially mary has book
     and the at of john is library.
 
 when a thing gives a second thing with a third thing
-then it is not the case that the thing has the third thing.
-
-when a thing gives a second thing with a third thing
-then the second thing has the third thing.
+then the second thing has the third thing
+    and it is not the case that the thing has the third thing.
 
 when a thing takes a second thing
 then the thing has the second thing.

@@ -49,9 +49,6 @@ the fluents are:
     *an account* is a minter of the token; known as minter.
     the minting allowance of *a minter* is *an amount*; known as minting_allowance; 0 by default.
 
-the constants are:
-    the largest amount is 115792089237316195423570985008687907853269984665640564039457584007913129639935.
-
 the knowledge base fiat token subset includes:
 
 initially the total supply is 0
@@ -162,13 +159,15 @@ then the blacklister of the token is the account.
 it must not be true that
     a minter mints an amount for a recipient
     and the total supply is a second amount
-    and second amount + amount > the largest amount.
+    and the largest whole number is a thing
+    and second amount + amount > the thing.
 
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
 it must not be true that
     a minter mints an amount for a recipient
     and the balance of the recipient is a second amount
-    and second amount + amount > the largest amount.
+    and the largest whole number is a thing
+    and second amount + amount > the thing.
 
 % reverts: FiatToken: mint amount exceeds minterAllowance
 it must not be true that
@@ -207,13 +206,9 @@ it must not be true that
     and the token is paused.
 
 when a minter mints an amount for a recipient
-then the total supply that is a second amount becomes second amount + amount.
-
-when a minter mints an amount for a recipient
-then the balance of the recipient that is a second amount becomes second amount + amount.
-
-when a minter mints an amount for a recipient
-then the minting allowance of the minter that is a second amount becomes second amount - amount.
+then the total supply that is a second amount becomes second amount + amount
+    and the balance of the recipient that is a third amount becomes third amount + amount
+    and the minting allowance of the minter that is a fourth amount becomes fourth amount - amount.
 
 % approve
 % reverts: ERC20: approve to the zero address
@@ -244,7 +239,8 @@ then the allowance of the owner for the spender that is a second amount becomes 
 it must not be true that
     a spender moves an amount from an owner to a recipient
     and the balance of the recipient is a second amount
-    and second amount + amount > the largest amount.
+    and the largest whole number is a thing
+    and second amount + amount > the thing.
 
 % reverts: ERC20: transfer amount exceeds balance
 it must not be true that
@@ -289,20 +285,17 @@ it must not be true that
     and the token is paused.
 
 when a spender moves an amount from an owner to a recipient
-then the balance of the owner that is a second amount becomes second amount - amount.
-
-when a spender moves an amount from an owner to a recipient
-then the balance of the recipient that is a second amount becomes second amount + amount.
-
-when a spender moves an amount from an owner to a recipient
-then the allowance of the owner for the spender that is a second amount becomes second amount - amount.
+then the balance of the owner that is a second amount becomes second amount - amount
+    and the balance of the recipient that is a third amount becomes third amount + amount
+    and the allowance of the owner for the spender that is a fourth amount becomes fourth amount - amount.
 
 % transfer
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
 it must not be true that
     a sender transfers an amount to a recipient
     and the balance of the recipient is a second amount
-    and second amount + amount > the largest amount.
+    and the largest whole number is a thing
+    and second amount + amount > the thing.
 
 % reverts: ERC20: transfer amount exceeds balance
 it must not be true that
@@ -331,10 +324,8 @@ it must not be true that
     and the token is paused.
 
 when a sender transfers an amount to a recipient
-then the balance of the sender that is a second amount becomes second amount - amount.
-
-when a sender transfers an amount to a recipient
-then the balance of the recipient that is a second amount becomes second amount + amount.
+then the balance of the sender that is a second amount becomes second amount - amount
+    and the balance of the recipient that is a third amount becomes third amount + amount.
 
 % configureMinter
 % reverts: FiatToken: caller is not the masterMinter
@@ -349,10 +340,8 @@ it must not be true that
     and the token is paused.
 
 when a master minter allows a minter to mint up to an amount
-then the minter is a minter of the token.
-
-when a master minter allows a minter to mint up to an amount
-then the minting allowance of the minter that is a second amount becomes the amount.
+then the minter is a minter of the token
+    and the minting allowance of the minter that is a second amount becomes the amount.
 
 % removeMinter
 % reverts: FiatToken: caller is not the masterMinter
@@ -362,10 +351,8 @@ it must not be true that
     and the master minter is different from the account.
 
 when a master minter removes the minter a minter
-then it is not the case that the minter is a minter of the token.
-
-when a master minter removes the minter a minter
-then the minting allowance of the minter that is an amount becomes 0.
+then the minting allowance of the minter that is an amount becomes 0
+    and it is not the case that the minter is a minter of the token.
 
 % burn
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
@@ -401,10 +388,8 @@ it must not be true that
     and the token is paused.
 
 when a minter burns an amount
-then the total supply that is a second amount becomes second amount - amount.
-
-when a minter burns an amount
-then the balance of the minter that is a second amount becomes second amount - amount.
+then the total supply that is a second amount becomes second amount - amount
+    and the balance of the minter that is a third amount becomes third amount - amount.
 
 % updateMasterMinter
 % reverts: FiatToken: new masterMinter is the zero address
@@ -425,7 +410,7 @@ then it is not the case that the master minter of the token is the second accoun
 when an owner appoints an account master minter
 then the master minter of the token is the account.
 
-% The final state of the scenario below: what the EVM gives for the same calls, and what the twin's run
+% The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks
 % as reverted leave no trace):
 %   - the total supply is 600

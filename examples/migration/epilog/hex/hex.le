@@ -72,233 +72,123 @@ a row adjacent a col with a second row with a second col if
     and the nextcol of the second col is the col.
 
 "a" is a row.
-
 b is a row.
-
 c is a row.
-
 d is a row.
-
 e is a row.
-
 f is a row.
-
 g is a row.
-
 h is a row.
-
 i is a row.
 
 1 is a col.
-
 2 is a col.
-
 3 is a col.
-
 4 is a col.
-
 5 is a col.
-
 6 is a col.
-
 7 is a col.
-
 8 is a col.
-
 9 is a col.
 
 "a" is the nextrow of b.
-
 b is the nextrow of c.
-
 c is the nextrow of d.
-
 d is the nextrow of e.
-
 e is the nextrow of f.
-
 f is the nextrow of g.
-
 g is the nextrow of h.
-
 h is the nextrow of i.
 
 the nextcol of 1 is 2.
-
 the nextcol of 2 is 3.
-
 the nextcol of 3 is 4.
-
 the nextcol of 4 is 5.
-
 the nextcol of 5 is 6.
-
 the nextcol of 6 is 7.
-
 the nextcol of 7 is 8.
-
 the nextcol of 8 is 9.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
-
 the succ of 7 is 8.
-
 the succ of 8 is 9.
-
 the succ of 9 is 10.
-
 the succ of 10 is 11.
-
 the succ of 11 is 12.
-
 the succ of 12 is 13.
-
 the succ of 13 is 14.
-
 the succ of 14 is 15.
-
 the succ of 15 is 16.
-
 the succ of 16 is 17.
-
 the succ of 17 is 18.
-
 the succ of 18 is 19.
-
 the succ of 19 is 20.
-
 the succ of 20 is 21.
-
 the succ of 21 is 22.
-
 the succ of 22 is 23.
-
 the succ of 23 is 24.
-
 the succ of 24 is 25.
-
 the succ of 25 is 26.
-
 the succ of 26 is 27.
-
 the succ of 27 is 28.
-
 the succ of 28 is 29.
-
 the succ of 29 is 30.
-
 the succ of 30 is 31.
-
 the succ of 31 is 32.
-
 the succ of 32 is 33.
-
 the succ of 33 is 34.
-
 the succ of 34 is 35.
-
 the succ of 35 is 36.
-
 the succ of 36 is 37.
-
 the succ of 37 is 38.
-
 the succ of 38 is 39.
-
 the succ of 39 is 40.
-
 the succ of 40 is 41.
-
 the succ of 41 is 42.
-
 the succ of 42 is 43.
-
 the succ of 43 is 44.
-
 the succ of 44 is 45.
-
 the succ of 45 is 46.
-
 the succ of 46 is 47.
-
 the succ of 47 is 48.
-
 the succ of 48 is 49.
-
 the succ of 49 is 50.
-
 the succ of 50 is 51.
-
 the succ of 51 is 52.
-
 the succ of 52 is 53.
-
 the succ of 53 is 54.
-
 the succ of 54 is 55.
-
 the succ of 55 is 56.
-
 the succ of 56 is 57.
-
 the succ of 57 is 58.
-
 the succ of 58 is 59.
-
 the succ of 59 is 60.
-
 the succ of 60 is 61.
-
 the succ of 61 is 62.
-
 the succ of 62 is 63.
-
 the succ of 63 is 64.
-
 the succ of 64 is 65.
-
 the succ of 65 is 66.
-
 the succ of 66 is 67.
-
 the succ of 67 is 68.
-
 the succ of 68 is 69.
-
 the succ of 69 is 70.
-
 the succ of 70 is 71.
-
 the succ of 71 is 72.
-
 the succ of 72 is 73.
-
 the succ of 73 is 74.
-
 the succ of 74 is 75.
-
 the succ of 75 is 76.
-
 the succ of 76 is 77.
-
 the succ of 77 is 78.
-
 the succ of 78 is 79.
-
 the succ of 79 is 80.
-
 the succ of 80 is 81.
-
 the succ of 81 is 82.
 
 the move place with a row and a col is legal at a time if

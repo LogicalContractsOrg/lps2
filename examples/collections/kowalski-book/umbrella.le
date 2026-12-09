@@ -6,7 +6,7 @@ the target language is: lps.
 the maximum time is 8.
 
 the events are:
-    *a thing* forecasts says; known as forecast_says.
+    *a thing* forecast says.
     *a thing* goes out.
     it rains.
 
@@ -26,7 +26,7 @@ the knowledge base umbrella includes:
 
 initially the forecast is unknown.
 
-when a thing forecasts says
+when a thing forecast says
 then the forecast that is a second thing becomes the thing.
 
 when a thing goes out
@@ -52,6 +52,6 @@ it must not be true that
 
 
 scenario one is:
-    rain forecasts says from 2 to 3.
+    rain forecast says from 2 to 3.
     me goes out from 3 to 4.
     it rains from 5 to 6.

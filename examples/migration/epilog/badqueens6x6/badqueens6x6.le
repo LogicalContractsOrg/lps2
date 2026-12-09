@@ -89,59 +89,36 @@ a thing southeast a second thing with a third thing with a fourth thing if
     and the fifth thing southeast the sixth thing with the third thing with the fourth thing.
 
 "a" is a file.
-
 b is a file.
-
 c is a file.
-
 d is a file.
-
 e is a file.
-
 f is a file.
 
 1 is a rank.
-
 2 is a rank.
-
 3 is a rank.
-
 4 is a rank.
-
 5 is a rank.
-
 6 is a rank.
 
 the nextrank of 1 is 2.
-
 the nextrank of 2 is 3.
-
 the nextrank of 3 is 4.
-
 the nextrank of 4 is 5.
-
 the nextrank of 5 is 6.
 
 "a" is the nextfile of b.
-
 b is the nextfile of c.
-
 c is the nextfile of d.
-
 d is the nextfile of e.
-
 e is the nextfile of f.
 
 the pp of 1 is 2.
-
 the pp of 2 is 3.
-
 the pp of 3 is 4.
-
 the pp of 4 is 5.
-
 the pp of 5 is 6.
-
 the pp of 6 is 7.
 
 the move place with "a" and a rank is legal at a time if

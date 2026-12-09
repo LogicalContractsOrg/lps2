@@ -52,10 +52,8 @@ it must not be true that
     and the second amount < the amount.
 
 when a sender transfers an amount to a recipient
-then the balance of the sender that is a second amount becomes second amount - amount.
-
-when a sender transfers an amount to a recipient
-then the balance of the recipient that is a second amount becomes second amount + amount.
+then the balance of the sender that is a second amount becomes second amount - amount
+    and the balance of the recipient that is a third amount becomes third amount + amount.
 
 % approve
 % reverts: ERC20InvalidSpender
@@ -119,31 +117,19 @@ it must not be true that
     and the third amount < the amount.
 
 when a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a third amount
-    and the third amount is different from the unlimited allowance
-then the allowance of the owner for the spender that is a second amount becomes second amount - amount.
+    and the allowance of the owner for the spender is a second amount
+    and the second amount is different from the unlimited allowance
+then the allowance of the owner for the spender that is a third amount becomes third amount - amount
+    and the balance of the owner that is a fourth amount becomes fourth amount - amount
+    and the balance of the recipient that is a fifth amount becomes fifth amount + amount.
 
 when a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a third amount
-    and the third amount is different from the unlimited allowance
-then the balance of the owner that is a second amount becomes second amount - amount.
+    and the allowance of the owner for the spender is a second amount
+    and the second amount is equal to the unlimited allowance
+then the balance of the owner that is a third amount becomes third amount - amount
+    and the balance of the recipient that is a fourth amount becomes fourth amount + amount.
 
-when a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a third amount
-    and the third amount is different from the unlimited allowance
-then the balance of the recipient that is a second amount becomes second amount + amount.
-
-when a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a third amount
-    and the third amount is equal to the unlimited allowance
-then the balance of the owner that is a second amount becomes second amount - amount.
-
-when a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a third amount
-    and the third amount is equal to the unlimited allowance
-then the balance of the recipient that is a second amount becomes second amount + amount.
-
-% The final state of the scenario below: what the EVM gives for the same calls, and what the twin's run
+% The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks
 % as reverted leave no trace):
 %   - the balance of alice is 700

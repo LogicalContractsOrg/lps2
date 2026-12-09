@@ -95,37 +95,25 @@ an index horizontalflip 3 with the index with 1 if
     the index is an index.
 
 1 is quadrant.
-
 2 is quadrant.
-
 3 is quadrant.
-
 4 is quadrant.
 
 1 is an index.
-
 2 is an index.
-
 3 is an index.
 
 clockwise is a direction.
-
 counterclockwise is a direction.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
 
 3 add 1 with 4.
-
 3 add 2 with 5.
-
 3 add 3 with 6.
 
 the move place with a quadrant, an index and a second index is legal at a time if

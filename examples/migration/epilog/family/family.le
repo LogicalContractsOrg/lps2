@@ -47,27 +47,17 @@ the knowledge base family includes:
 the text of the game is at "sources/family.hrf".
 
 the pace of "a" is 1.
-
 the pace of b is 3.
-
 the pace of c is 6.
-
 the pace of d is 8.
-
 the pace of e is 12.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
-
 the succ of 7 is 8.
 
 the move left with a person is legal at a time if

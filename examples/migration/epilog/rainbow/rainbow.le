@@ -39,23 +39,15 @@ the knowledge base rainbow includes:
 the text of the game is at "sources/rainbow.hrf".
 
 r1 is a region.
-
 r2 is a region.
-
 r3 is a region.
-
 r4 is a region.
-
 r5 is a region.
-
 r6 is a region.
 
 red is a hue.
-
 yellow is a hue.
-
 green is a hue.
-
 blue is a hue.
 
 the move mark with a region and a hue is legal at a time if

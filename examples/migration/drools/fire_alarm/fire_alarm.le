@@ -39,6 +39,7 @@ the knowledge base fire_alarm includes:
 the text of the rule base is at "sources/Fire.drl".
 
 % Rule "RaiseAlarm"; its last condition keeps it from firing again while what it brings about holds, as Drools fires a rule once; its Java, not translated: System.out.println( "Raise the Alarm");
+rule RaiseAlarm:
 if there is a fire in a room
     and it is not the case that an alarm is on
 then an alarm goes on.
@@ -47,6 +48,7 @@ when an alarm goes on
 then an alarm is on.
 
 % Rule "CancelAlarm"; its Java, not translated: System.out.println( "Cancel the Alarm");
+rule CancelAlarm:
 if it is not the case that there is a fire in a room
     and an alarm is on
 then the alarm goes off.
@@ -69,6 +71,7 @@ then it is not the case that an alarm is on.
 % RESIDUE rule_ThereIsNoAlarm END
 
 % Rule "TurnSprinklerOn"; its Java, not translated: System.out.println( "Turn on the sprinkler for room " + f.getRoom().getName() );
+rule TurnSprinklerOn:
 if there is a sprinkler in a room
     and it is not the case that the sprinkler in the room is on
     and there is a fire in the room
@@ -78,6 +81,7 @@ when the sprinkler in a room turns on
 then the sprinkler in the room is on.
 
 % Rule "TurnSprinklerOff"; its Java, not translated: System.out.println( "Turn off the sprinkler for room " + s.getRoom().getName() );
+rule TurnSprinklerOff:
 if the sprinkler in a room is on
     and it is not the case that there is a fire in the room
 then the sprinkler in the room turns off.

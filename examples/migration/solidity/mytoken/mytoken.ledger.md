@@ -2,7 +2,7 @@
 
 Source: Solidity — an OpenZeppelin Wizard token: ERC20 + Ownable + Pausable (OpenZeppelin Contracts 5.0.2), contracts/MyToken.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-09-20
+Date: 2026-12-09
 Source licence: MIT (OpenZeppelin Contracts)
 
 ## Summary
@@ -74,29 +74,10 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 ## The scenario
 
-The twin's scenario runs under LPS2 (`lps state mytoken.le`); each row of *Source tests* above compares one fluent of the final state with the value the EVM gives for the same calls (the Solidity semantics, worked by hand in sol_migrate.pl's catalogue). Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
+The twin's scenario runs under LPS2 (`lps state mytoken.le`); each row of *Source tests* above compares one fluent of the final state with the value Solidity's semantics give for the same calls, worked out by hand in sol_migrate.pl's catalogue. Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
 
 Contract: MyToken (contracts/MyToken.sol).
 
 ## What it costs to deploy
 
-*Deploy as Solidity* writes this twin back as a contract; these are that contract's figures, measured with solc 0.8.26 at the cancun fork, optimiser 200 runs. Gas is what the EVM used; *intrinsic* is the 21,000 a transaction pays plus its calldata (EIP-2028); *total* is what the sender is charged.
-
-| | Bytes | Limit | |
-|---|---|---|---|
-| deployed bytecode | 4037 | 24,576 (EIP-170) | 16.4% |
-| creation code | 4627 | 49,152 (EIP-3860) | 9.4% |
-
-Deployment: 919953 gas.
-
-| Call | Gas | Intrinsic | Total | |
-|---|---|---|---|---|
-| `alice: mint(bob, 1000)` | 47279 | 21584 | 68863 |  |
-| `bob: transfer(carol, 300)` | 28196 | 21584 | 49780 |  |
-| `bob: transfer(carol, 5000)` | 679 | 21584 | 22263 | reverted |
-| `bob: mint(bob, 10)` | 613 | 21572 | 22185 | reverted |
-| `alice: pause()` | 4654 | 21064 | 25718 |  |
-| `carol: transfer(bob, 1)` | 915 | 21572 | 22487 | reverted |
-| `alice: unpause()` | 4760 | 21064 | 25824 |  |
-| `carol: transfer(carol, 100)` | 6296 | 21572 | 27868 |  |
-
+Not measured: the translator or the EVM tools are not installed here

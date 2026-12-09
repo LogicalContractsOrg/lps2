@@ -104,7 +104,7 @@ without the scenario, and with one more line,
 `initially the feed of the contract is the feed.`: the constructor is run with
 its parameter `feed_` as the named constant *the feed*.
 
-<!-- from: examples/migration/solidity/vault/vault.le lines 19-71 -->
+<!-- from: examples/migration/solidity/vault/vault.le lines 19-68 -->
 ```
 the target language is: lps.
 
@@ -119,9 +119,6 @@ the fluents are:
     the collateral of *an account* is *an amount*; known as collateral; 0 by default.
     the debt of *an account* is *an amount*; known as debt; 0 by default.
 
-the constants are:
-    the largest amount is 115792089237316195423570985008687907853269984665640564039457584007913129639935.
-
 the knowledge base vault includes:
 
 % deposit
@@ -129,7 +126,8 @@ the knowledge base vault includes:
 it must not be true that
     a caller calls deposit with amount an amount
     and the collateral of the caller is a second amount
-    and second amount + amount > the largest amount.
+    and the largest whole number is a thing
+    and second amount + amount > the thing.
 
 when a caller calls deposit with amount an amount
 then the collateral of the caller that is a second amount becomes second amount + amount.
@@ -300,7 +298,7 @@ effect whole, because every law of a path carries all of the path's conditions.
 Guards that passed are not repeated in the laws: each guard's failure is its own
 constraint. The OpenZeppelin `_transfer` becomes two constraints and two laws:
 
-<!-- from: examples/migration/solidity/erc20/erc20.le lines 42-58 -->
+<!-- from: examples/migration/solidity/erc20/erc20.le lines 42-56 -->
 ```
 % transfer
 % reverts: ERC20InvalidReceiver
@@ -315,10 +313,8 @@ it must not be true that
     and the second amount < the amount.
 
 when a sender transfers an amount to a recipient
-then the balance of the sender that is a second amount becomes second amount - amount.
-
-when a sender transfers an amount to a recipient
-then the balance of the recipient that is a second amount becomes second amount + amount.
+then the balance of the sender that is a second amount becomes second amount - amount
+    and the balance of the recipient that is a third amount becomes third amount + amount.
 ```
 
 A branch multiplies the paths: `transferFrom` with an allowance of
@@ -339,7 +335,8 @@ unchanged.
 ### Checked and unchecked arithmetic
 
 Each checked `+ - *` that can overflow on its path becomes a `Panic 0x11`
-constraint against the named constant *the largest amount* (2^256 − 1), and each
+constraint against *the largest whole number* (2^256 − 1, a sentence of LE for
+LPS), and each
 `/ %` whose divisor can be zero a `Panic 0x12` constraint. The translator solves
 the path's conditions as linear inequalities and leaves out a Panic path the
 function has already excluded: after `require(fromBalance >= value)`,
@@ -570,9 +567,9 @@ Under Solidity 0.8 the contract reverts on an overflow that the program, with
 unbounded integers, accepts. The export reports each such `+` or `*` as an
 `unbounded_arithmetic` note with the sentence that would close the gap, using
 *the largest whole number*. Once you add the sentence, the program refuses what
-the chain would. The note also appears for the translator's own `Panic 0x11`
-constraints, which use *the largest amount* instead, so for a twin the note is
-already answered.
+the chain would. The translator's own `Panic 0x11` constraints use that sentence
+already, so a twin gets no such note, and the export writes no check of its own
+for them (the addition of Solidity 0.8 reverts first).
 
 ### Gas, before you deploy
 
@@ -586,7 +583,7 @@ deployment gas; and for each call the execution gas (after the refund), the
 intrinsic gas with the calldata (21,000 plus EIP-2028's 4 or 16 gas a byte), and
 whether it reverted. This is the scenario of the ERC-20 twin:
 
-<!-- from: examples/migration/solidity/erc20/erc20.le lines 156-164 -->
+<!-- from: examples/migration/solidity/erc20/erc20.le lines 142-150 -->
 ```
 scenario one is:
     alice transfers 300 to bob from 1 to 2.

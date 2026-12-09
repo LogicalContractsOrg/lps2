@@ -2,7 +2,7 @@
 
 Source: Solidity — Circle stablecoin-evm contracts/v1 (FiatTokenV1, Ownable, Pausable, Blacklistable), transcribed to Solidity 0.8 in contracts/FiatTokenSubset.sol, contracts/FiatTokenSubset.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-09-20
+Date: 2026-12-09
 Source licence: Apache-2.0 (Circle stablecoin-evm)
 
 ## Summary
@@ -80,35 +80,10 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 ## The scenario
 
-The twin's scenario runs under LPS2 (`lps state fiat_token.le`); each row of *Source tests* above compares one fluent of the final state with the value the EVM gives for the same calls (the Solidity semantics, worked by hand in sol_migrate.pl's catalogue). Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
+The twin's scenario runs under LPS2 (`lps state fiat_token.le`); each row of *Source tests* above compares one fluent of the final state with the value Solidity's semantics give for the same calls, worked out by hand in sol_migrate.pl's catalogue. Calls the scenario marks `reverts` are refused by the twin's integrity constraints: they leave no trace in the state.
 
 Contract: FiatTokenSubset (contracts/FiatTokenSubset.sol).
 
 ## What it costs to deploy
 
-*Deploy as Solidity* writes this twin back as a contract; these are that contract's figures, measured with solc 0.8.26 at the cancun fork, optimiser 200 runs. Gas is what the EVM used; *intrinsic* is the 21,000 a transaction pays plus its calldata (EIP-2028); *total* is what the sender is charged.
-
-| | Bytes | Limit | |
-|---|---|---|---|
-| deployed bytecode | 6704 | 24,576 (EIP-170) | 27.3% |
-| creation code | 6955 | 49,152 (EIP-3860) | 14.1% |
-
-Deployment: 1433493 gas.
-
-| Call | Gas | Intrinsic | Total | |
-|---|---|---|---|---|
-| `the master minter: configureMinter(m1, 1000)` | 46859 | 21584 | 68443 |  |
-| `m1: mint(bob, 600)` | 53505 | 21584 | 75089 |  |
-| `m1: mint(bob, 600)` | 1214 | 21584 | 22798 | reverted |
-| `bob: transfer(carol, 100)` | 30874 | 21572 | 52446 |  |
-| `the blacklister: blacklist(carol)` | 22279 | 21432 | 43711 |  |
-| `carol: transfer(bob, 10)` | 1468 | 21572 | 23040 | reverted |
-| `bob: transfer(carol, 10)` | 1275 | 21572 | 22847 | reverted |
-| `the blacklister: unblacklist(carol)` | 5415 | 21432 | 26847 |  |
-| `bob: approve(dan, 50)` | 27015 | 21572 | 48587 |  |
-| `dan: transferFrom(bob, eve, 30)` | 35331 | 21940 | 57271 |  |
-| `dan: transferFrom(bob, eve, 30)` | 1481 | 21940 | 23421 | reverted |
-| `m1: burn(1)` | 2759 | 21204 | 23963 | reverted |
-| `the pauser: pause()` | 4534 | 21064 | 25598 |  |
-| `bob: transfer(eve, 1)` | 1593 | 21572 | 23165 | reverted |
-
+Not measured: the translator or the EVM tools are not installed here

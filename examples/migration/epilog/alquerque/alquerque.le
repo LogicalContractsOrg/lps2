@@ -51,13 +51,9 @@ the knowledge base alquerque includes:
 the text of the game is at "sources/alquerque.hrf".
 
 1 is an index.
-
 2 is an index.
-
 3 is an index.
-
 4 is an index.
-
 5 is an index.
 
 a move is legal if
@@ -131,121 +127,67 @@ an index vertical a thing with the index with a second thing if
     and the index is an index.
 
 3 slash 1 with 2 with 2.
-
 2 slash 2 with 1 with 3.
-
 5 slash 1 with 4 with 2.
-
 4 slash 2 with 3 with 3.
-
 3 slash 3 with 2 with 4.
-
 2 slash 4 with 1 with 5.
-
 5 slash 3 with 4 with 4.
-
 4 slash 4 with 3 with 5.
 
 3 backslash 1 with 4 with 2.
-
 4 backslash 2 with 5 with 3.
-
 1 backslash 1 with 2 with 2.
-
 2 backslash 2 with 3 with 3.
-
 3 backslash 3 with 4 with 4.
-
 4 backslash 4 with 5 with 5.
-
 1 backslash 3 with 2 with 4.
-
 2 backslash 4 with 3 with 5.
 
 the nex of 1 is 2.
-
 the nex of 2 is 3.
-
 the nex of 3 is 4.
-
 the nex of 4 is 5.
 
 the incr of 0 is 10.
-
 the incr of 10 is 20.
-
 the incr of 20 is 30.
-
 the incr of 30 is 40.
-
 the incr of 40 is 50.
-
 the incr of 50 is 60.
-
 the incr of 60 is 70.
-
 the incr of 70 is 80.
-
 the incr of 80 is 90.
-
 the incr of 90 is 100.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
-
 the succ of 7 is 8.
-
 the succ of 8 is 9.
-
 the succ of 9 is 10.
-
 the succ of 10 is 11.
-
 the succ of 11 is 12.
-
 the succ of 12 is 13.
-
 the succ of 13 is 14.
-
 the succ of 14 is 15.
-
 the succ of 15 is 16.
-
 the succ of 16 is 17.
-
 the succ of 17 is 18.
-
 the succ of 18 is 19.
-
 the succ of 19 is 20.
-
 the succ of 20 is 21.
-
 the succ of 21 is 22.
-
 the succ of 22 is 23.
-
 the succ of 23 is 24.
-
 the succ of 24 is 25.
-
 the succ of 25 is 26.
-
 the succ of 26 is 27.
-
 the succ of 27 is 28.
-
 the succ of 28 is 29.
-
 the succ of 29 is 30.
 
 the goal of a role is a number at a time if

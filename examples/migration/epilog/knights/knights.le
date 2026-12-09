@@ -79,59 +79,36 @@ a thing blackmove a second thing with a third thing with a fourth thing if
     and the third thing is the nextfile of the thing.
 
 the nextrank of 1 is 2.
-
 the nextrank of 2 is 3.
-
 the nextrank of 3 is 4.
-
 the nextrank of 4 is 5.
-
 the nextrank of 5 is 6.
 
 "a" is the nextfile of b.
-
 b is the nextfile of c.
-
 c is the nextfile of d.
-
 d is the nextfile of e.
-
 e is the nextfile of f.
 
 the skiprank of 1 is 3.
-
 the skiprank of 2 is 4.
-
 the skiprank of 3 is 5.
-
 the skiprank of 4 is 6.
 
 "a" is the skipfile of c.
-
 b is the skipfile of d.
-
 c is the skipfile of e.
-
 d is the skipfile of f.
 
 the incr of 0 is 10.
-
 the incr of 10 is 20.
-
 the incr of 20 is 30.
-
 the incr of 30 is 40.
-
 the incr of 40 is 50.
-
 the incr of 50 is 60.
-
 the incr of 60 is 70.
-
 the incr of 70 is 80.
-
 the incr of 80 is 90.
-
 the incr of 90 is 100.
 
 the move move with a file, a rank, a thing and a second thing is legal at a time if

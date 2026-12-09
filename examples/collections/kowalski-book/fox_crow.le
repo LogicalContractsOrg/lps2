@@ -32,16 +32,12 @@ when a thing does sing
 then the thing sings.
 
 when a thing drops a second thing
-then it is not the case that the thing has the second thing.
-
-when a thing drops a second thing
-then ground is near the second thing.
+then ground is near the second thing
+    and it is not the case that the thing has the second thing.
 
 when a thing picks up a second thing
-then the thing has the second thing.
-
-when a thing picks up a second thing
-then it is not the case that ground is near the second thing.
+then the thing has the second thing
+    and it is not the case that ground is near the second thing.
 
 if crow has cheese at a time
     and fox is near crow at the time

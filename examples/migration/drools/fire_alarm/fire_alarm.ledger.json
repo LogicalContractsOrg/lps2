@@ -69,11 +69,12 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["Fire.drl" ],
-    "date":"2026-09-15",
+    "date":"2026-12-09",
     "program":"fire_alarm",
     "source":"a Drools rule base (DRL)",
     "translator":"LE2 migration/drools (drl_twin.pl, over LPS2's lps_drools.pl)"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }

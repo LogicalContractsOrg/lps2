@@ -48,21 +48,13 @@ the knowledge base bestbuttonsandlights includes:
 the text of the game is at "sources/bestbuttonsandlights.hrf".
 
 1 is an index.
-
 2 is an index.
-
 3 is an index.
-
 4 is an index.
-
 5 is an index.
-
 6 is an index.
-
 7 is an index.
-
 8 is an index.
-
 9 is an index.
 
 the move a with an index is legal if
@@ -75,15 +67,10 @@ the move c with an index is legal if
     the index is an index.
 
 the successor of 1 is 2.
-
 the successor of 2 is 3.
-
 the successor of 3 is 4.
-
 the successor of 4 is 5.
-
 the successor of 5 is 6.
-
 the successor of 6 is 7.
 
 the goal of robot is 100 at a time if

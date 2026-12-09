@@ -32,7 +32,7 @@ elements are not translated; the main limits are in the first table below.
 | Reads | a `.drl` file: `declare` blocks (without them, the fields that the rules use); rules with their attributes, patterns and constraints, `not`, `exists`, `or`, `accumulate` (`sum`, `count`, `min`, `max`), `insert`, `insertLogical`, `modify`, `delete` and `retract`. Optionally, a wording table `<name>.wording` beside it (see [Words](#words-the-wording-table)) |
 | Writes | Logical English for LPS (a `.le` document that LPS2 runs) and a ledger, `<name>.ledger.md`, with a verdict for each rule. For a rule base that only inserts facts, also `<name>_decision.le`, a timeless Logical English program. LPS2's own reader writes the same reading in LPS's own notation (`.lps`) |
 | Needs | For the Logical English: Logical English 2 (LE2) with LPS2 beside it, as on the hosted service. For LPS2's own reader: LPS2 alone. No Java: the translators read the DRL text and do not run Drools |
-| Main limits | Java in the RHS is not run, and that includes a setter followed by `update( $p )`: write such a change as a `modify` block. `global`, `function` and `query` are dropped without a warning. `eval`, `forall`, `collect`, `from` and `average` leave their rule untranslated. Salience and agenda groups give no order. A rule whose `modify` leaves its own LHS true fires again on every cycle. See [Differences in meaning](#differences-in-meaning) and [What is not translated](#what-is-not-translated) |
+| Main limits | Java in the RHS is not run, and that includes a setter followed by `update( $p )`: write such a change as a `modify` block. `global`, `function` and `query` are dropped, each with a residue row of the ledger. `eval`, `forall`, `collect`, `from` and `average` leave their rule untranslated. Salience and agenda groups give no order. A rule whose `modify` leaves its own LHS true fires again on every cycle. See [Differences in meaning](#differences-in-meaning) and [What is not translated](#what-is-not-translated) |
 | Checked against | A KIE session of Drools 10.2.0 (Apache KIE, incubating) on Java 21, running each published rule base on its working memory and its driver's steps |
 | Result | The five published twins end, under LPS2, with the working memory that Drools ends with (5 of 5 rule bases); the one decision service gives the two facts that Drools inserted (8 December 2026) |
 | Twins | `examples/migration/drools/` in LPS2: five twins, and five simplified rule bases in `drl/` for LPS2's own reader |
@@ -103,7 +103,7 @@ given the working memory `Order("o1", "placed")`, `Stock("widget", "available")`
 It wrote that memory as the `initially` sentence near the end: the facts that hold
 at the start, before the first `fireAllRules()`.
 
-<!-- from: examples/migration/drools/shipping/shipping.le lines 16-68 -->
+<!-- from: examples/migration/drools/shipping/shipping.le lines 16-70 -->
 ```
 the target language is: lps.
 
@@ -125,6 +125,7 @@ the knowledge base shipping includes:
 the text of the rule base is at "sources/shipping.drl".
 
 % Rule "an order with stock ships"
+rule an_order_with_stock_ships:
 if there is an order with id an id and state placed
     and there is a stock with level available
 then a shipment starts for the id
@@ -143,6 +144,7 @@ then there is a stock with level low
     and it is not the case that there is a stock with level available.
 
 % Rule "a shipped order is no longer pending"
+rule a_shipped_order_is_no_longer_pending:
 if there is an order with id an id and state shipped
     and there is a shipment for the id
 then the order with id the id and state shipped ends.
@@ -320,12 +322,11 @@ for the reader in a simplified DRL, with unquoted values and without semicolons,
 which Drools itself does not accept. The `discount`, `insurance` and `shipping` twins
 are the same rule bases in valid DRL.
 
-The reader differs from the Logical English translator in two places. A statement of
-Java in a consequence becomes the action `java_leaf(RuleName)`, which changes
+The reader differs from the Logical English translator in one place. A statement
+of Java in a consequence becomes the action `java_leaf(RuleName)`, which changes
 nothing but shows on the **Timeline** where the Java would run; the translator
-writes a comment instead. And a `not` over a pattern with a comparison runs in the
-reader but is a residue block in the Logical English (see
-[What is not translated](#what-is-not-translated)).
+writes a comment instead. A `not` over a pattern with a comparison is the same in
+both: `it is not the case that` with the pattern and the comparison below it.
 
 ## How Drools maps to Logical English for LPS
 
@@ -335,7 +336,7 @@ which the Logical English translator is built; where the two differ, the note sa
 | DRL | Logical English for LPS | Note |
 |---|---|---|
 | `package`, `import` | Nothing | |
-| `global`, `function`, `query` | Nothing | Left out without a note in the ledger: see [What is not translated](#what-is-not-translated) |
+| `global`, `function`, `query` | Nothing | Left out, with a residue row of the ledger for each: see [What is not translated](#what-is-not-translated) |
 | `declare Fire room : String end`, or a Java class | A fluent: `there is a fire in *a room*; known as fire.` | Fields in declaration order; see [Facts as states of the world](#facts-as-states-of-the-world) |
 | A `boolean` field (`Sprinkler.on`) | A fluent of its own: `the sprinkler in *a room* is on` | `on == false` is its negation |
 | `rule "…" when … then … end` | A reactive rule: `if … then …`, with a comment that gives the rule's name | |
@@ -547,8 +548,7 @@ run its tests.
 | A value that is not computed (see [Values computed in Java](#values-computed-in-java)) | The change is left out, with a warning | Compute the value in the conditions, or write the change by hand |
 | A setter followed by `update( $p )` | Java: a residue block, or a comment | Write it as `modify( $p ) { setAge( 18 ) }` |
 | `eval`, `forall`, `collect`, `from` without `accumulate`, `average`, an `accumulate` with its own `init`/`action`/`result`, `not` over more than one pattern, the prefix form `(or …)`, a constraint that the reader cannot read | The whole rule as a residue block with its DRL and the reason; LPS2's reader leaves the rule out, with a warning | Translate the rule by hand |
-| A `not` over a pattern with a comparison (`not Person( age > 65 )`) | A residue block with the DRL; LPS2's reader runs it | Use LPS2's reader, or write the condition by hand |
-| `global`, `function`, `query` | Nothing, and no note in the ledger or the warnings | Check that no rule's meaning depends on them |
+| `global`, `function`, `query` | Nothing in the program; a residue row of the ledger for each, with its line. A rule that names a global compares with the global's name | Check that no rule's meaning depends on them; give a global's value in the rule by hand |
 | The attributes that are not translated | A comment on the rule and an *approximated* ledger entry | See [Rule attributes](#rule-attributes) |
 
 A residue block is a comment, so the twin runs as if that rule did not exist.

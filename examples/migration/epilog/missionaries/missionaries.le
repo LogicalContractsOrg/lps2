@@ -55,51 +55,31 @@ a missionary is individual if
     the missionary is cannibal.
 
 m1 is missionary.
-
 m2 is missionary.
-
 m3 is missionary.
 
 c1 is cannibal.
-
 c2 is cannibal.
-
 c3 is cannibal.
 
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
-
 the succ of 7 is 8.
-
 the succ of 8 is 9.
-
 the succ of 9 is 10.
-
 the succ of 10 is 11.
-
 the succ of 11 is 12.
 
 the scoremap of 0 is 0.
-
 the scoremap of 1 is 10.
-
 the scoremap of 2 is 20.
-
 the scoremap of 3 is 30.
-
 the scoremap of 4 is 40.
-
 the scoremap of 5 is 50.
-
 the scoremap of 6 is 100.
 
 the move left with a thing is legal at a time if

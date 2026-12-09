@@ -30,6 +30,7 @@ the knowledge base insurance includes:
 the text of the rule base is at "sources/insurance.drl".
 
 % Rule "young drivers are high risk"
+rule young_drivers_are_high_risk:
 if there is a driver called a name with age young and record a record
     and it is not the case that there is a policy for the name with band a band
 then a policy starts for the name with band high.
@@ -38,6 +39,7 @@ when a policy starts for a driver with band high
 then there is a policy for the driver with band high.
 
 % Rule "a clean record over thirty is low risk"
+rule a_clean_record_over_thirty_is_low_risk:
 if there is a driver called a name with age mature and record clean
     and it is not the case that there is a policy for the name with band a band
 then a policy starts for the name with band low.
@@ -46,6 +48,7 @@ when a policy starts for a driver with band low
 then there is a policy for the driver with band low.
 
 % Rule "a claim moves a low band to standard"
+rule a_claim_moves_a_low_band_to_standard:
 if there is a driver called a name with age an age and record claimed
     and there is a policy for the name with band low
 then the band of the policy for the name becomes standard.

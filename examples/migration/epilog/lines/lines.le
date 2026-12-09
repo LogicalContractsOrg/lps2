@@ -81,413 +81,216 @@ an id incol a row with the id if
     and the id is a col.
 
 "a" is a row.
-
 b is a row.
-
 c is a row.
-
 d is a row.
-
 e is a row.
-
 f is a row.
-
 g is a row.
-
 h is a row.
-
 i is a row.
 
 1 is a col.
-
 2 is a col.
-
 3 is a col.
-
 4 is a col.
-
 5 is a col.
-
 6 is a col.
-
 7 is a col.
-
 8 is a col.
-
 9 is a col.
 
 a5 is a ver.
-
 a6 is a ver.
-
 a7 is a ver.
-
 a8 is a ver.
-
 a9 is a ver.
-
 b9 is a ver.
-
 c9 is a ver.
-
 d9 is a ver.
-
 e9 is a ver.
 
 a5 inver "a" with 5.
-
 a5 inver b with 4.
-
 a5 inver c with 3.
-
 a5 inver d with 2.
-
 a5 inver e with 1.
-
 a6 inver "a" with 6.
-
 a6 inver b with 5.
-
 a6 inver c with 4.
-
 a6 inver d with 3.
-
 a6 inver e with 2.
-
 a6 inver f with 1.
-
 a7 inver "a" with 7.
-
 a7 inver b with 6.
-
 a7 inver c with 5.
-
 a7 inver d with 4.
-
 a7 inver e with 3.
-
 a7 inver f with 2.
-
 a7 inver g with 1.
-
 a8 inver "a" with 8.
-
 a8 inver b with 7.
-
 a8 inver c with 6.
-
 a8 inver d with 5.
-
 a8 inver e with 4.
-
 a8 inver f with 3.
-
 a8 inver g with 2.
-
 a8 inver h with 1.
-
 a9 inver "a" with 9.
-
 a9 inver b with 8.
-
 a9 inver c with 7.
-
 a9 inver d with 6.
-
 a9 inver e with 5.
-
 a9 inver f with 4.
-
 a9 inver g with 3.
-
 a9 inver h with 2.
-
 a9 inver i with 1.
-
 b9 inver b with 9.
-
 b9 inver c with 8.
-
 b9 inver d with 7.
-
 b9 inver e with 6.
-
 b9 inver f with 5.
-
 b9 inver g with 4.
-
 b9 inver h with 3.
-
 b9 inver i with 2.
-
 c9 inver c with 9.
-
 c9 inver d with 8.
-
 c9 inver e with 7.
-
 c9 inver f with 6.
-
 c9 inver g with 5.
-
 c9 inver h with 4.
-
 c9 inver i with 3.
-
 d9 inver d with 9.
-
 d9 inver e with 8.
-
 d9 inver f with 7.
-
 d9 inver g with 6.
-
 d9 inver h with 5.
-
 d9 inver i with 4.
-
 e9 inver e with 9.
-
 e9 inver f with 8.
-
 e9 inver g with 7.
-
 e9 inver h with 6.
-
 e9 inver i with 5.
 
 the oob of "a" is 5.
-
 the oob of "a" is 6.
-
 the oob of "a" is 7.
-
 the oob of "a" is 8.
-
 the oob of "a" is 9.
-
 the oob of b is 4.
-
 the oob of b is 5.
-
 the oob of b is 6.
-
 the oob of b is 7.
-
 the oob of b is 9.
-
 the oob of c is 3.
-
 the oob of c is 4.
-
 the oob of c is 5.
-
 the oob of c is 6.
-
 the oob of c is 7.
-
 the oob of c is 8.
-
 the oob of c is 9.
-
 the oob of d is 2.
-
 the oob of d is 3.
-
 the oob of d is 4.
-
 the oob of d is 5.
-
 the oob of d is 7.
-
 the oob of d is 8.
-
 the oob of d is 9.
-
 the oob of e is 1.
-
 the oob of e is 3.
-
 the oob of e is 5.
-
 the oob of e is 6.
-
 the oob of e is 7.
-
 the oob of e is 8.
-
 the oob of e is 9.
-
 the oob of f is 1.
-
 the oob of f is 2.
-
 the oob of f is 3.
-
 the oob of f is 4.
-
 the oob of f is 6.
-
 the oob of f is 7.
-
 the oob of f is 8.
-
 the oob of g is 1.
-
 the oob of g is 2.
-
 the oob of g is 3.
-
 the oob of g is 4.
-
 the oob of g is 5.
-
 the oob of g is 6.
-
 the oob of g is 7.
-
 the oob of h is 1.
-
 the oob of h is 2.
-
 the oob of h is 3.
-
 the oob of h is 4.
-
 the oob of h is 6.
-
 the oob of i is 1.
-
 the oob of i is 2.
-
 the oob of i is 3.
-
 the oob of i is 4.
-
 the oob of i is 5.
 
 the maj of "a" is 3.
-
 the maj of b is 3.
-
 the maj of c is 4.
-
 the maj of d is 4.
-
 the maj of e is 4.
-
 the maj of f is 4.
-
 the maj of g is 4.
-
 the maj of h is 3.
-
 the maj of i is 3.
-
 the maj of 1 is 3.
-
 the maj of 2 is 3.
-
 the maj of 3 is 4.
-
 the maj of 4 is 4.
-
 the maj of 5 is 4.
-
 the maj of 6 is 4.
-
 the maj of 7 is 4.
-
 the maj of 8 is 3.
-
 the maj of 9 is 3.
-
 the maj of a5 is 3.
-
 the maj of a6 is 3.
-
 the maj of a7 is 4.
-
 the maj of a8 is 4.
-
 the maj of a9 is 4.
-
 the maj of b9 is 4.
-
 the maj of c9 is 4.
-
 the maj of d9 is 3.
-
 the maj of e9 is 3.
 
 the succ of 0 is 1.
-
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
 
 the scoremap of 0 is 0.
-
 the scoremap of 1 is 5.
-
 the scoremap of 2 is 10.
-
 the scoremap of 3 is 15.
-
 the scoremap of 4 is 20.
-
 the scoremap of 5 is 25.
-
 the scoremap of 6 is 30.
-
 the scoremap of 7 is 35.
-
 the scoremap of 8 is 40.
-
 the scoremap of 9 is 45.
-
 the scoremap of 10 is 50.
-
 the scoremap of 11 is 55.
-
 the scoremap of 12 is 60.
-
 the scoremap of 13 is 65.
-
 the scoremap of 14 is 70.
-
 the scoremap of 15 is 75.
-
 the scoremap of 16 is 80.
-
 the scoremap of 17 is 85.
-
 the scoremap of 18 is 90.
-
 the scoremap of 19 is 95.
-
 the scoremap of 20 is 100.
-
 the scoremap of 21 is 100.
-
 the scoremap of 22 is 100.
-
 the scoremap of 23 is 100.
-
 the scoremap of 24 is 100.
-
 the scoremap of 25 is 100.
-
 the scoremap of 26 is 100.
-
 the scoremap of 27 is 100.
 
 the move place with a thing and a second thing is legal at a time if
@@ -505,7 +308,7 @@ the goal of a role is a number at a time if
 the game is terminal at a time if
     red is the num lines of a thing at the time
     and blue is the num lines of a second thing at the time
-    and plus(_180710,_180728,27).
+    and plus(_59486,_59504,27).
 
 a thing is the num lines of a second thing at a time if
     the thing is the num letter lines of a num at the time

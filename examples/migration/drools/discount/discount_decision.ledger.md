@@ -2,7 +2,7 @@
 
 Source: a Drools rule base (DRL), as a decision service — discount.drl
 Translator: LE2 migration/drools (drl_twin.pl)
-Date: 2026-09-17
+Date: 2026-12-09
 
 ## Summary
 

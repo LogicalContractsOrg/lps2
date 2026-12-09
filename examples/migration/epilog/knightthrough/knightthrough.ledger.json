@@ -101,11 +101,12 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["knightthrough.hrf" ],
-    "date":"2026-10-31",
+    "date":"2026-12-09",
     "program":"knightthrough",
     "source":"an Epilog game (Stanford Epilog, Games page)",
     "translator":"LE2 migration/epilog (epilog_twin.pl)"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }

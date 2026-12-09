@@ -105,197 +105,107 @@ an odd is the iscell of a second odd if
     and the second odd is an even.
 
 1 plusx 1 with 2.
-
 1 plusx 2 with 3.
-
 1 plusx 3 with 4.
-
 1 plusx 4 with 5.
-
 1 plusx 5 with 6.
-
 1 plusx 6 with 7.
-
 1 plusx 7 with 8.
 
 1 plusy 1 with 2.
-
 1 plusy 2 with 3.
-
 1 plusy 3 with 4.
-
 1 plusy 4 with 5.
-
 1 plusy 5 with 6.
-
 1 plusy 6 with 7.
-
 1 plusy 7 with 8.
-
 1 plusy 8 with 1.
 
 0 countplus 1.
-
 1 countplus 2.
-
 2 countplus 3.
-
 3 countplus 4.
-
 4 countplus 5.
-
 5 countplus 6.
-
 6 countplus 7.
-
 7 countplus 8.
-
 8 countplus 9.
-
 9 countplus 10.
-
 10 countplus 11.
-
 11 countplus 12.
 
 the pp of 1 is 2.
-
 the pp of 2 is 3.
-
 the pp of 3 is 4.
-
 the pp of 4 is 5.
-
 the pp of 5 is 6.
-
 the pp of 6 is 7.
-
 the pp of 7 is 8.
-
 the pp of 8 is 9.
-
 the pp of 9 is 10.
-
 the pp of 10 is 11.
-
 the pp of 11 is 12.
-
 the pp of 12 is 13.
-
 the pp of 13 is 14.
-
 the pp of 14 is 15.
-
 the pp of 15 is 16.
-
 the pp of 16 is 17.
-
 the pp of 17 is 18.
-
 the pp of 18 is 19.
-
 the pp of 19 is 20.
-
 the pp of 20 is 21.
-
 the pp of 21 is 22.
-
 the pp of 22 is 23.
-
 the pp of 23 is 24.
-
 the pp of 24 is 25.
-
 the pp of 25 is 26.
-
 the pp of 26 is 27.
-
 the pp of 27 is 28.
-
 the pp of 28 is 29.
-
 the pp of 29 is 30.
-
 the pp of 30 is 31.
-
 the pp of 31 is 32.
-
 the pp of 32 is 33.
-
 the pp of 33 is 34.
-
 the pp of 34 is 35.
-
 the pp of 35 is 36.
-
 the pp of 36 is 37.
-
 the pp of 37 is 38.
-
 the pp of 38 is 39.
-
 the pp of 39 is 40.
-
 the pp of 40 is 41.
-
 the pp of 41 is 42.
-
 the pp of 42 is 43.
-
 the pp of 43 is 44.
-
 the pp of 44 is 45.
-
 the pp of 45 is 46.
-
 the pp of 46 is 47.
-
 the pp of 47 is 48.
-
 the pp of 48 is 49.
-
 the pp of 49 is 50.
 
 the scoremap of 0 is 0.
-
 the scoremap of 1 is 8.
-
 the scoremap of 2 is 16.
-
 the scoremap of 3 is 24.
-
 the scoremap of 4 is 32.
-
 the scoremap of 5 is 40.
-
 the scoremap of 6 is 48.
-
 the scoremap of 7 is 56.
-
 the scoremap of 8 is 64.
-
 the scoremap of 9 is 72.
-
 the scoremap of 10 is 80.
-
 the scoremap of 11 is 90.
-
 the scoremap of 12 is 100.
 
 1 is an odd.
-
 3 is an odd.
-
 5 is an odd.
-
 7 is an odd.
 
 2 is an even.
-
 4 is an even.
-
 6 is an even.
-
 8 is an even.
 
 the move move with a thing, a second thing, a third thing and a fourth thing is legal at a time if

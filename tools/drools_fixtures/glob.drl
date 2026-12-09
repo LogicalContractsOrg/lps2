@@ -1,0 +1,26 @@
+package demo;
+global Integer limit;
+
+declare Order
+    id : String
+    amount : int
+end
+
+declare Flag
+    id : String
+end
+
+function boolean big(int a) { return a > 100; }
+
+query "flagged"
+    Flag( $id : id )
+end
+
+rule "flag large orders"
+    salience 10
+    when
+        Order( $id : id, amount > limit )
+        not Flag( id == $id )
+    then
+        insert(new Flag($id));
+end

@@ -32,6 +32,14 @@ initially the balance of alice is 1000
     and the total supply is 1000.
 
 % airdrop
+% reverts: Panic 0x11 (arithmetic overflow or underflow)
+it must not be true that
+    a sender airdrops an amount to a list
+    and an element is in the list
+    and the balance of the element is a second amount
+    and the largest whole number is a thing
+    and second amount + amount > the thing.
+
 % reverts: zero recipient
 it must not be true that
     a sender airdrops an amount to a list
@@ -59,6 +67,14 @@ when a sender airdrops an amount to a list
 then the balance of the sender that is a second amount becomes second amount - amount * number.
 
 % burnEach
+% reverts: Panic 0x11 (arithmetic overflow or underflow)
+it must not be true that
+    a holder burns the amounts in a list
+    and the total supply is an amount
+    and a total is the sum of each an element such that
+        the element is in the list
+    and the amount < the total.
+
 % reverts: insufficient balance
 it must not be true that
     a holder burns the amounts in a list
@@ -70,17 +86,13 @@ it must not be true that
 when a holder burns the amounts in a list
     and a total is the sum of each an element such that
         the element is in the list
-then the balance of the holder that is an amount becomes amount - total.
-
-when a holder burns the amounts in a list
-    and a total is the sum of each an element such that
-        the element is in the list
-then the total supply that is an amount becomes amount - total.
+then the balance of the holder that is an amount becomes amount - total
+    and the total supply that is a second amount becomes second amount - total.
 
 % payFirstEmpty
 % RESIDUE Airdrop_payFirstEmpty BEGIN: paths of payFirstEmpty through Break
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-%   source: function payFirstEmpty, src 1460:338:0
+%   source: function payFirstEmpty, src 1453:338:0
 % The other paths of this function are translated below; these are for the assistant (residue mode) or a person.
 %   solidity:
 %   | function payFirstEmpty(address[] calldata candidates, uint256 amount) external {
@@ -94,7 +106,16 @@ then the total supply that is an amount becomes amount - total.
 %   |     }
 % RESIDUE Airdrop_payFirstEmpty END
 
-% The final state of the scenario below: what the EVM gives for the same calls, and what the twin's run
+% reverts: Panic 0x11 (arithmetic overflow or underflow)
+it must not be true that
+    a caller calls pay first empty with candidates a list with amount an amount
+    and an element is in the list
+    and the balance of the element is a second amount
+    and the balance of the caller is a third amount
+    and the second amount is equal to 0
+    and the third amount < the amount.
+
+% The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks
 % as reverted leave no trace):
 %   - the balance of alice is 985

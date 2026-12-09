@@ -2,7 +2,7 @@
 
 Source: Solidity — contracts/Vault.sol: a collateral vault reading a price feed (the worked example of the Solidity guide), contracts/Vault.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-08
+Date: 2026-12-09
 Source licence: MIT
 
 ## Summary
@@ -47,17 +47,4 @@ Contract: Vault (contracts/Vault.sol).
 
 ## What it costs to deploy
 
-*Deploy as Solidity* writes this twin back as a contract; these are that contract's figures, measured with solc 0.8.26 at the cancun fork, optimiser 200 runs. Gas is what the EVM used; *intrinsic* is the 21,000 a transaction pays plus its calldata (EIP-2028); *total* is what the sender is charged.
-
-| | Bytes | Limit | |
-|---|---|---|---|
-| deployed bytecode | 616 | 24,576 (EIP-170) | 2.5% |
-| creation code | 644 | 49,152 (EIP-3860) | 1.3% |
-
-Deployment: 123369 gas.
-
-| Call | Gas | Intrinsic | Total | |
-|---|---|---|---|---|
-| `alice: callDeposit(100)` | 24250 | 21204 | 45454 |  |
-| `alice: callDeposit(50)` | 5150 | 21204 | 26354 |  |
-
+Not measured: the translator or the EVM tools are not installed here

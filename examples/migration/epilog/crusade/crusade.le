@@ -80,221 +80,119 @@ a thing knightmove a second thing with a third thing with a fourth thing if
     and the third thing is the nextfile of the thing.
 
 "a" is the nextfile of b.
-
 b is the nextfile of c.
-
 c is the nextfile of d.
-
 d is the nextfile of e.
-
 e is the nextfile of f.
-
 f is the nextfile of g.
-
 g is the nextfile of h.
 
 the nextrank of 1 is 2.
-
 the nextrank of 2 is 3.
-
 the nextrank of 3 is 4.
-
 the nextrank of 4 is 5.
-
 the nextrank of 5 is 6.
-
 the nextrank of 6 is 7.
-
 the nextrank of 7 is 8.
 
 "a" is the skipfile of c.
-
 b is the skipfile of d.
-
 c is the skipfile of e.
-
 d is the skipfile of f.
-
 e is the skipfile of g.
-
 f is the skipfile of h.
 
 the skiprank of 1 is 3.
-
 the skiprank of 2 is 4.
-
 the skiprank of 3 is 5.
-
 the skiprank of 4 is 6.
-
 the skiprank of 5 is 7.
-
 the skiprank of 6 is 8.
 
 0 countplus 1.
-
 1 countplus 2.
-
 2 countplus 3.
-
 3 countplus 4.
-
 4 countplus 5.
-
 5 countplus 6.
-
 6 countplus 7.
-
 7 countplus 8.
-
 8 countplus 9.
-
 9 countplus 10.
-
 10 countplus 11.
-
 11 countplus 12.
-
 12 countplus 13.
-
 13 countplus 14.
-
 14 countplus 15.
-
 15 countplus 16.
 
 the scoremap of 0 is 0.
-
 the scoremap of 1 is 10.
-
 the scoremap of 2 is 16.
-
 the scoremap of 3 is 22.
-
 the scoremap of 4 is 28.
-
 the scoremap of 5 is 34.
-
 the scoremap of 6 is 40.
-
 the scoremap of 7 is 46.
-
 the scoremap of 8 is 52.
-
 the scoremap of 9 is 58.
-
 the scoremap of 10 is 64.
-
 the scoremap of 11 is 70.
-
 the scoremap of 12 is 76.
-
 the scoremap of 13 is 82.
-
 the scoremap of 14 is 88.
-
 the scoremap of 15 is 94.
-
 the scoremap of 16 is 100.
 
 the succ of 0 is 1.
-
 the succ of 1 is 2.
-
 the succ of 2 is 3.
-
 the succ of 3 is 4.
-
 the succ of 4 is 5.
-
 the succ of 5 is 6.
-
 the succ of 6 is 7.
-
 the succ of 7 is 8.
-
 the succ of 8 is 9.
-
 the succ of 9 is 10.
-
 the succ of 10 is 11.
-
 the succ of 11 is 12.
-
 the succ of 12 is 13.
-
 the succ of 13 is 14.
-
 the succ of 14 is 15.
-
 the succ of 15 is 16.
-
 the succ of 16 is 17.
-
 the succ of 17 is 18.
-
 the succ of 18 is 19.
-
 the succ of 19 is 20.
-
 the succ of 20 is 21.
-
 the succ of 21 is 22.
-
 the succ of 22 is 23.
-
 the succ of 23 is 24.
-
 the succ of 24 is 25.
-
 the succ of 25 is 26.
-
 the succ of 26 is 27.
-
 the succ of 27 is 28.
-
 the succ of 28 is 29.
-
 the succ of 29 is 30.
-
 the succ of 30 is 31.
-
 the succ of 31 is 32.
-
 the succ of 32 is 33.
-
 the succ of 33 is 34.
-
 the succ of 34 is 35.
-
 the succ of 35 is 36.
-
 the succ of 36 is 37.
-
 the succ of 37 is 38.
-
 the succ of 38 is 39.
-
 the succ of 39 is 40.
-
 the succ of 40 is 41.
-
 the succ of 41 is 42.
-
 the succ of 42 is 43.
-
 the succ of 43 is 44.
-
 the succ of 44 is 45.
-
 the succ of 45 is 46.
-
 the succ of 46 is 47.
-
 the succ of 47 is 48.
-
 the succ of 48 is 49.
-
 the succ of 49 is 50.
 
 the move move with a file, a rank, a thing and a second thing is legal at a time if

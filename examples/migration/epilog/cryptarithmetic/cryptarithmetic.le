@@ -39,39 +39,23 @@ the knowledge base cryptarithmetic includes:
 the text of the game is at "sources/cryptarithmetic.hrf".
 
 1 is a digit.
-
 2 is a digit.
-
 3 is a digit.
-
 4 is a digit.
-
 5 is a digit.
-
 6 is a digit.
-
 7 is a digit.
-
 8 is a digit.
-
 9 is a digit.
-
 0 is a digit.
 
 s is the succ of e.
-
 e is the succ of n.
-
 n is the succ of d.
-
 d is the succ of m.
-
 m is the succ of o.
-
 o is the succ of r.
-
 r is the succ of y.
-
 y is the succ of z.
 
 the move set with a letter and a digit is legal at a time if

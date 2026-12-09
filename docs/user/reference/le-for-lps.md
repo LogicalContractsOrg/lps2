@@ -377,8 +377,13 @@ The condition that asks the function for its value is placed before the
 condition that uses it, so the reactive rule above becomes
 `reactive_rule([happens(ordered(A,B),C,D), the_price_of_is(B,E), E>10], ...)`.
 An ordinary rule or fact gives the function's value; in this example it has no
-time, but the value of a fluent works the same way. `examples/le/functions.le`
-is the full example. `; defines global` once did a similar job, but it is no
+time. A fluent can be a function too: declare its template in `the fluents are:`
+(where it gets its role and its additions) and again, bare, in `the functions
+are:`. Then `the balance of the sender < the amount` reads the fluent at the
+time of the condition, as `the balance of the sender is an amount A and A < the
+amount` does, and a time of its own can follow (`the hunger of the person > 2
+at the time`). A template declared only in `the functions are:` is not a
+fluent. `examples/le/functions.le` is the full example. `; defines global` once did a similar job, but it is no
 longer part of the language.
 
 ---
@@ -603,6 +608,21 @@ laws. A fluent that stops can come first or last:
 When `le_lps_write.pl` writes laws back as English (in `effects/3`), it gathers
 the effects of one event that share the same conditions into one sentence, with
 the fluents that start to be true first.
+
+**A label and its source.** A law, a reactive rule or a constraint can have the
+label of a rule of LE2 (LE2 language reference §15.5), with the document it
+comes from:
+
+```
+rule transfer_2 with provenance ERC20 at function transfer,
+        confer "emit Transfer":
+when a sender transfers an amount to a recipient
+then the balance of the recipient that is an amount becomes amount + the amount.
+```
+
+`rule transfer_2, as stated in ERC20 at function transfer:` is the same. The
+label names the law, as `rule credit:` does, and the explanation and
+View ▸ The original this was converted from use the citation to show the source.
 
 ### 3.5 `if … then …` — reactive rules
 

@@ -43,31 +43,19 @@ the knowledge base leafymcfallface includes:
 the text of the game is at "sources/leafymcfallface.hrf".
 
 red is the opp of blue.
-
 blue is the opp of red.
 
 the close of 1 is 2.
-
 the close of 2 is 3.
-
 the close of 3 is 4.
-
 the close of 4 is 5.
-
 the close of 5 is 6.
-
 the close of 6 is 7.
-
 the close of 2 is 1.
-
 the close of 3 is 2.
-
 the close of 4 is 3.
-
 the close of 5 is 4.
-
 the close of 6 is 5.
-
 the close of 7 is 6.
 
 the game is terminal if

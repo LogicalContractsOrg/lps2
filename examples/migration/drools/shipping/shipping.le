@@ -33,6 +33,7 @@ the knowledge base shipping includes:
 the text of the rule base is at "sources/shipping.drl".
 
 % Rule "an order with stock ships"
+rule an_order_with_stock_ships:
 if there is an order with id an id and state placed
     and there is a stock with level available
 then a shipment starts for the id
@@ -51,6 +52,7 @@ then there is a stock with level low
     and it is not the case that there is a stock with level available.
 
 % Rule "a shipped order is no longer pending"
+rule a_shipped_order_is_no_longer_pending:
 if there is an order with id an id and state shipped
     and there is a shipment for the id
 then the order with id the id and state shipped ends.

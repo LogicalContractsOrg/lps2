@@ -6,8 +6,8 @@ the target language is: lps.
 the maximum time is 8.
 
 the events are:
-    *a thing* emergenies occurs; known as emergency_occurs.
-    *a thing* impropers use; known as improper_use.
+    *a thing* emergency occurs.
+    *a thing* improper use.
     arrive station.
 
 the actions are:
@@ -28,7 +28,7 @@ the knowledge base underground includes:
 
 initially in station.
 
-when a thing emergenies occurs
+when a thing emergency occurs
 then the emergency is the thing.
 
 when press alarm
@@ -63,4 +63,4 @@ it must not be true that
 
 
 scenario one is:
-    fire emergenies occurs from 2 to 3.
+    fire emergency occurs from 2 to 3.

@@ -1,118 +1,5 @@
 {
-  "cost": {
-    "calls": [
-      {
-	"args": ["bob", "1000" ],
-	"calldata": {"bytes":68,"nonzero":26,"zero":42},
-	"fn":"mint",
-	"from":"alice",
-	"gas":47279,
-	"intrinsic":21584,
-	"ok":true,
-	"total":68863
-      },
-      {
-	"args": ["carol", "300" ],
-	"calldata": {"bytes":68,"nonzero":26,"zero":42},
-	"fn":"transfer",
-	"from":"bob",
-	"gas":28196,
-	"intrinsic":21584,
-	"ok":true,
-	"total":49780
-      },
-      {
-	"args": ["carol", "5000" ],
-	"calldata": {"bytes":68,"nonzero":26,"zero":42},
-	"fn":"transfer",
-	"from":"bob",
-	"gas":679,
-	"intrinsic":21584,
-	"ok":false,
-	"total":22263
-      },
-      {
-	"args": ["bob", "10" ],
-	"calldata": {"bytes":68,"nonzero":25,"zero":43},
-	"fn":"mint",
-	"from":"bob",
-	"gas":613,
-	"intrinsic":21572,
-	"ok":false,
-	"total":22185
-      },
-      {
-	"args": [],
-	"calldata": {"bytes":4,"nonzero":4,"zero":0},
-	"fn":"pause",
-	"from":"alice",
-	"gas":4654,
-	"intrinsic":21064,
-	"ok":true,
-	"total":25718
-      },
-      {
-	"args": ["bob", "1" ],
-	"calldata": {"bytes":68,"nonzero":25,"zero":43},
-	"fn":"transfer",
-	"from":"carol",
-	"gas":915,
-	"intrinsic":21572,
-	"ok":false,
-	"total":22487
-      },
-      {
-	"args": [],
-	"calldata": {"bytes":4,"nonzero":4,"zero":0},
-	"fn":"unpause",
-	"from":"alice",
-	"gas":4760,
-	"intrinsic":21064,
-	"ok":true,
-	"total":25824
-      },
-      {
-	"args": ["carol", "100" ],
-	"calldata": {"bytes":68,"nonzero":25,"zero":43},
-	"fn":"transfer",
-	"from":"carol",
-	"gas":6296,
-	"intrinsic":21572,
-	"ok":true,
-	"total":27868
-      }
-    ],
-    "deployCalldata": {"bytes":4659,"nonzero":4623,"zero":36},
-    "deployGas":"919953",
-    "estimates": {
-      "creation": {"codeDepositCost":"807400","executionCost":"infinite","totalCost":"infinite"},
-      "external": {
-	"THE_LARGEST_AMOUNT()":"307",
-	"THE_UNLIMITED_ALLOWANCE()":"306",
-	"allowance(address,address)":"infinite",
-	"approve(address,uint256)":"24467",
-	"balance(address)":"2582",
-	"hasTokenName()":"2344",
-	"hasTokenSymbol()":"2320",
-	"mint(address,uint256)":"infinite",
-	"owner()":"2403",
-	"pause()":"29854",
-	"paused()":"2382",
-	"renounceOwnership()":"27771",
-	"tokenName()":"infinite",
-	"tokenSymbol()":"infinite",
-	"totalSupply()":"2362",
-	"transfer(address,uint256)":"infinite",
-	"transferFrom(address,address,uint256)":"infinite",
-	"transferOwnership(address)":"28350",
-	"unpause()":"31960"
-      }
-    },
-    "fork":"cancun",
-    "optimizer": {"enabled":true,"runs":200},
-    "size": {"creation":4627,"deployed":4037},
-    "solc":"0.8.26"
-  },
+  "cost": {"measured":false,"reason":"the translator or the EVM tools are not installed here"},
   "counts": {"approximated":11,"encoded":28,"residue":0},
   "entries": [
     {
@@ -444,12 +331,13 @@
       "an OpenZeppelin Wizard token: ERC20 + Ownable + Pausable (OpenZeppelin Contracts 5.0.2)",
       "contracts/MyToken.sol"
     ],
-    "date":"2026-09-20",
+    "date":"2026-12-09",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"mytoken",
     "source":"Solidity",
     "translator":"the Solidity translator (with solcjs)"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }

@@ -84,39 +84,25 @@ a thing knightmove a second thing with a third thing with a fourth thing if
     the thing blackknightmove the second thing with the third thing with the fourth thing.
 
 the nextrank of 1 is 2.
-
 the nextrank of 2 is 3.
-
 the nextrank of 3 is 4.
-
 the nextrank of 4 is 5.
-
 the nextrank of 5 is 6.
-
 the nextrank of 6 is 7.
-
 the nextrank of 7 is 8.
 
 "a" is the nextfile of b.
-
 b is the nextfile of c.
-
 c is the nextfile of d.
 
 the skiprank of 1 is 3.
-
 the skiprank of 2 is 4.
-
 the skiprank of 3 is 5.
-
 the skiprank of 4 is 6.
-
 the skiprank of 5 is 7.
-
 the skiprank of 6 is 8.
 
 "a" is the skipfile of c.
-
 b is the skipfile of d.
 
 the move move with a board, a thing, a second thing, a third thing and a fourth thing is legal at a time if

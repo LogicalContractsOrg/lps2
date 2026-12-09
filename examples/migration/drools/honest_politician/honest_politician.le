@@ -48,6 +48,7 @@ there is a hope at a time if
 % RESIDUE rule_Hope_is_Dead END
 
 % Rule "Corrupt the Honest"; its Java, not translated: System.out.println( "I'm an evil corporation and I have corrupted " + politician.getName() );
+rule Corrupt_the_Honest:
 if the politician called a name is honest
     and there is a hope
 then the politician called the name stops being honest.

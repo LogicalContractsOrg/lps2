@@ -1,90 +1,5 @@
 {
-  "cost": {
-    "calls": [
-      {
-	"args": ["bob", "300" ],
-	"calldata": {"bytes":68,"nonzero":26,"zero":42},
-	"fn":"transfer",
-	"from":"alice",
-	"gas":27986,
-	"intrinsic":21584,
-	"ok":true,
-	"total":49570
-      },
-      {
-	"args": ["carol", "500" ],
-	"calldata": {"bytes":68,"nonzero":26,"zero":42},
-	"fn":"transfer",
-	"from":"bob",
-	"gas":699,
-	"intrinsic":21584,
-	"ok":false,
-	"total":22283
-      },
-      {
-	"args": ["dan", "200" ],
-	"calldata": {"bytes":68,"nonzero":25,"zero":43},
-	"fn":"approve",
-	"from":"bob",
-	"gas":24444,
-	"intrinsic":21572,
-	"ok":true,
-	"total":46016
-      },
-      {
-	"args": ["bob", "carol", "150" ],
-	"calldata": {"bytes":100,"nonzero":45,"zero":55},
-	"fn":"transferFrom",
-	"from":"dan",
-	"gas":34797,
-	"intrinsic":21940,
-	"ok":true,
-	"total":56737
-      },
-      {
-	"args": ["bob", "carol", "100" ],
-	"calldata": {"bytes":100,"nonzero":45,"zero":55},
-	"fn":"transferFrom",
-	"from":"dan",
-	"gas":1169,
-	"intrinsic":21940,
-	"ok":false,
-	"total":23109
-      },
-      {
-	"args": ["carol", "150" ],
-	"calldata": {"bytes":68,"nonzero":25,"zero":43},
-	"fn":"transfer",
-	"from":"carol",
-	"gas":6086,
-	"intrinsic":21572,
-	"ok":true,
-	"total":27658
-      }
-    ],
-    "deployCalldata": {"bytes":3392,"nonzero":3334,"zero":58},
-    "deployGas":"686243",
-    "estimates": {
-      "creation": {"codeDepositCost":"551800","executionCost":"infinite","totalCost":"infinite"},
-      "external": {
-	"THE_UNLIMITED_ALLOWANCE()":"306",
-	"allowance(address,address)":"infinite",
-	"approve(address,uint256)":"24444",
-	"balance(address)":"2604",
-	"hasTokenName()":"2321",
-	"hasTokenSymbol()":"2342",
-	"tokenName()":"infinite",
-	"tokenSymbol()":"infinite",
-	"totalSupply()":"2339",
-	"transfer(address,uint256)":"infinite",
-	"transferFrom(address,address,uint256)":"infinite"
-      }
-    },
-    "fork":"cancun",
-    "optimizer": {"enabled":true,"runs":200},
-    "size": {"creation":3360,"deployed":2759},
-    "solc":"0.8.26"
-  },
+  "cost": {"measured":false,"reason":"the translator or the EVM tools are not installed here"},
   "counts": {"approximated":5,"encoded":18,"residue":0},
   "entries": [
     {
@@ -286,12 +201,13 @@
   },
   "meta": {
     "artifacts": ["OpenZeppelin Contracts 5.0.2, token/ERC20/ERC20.sol", "contracts/RefERC20.sol" ],
-    "date":"2026-09-20",
+    "date":"2026-12-09",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"erc20",
     "source":"Solidity",
     "translator":"the Solidity translator (with solcjs)"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }
