@@ -30,7 +30,10 @@ the fluents are:
 
 the templates are:
     the move play with *a thing*, *a second thing*, *a third thing*, *a fourth thing*, *a fifth thing*, *a sixth thing*, *a thing7* and *a thing8* is legal.
-    *a thing* solution *a second thing* with *a third thing* with *a fourth thing* with *a fifth thing* with *a sixth thing* with *a thing7* with *a thing8*.
+    *a digit* solution *a second digit* with *a third digit* with *a fourth digit* with *a fifth digit* with *a sixth digit* with *a digit7* with *a thing*.
+    *a thing* rem *a second thing* with *a third thing*.
+    *a thing* quo *a second thing* with *a third thing*.
+    *a digit* is a digit.
 
 the knowledge base sophia includes:
 
@@ -38,6 +41,139 @@ the text of the game is at "sources/sophia.hrf".
 
 the move play with a thing, a second thing, a third thing, a fourth thing, a fifth thing, a sixth thing, a thing7 and a thing8 is legal if
     the thing solution the second thing with the third thing with the fourth thing with the fifth thing with the sixth thing with the thing7 with the thing8.
+
+a digit D solution a digit N with a digit M with a digit K with a digit P with a digit Q with a digit7 R with a thing T if
+    K is a digit
+    and N is a digit
+    and K is not equal to N
+    and a thing S = K + N
+    and S rem 10 with a thing U
+    and T = U
+    and a thing V = K + N
+    and V quo 10 with a thing W
+    and a thing X = W
+    and M is a digit
+    and K is not equal to N
+    and K is not equal to T
+    and K is not equal to M
+    and N is not equal to T
+    and N is not equal to M
+    and T is not equal to M
+    and R is a digit
+    and K is not equal to N
+    and K is not equal to T
+    and K is not equal to M
+    and K is not equal to R
+    and N is not equal to T
+    and N is not equal to M
+    and N is not equal to R
+    and T is not equal to M
+    and T is not equal to R
+    and M is not equal to R
+    and a thing Y = M + R + X
+    and Y rem 10 with a thing Z
+    and N = Z
+    and a thing B = M + R + X
+    and B quo 10 with a thing C
+    and a thing E = C
+    and Q is a digit
+    and K is not equal to N
+    and K is not equal to T
+    and K is not equal to M
+    and K is not equal to R
+    and K is not equal to Q
+    and N is not equal to T
+    and N is not equal to M
+    and N is not equal to R
+    and N is not equal to Q
+    and T is not equal to M
+    and T is not equal to R
+    and T is not equal to Q
+    and M is not equal to R
+    and M is not equal to Q
+    and R is not equal to Q
+    and a thing F = N + Q + E
+    and F rem 10 with a thing G
+    and M = G
+    and a thing H = N + Q + E
+    and H quo 10 with a thing J
+    and a thing L = J
+    and D is a digit
+    and K is not equal to N
+    and K is not equal to T
+    and K is not equal to M
+    and K is not equal to R
+    and K is not equal to Q
+    and K is not equal to D
+    and N is not equal to T
+    and N is not equal to M
+    and N is not equal to R
+    and N is not equal to Q
+    and N is not equal to D
+    and T is not equal to M
+    and T is not equal to R
+    and T is not equal to Q
+    and T is not equal to D
+    and M is not equal to R
+    and M is not equal to Q
+    and M is not equal to D
+    and R is not equal to Q
+    and R is not equal to D
+    and Q is not equal to D
+    and P is a digit
+    and P is equal to 1
+    and K is not equal to N
+    and K is not equal to T
+    and K is not equal to M
+    and K is not equal to R
+    and K is not equal to Q
+    and K is not equal to D
+    and K is not equal to P
+    and N is not equal to T
+    and N is not equal to M
+    and N is not equal to R
+    and N is not equal to Q
+    and N is not equal to D
+    and N is not equal to P
+    and T is not equal to M
+    and T is not equal to R
+    and T is not equal to Q
+    and T is not equal to D
+    and T is not equal to P
+    and M is not equal to R
+    and M is not equal to Q
+    and M is not equal to D
+    and M is not equal to P
+    and R is not equal to Q
+    and R is not equal to D
+    and R is not equal to P
+    and Q is not equal to D
+    and Q is not equal to P
+    and D is not equal to P
+    and a thing NN = D + P + L
+    and NN rem 10 with a thing NM
+    and Q = NM
+    and a thing NK = D + P + L
+    and NK quo 10 with a thing NP
+    and P = NP.
+
+a thing T rem a second thing with a thing N if
+    T quo the second thing with a thing M
+    and N = T - M * 10.
+
+a thing T quo a thing N with a thing M if
+    M = floor(T / N).
+
+1 is a digit.
+2 is a digit.
+3 is a digit.
+4 is a digit.
+5 is a digit.
+6 is a digit.
+7 is a digit.
+8 is a digit.
+9 is a digit.
+0 is a digit.
 
 the goal of white is 100 at a time if
     a thing answer a second thing with a third thing with a fourth thing with a fifth thing with a sixth thing with a thing7 with a thing8 at the time
@@ -55,27 +191,6 @@ the game is terminal at a time if
 
 when the move play with a thing, a second thing, a third thing, a fourth thing, a fifth thing, a sixth thing, a thing7 and a thing8 is made
 then the thing answer the second thing with the third thing with the fourth thing with the fifth thing with the sixth thing with the thing7 with the thing8.
-
-% RESIDUE function_call_1 BEGIN: a sentence that calls the function rem/2
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% rem/2 is defined with := in the program, and Logical English has no user-defined functions in expressions
-%   epilog:
-%   | solution(S,E,N,D,M,O,R,Y) :- digit(D) & digit(E) & distinct(D,E) & evaluate(rem(plus(D,E),10),Y) & evaluate(quo(plus(D,E),10),C1) & digit(N) & mutex(D,E,Y,N) & digit(R) & mutex(D,E,Y,N,R) & evaluate(rem(plus(N,R,C1),10),E) & evaluate(quo(plus(N,R,C1),10),C2) & digit(O) & mutex(D,E,Y,N,R,O) & evaluate(rem(plus(E,O,C2),10),N) & evaluate(quo(plus(E,O,C2),10),C3) & digit(S) & mutex(D,E,Y,N,R,O,S) & digit(M) & same(M,1) & mutex(D,E,Y,N,R,O,S,M) & evaluate(rem(plus(S,M,C3),10),O) & evaluate(quo(plus(S,M,C3),10),M)
-% RESIDUE function_call_1 END
-
-% RESIDUE function_definition_1 BEGIN: the function definition rem/2 (:=)
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% Logical English has no user-defined functions in expressions: the relations that call this function are residue too; restate it as a relation (`the F of X is Y if ...`) and call that
-%   epilog:
-%   | rem(X,Y) := minus(X,times(quo(X,Y),10))
-% RESIDUE function_definition_1 END
-
-% RESIDUE function_definition_2 BEGIN: the function definition quo/2 (:=)
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% Logical English has no user-defined functions in expressions: the relations that call this function are residue too; restate it as a relation (`the F of X is Y if ...`) and call that
-%   epilog:
-%   | quo(X,Y) := floor(quotient(X,Y))
-% RESIDUE function_definition_2 END
 
 initially control white.
 

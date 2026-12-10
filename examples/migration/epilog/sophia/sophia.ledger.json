@@ -1,5 +1,5 @@
 {
-  "counts": {"approximated":0,"encoded":6,"residue":3},
+  "counts": {"approximated":0,"encoded":5,"residue":0},
   "entries": [
     {
       "element":"play/8",
@@ -40,44 +40,12 @@
       "mapping":"the initial state (`initially`), init evaluated",
       "note":"",
       "verdict":"encoded"
-    },
-    {
-      "element":"solution/8: a sentence that calls the function rem/2",
-      "in_program":"function_call_1",
-      "kind":"function_call",
-      "mapping":"rem/2 is defined with := in the program, and Logical English has no user-defined functions in expressions",
-      "note":"",
-      "verdict":"residue"
-    },
-    {
-      "element":"the function definition rem/2 (:=)",
-      "in_program":"function_definition_1",
-      "kind":"function_definition",
-      "mapping":"Logical English has no user-defined functions in expressions: the relations that call this function are residue too; restate it as a relation (`the F of X is Y if ...`) and call that",
-      "note":"",
-      "verdict":"residue"
-    },
-    {
-      "element":"the function definition quo/2 (:=)",
-      "in_program":"function_definition_2",
-      "kind":"function_definition",
-      "mapping":"Logical English has no user-defined functions in expressions: the relations that call this function are residue too; restate it as a relation (`the F of X is Y if ...`) and call that",
-      "note":"",
-      "verdict":"residue"
-    },
-    {
-      "element":"digit/1",
-      "in_program":"",
-      "kind":"facts",
-      "mapping":"facts only the game declarations read (base, action, init, a legal move that is always legal): LPS states those as templates, the initial state and no constraint, so the facts are not written",
-      "note":"",
-      "verdict":"encoded"
     }
   ],
   "fidelity":null,
   "meta": {
     "artifacts": ["sophia.hrf" ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "program":"sophia",
     "source":"an Epilog game (Stanford Epilog, Games page)",
     "translator":"LE2 migration/epilog (epilog_twin.pl)"
