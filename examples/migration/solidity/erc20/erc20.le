@@ -82,17 +82,13 @@ it must not be true that
 % reverts: ERC20InvalidReceiver
 it must not be true that
     a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a second amount
-    and the second amount is different from the unlimited allowance
     and the recipient is equal to the zero address.
 
 % reverts: ERC20InsufficientBalance
 it must not be true that
     a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a second amount
-    and the balance of the owner is a third amount
-    and the second amount is different from the unlimited allowance
-    and the third amount < the amount.
+    and the balance of the owner is a second amount
+    and the second amount < the amount.
 
 % reverts: ERC20InvalidSender
 it must not be true that
@@ -100,21 +96,6 @@ it must not be true that
     and the allowance of the owner for the spender is a second amount
     and the second amount is equal to the unlimited allowance
     and the owner is equal to the zero address.
-
-% reverts: ERC20InvalidReceiver
-it must not be true that
-    a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a second amount
-    and the second amount is equal to the unlimited allowance
-    and the recipient is equal to the zero address.
-
-% reverts: ERC20InsufficientBalance
-it must not be true that
-    a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a second amount
-    and the balance of the owner is a third amount
-    and the second amount is equal to the unlimited allowance
-    and the third amount < the amount.
 
 when a spender moves an amount from an owner to a recipient
     and the allowance of the owner for the spender is a second amount

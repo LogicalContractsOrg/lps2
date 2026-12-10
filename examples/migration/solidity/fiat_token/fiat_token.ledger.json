@@ -356,7 +356,7 @@
       "Circle stablecoin-evm contracts/v1 (FiatTokenV1, Ownable, Pausable, Blacklistable), transcribed to Solidity 0.8 in contracts/FiatTokenSubset.sol",
       "contracts/FiatTokenSubset.sol"
     ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "licence":"Apache-2.0 (Circle stablecoin-evm)",
     "program":"fiat_token",
     "source":"Solidity",

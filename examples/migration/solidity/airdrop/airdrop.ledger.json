@@ -67,7 +67,7 @@
       "contracts/Airdrop.sol: batch calls, the loops over arrays of Phase 1e (d)",
       "contracts/Airdrop.sol"
     ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "licence":"MIT",
     "program":"airdrop",
     "source":"Solidity",

@@ -2,7 +2,7 @@
 
 Source: Solidity — OpenZeppelin Contracts 5.0.2, utils/Pausable.sol with access/Ownable.sol, contracts/RefPausable.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-09
+Date: 2026-12-10
 Source licence: MIT (OpenZeppelin Contracts)
 
 ## Summary

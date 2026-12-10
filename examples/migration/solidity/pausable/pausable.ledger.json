@@ -129,7 +129,7 @@
       "OpenZeppelin Contracts 5.0.2, utils/Pausable.sol with access/Ownable.sol",
       "contracts/RefPausable.sol"
     ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"pausable",
     "source":"Solidity",

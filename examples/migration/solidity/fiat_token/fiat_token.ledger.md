@@ -2,7 +2,7 @@
 
 Source: Solidity — Circle stablecoin-evm contracts/v1 (FiatTokenV1, Ownable, Pausable, Blacklistable), transcribed to Solidity 0.8 in contracts/FiatTokenSubset.sol, contracts/FiatTokenSubset.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-09
+Date: 2026-12-10
 Source licence: Apache-2.0 (Circle stablecoin-evm)
 
 ## Summary

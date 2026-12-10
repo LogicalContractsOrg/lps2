@@ -331,7 +331,7 @@
       "an OpenZeppelin Wizard token: ERC20 + Ownable + Pausable (OpenZeppelin Contracts 5.0.2)",
       "contracts/MyToken.sol"
     ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"mytoken",
     "source":"Solidity",

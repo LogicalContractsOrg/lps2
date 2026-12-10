@@ -54,7 +54,7 @@
       "contracts/Vault.sol: a collateral vault reading a price feed (the worked example of the Solidity guide)",
       "contracts/Vault.sol"
     ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "licence":"MIT",
     "program":"vault",
     "source":"Solidity",

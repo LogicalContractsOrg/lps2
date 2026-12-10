@@ -68,16 +68,7 @@ it must not be true that
 % reverts: EnforcedPause
 it must not be true that
     a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a second amount
-    and the token is paused
-    and the second amount is different from the unlimited allowance.
-
-% reverts: EnforcedPause
-it must not be true that
-    a spender moves an amount from an owner to a recipient
-    and the allowance of the owner for the spender is a second amount
-    and the token is paused
-    and the second amount is equal to the unlimited allowance.
+    and the token is paused.
 
 % The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks

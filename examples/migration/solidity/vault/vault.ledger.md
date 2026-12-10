@@ -2,7 +2,7 @@
 
 Source: Solidity — contracts/Vault.sol: a collateral vault reading a price feed (the worked example of the Solidity guide), contracts/Vault.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-09
+Date: 2026-12-10
 Source licence: MIT
 
 ## Summary

@@ -201,7 +201,7 @@
   },
   "meta": {
     "artifacts": ["OpenZeppelin Contracts 5.0.2, token/ERC20/ERC20.sol", "contracts/RefERC20.sol" ],
-    "date":"2026-12-09",
+    "date":"2026-12-10",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"erc20",
     "source":"Solidity",

@@ -318,8 +318,13 @@ then the balance of the sender that is a second amount becomes second amount - a
 ```
 
 A branch multiplies the paths: `transferFrom` with an allowance of
-`type(uint256).max` skips the allowance update, so its twin has one set of
-constraints for an unlimited allowance and one for any other.
+`type(uint256).max` skips the allowance update. Its laws come in two sets,
+one for an unlimited allowance and one for any other. Its constraints do
+not, where the branch does not matter: two constraints for the same revert,
+one in each branch, are one constraint without the branch, if every failed
+check on the way in the other branch is itself a revert (`it must not be
+true that a spender moves an amount from an owner to a recipient and the
+recipient is equal to the zero address`).
 
 ### Mappings, defaults, and writes in one call
 
@@ -583,7 +588,7 @@ deployment gas; and for each call the execution gas (after the refund), the
 intrinsic gas with the calldata (21,000 plus EIP-2028's 4 or 16 gas a byte), and
 whether it reverted. This is the scenario of the ERC-20 twin:
 
-<!-- from: examples/migration/solidity/erc20/erc20.le lines 142-150 -->
+<!-- from: examples/migration/solidity/erc20/erc20.le lines 123-131 -->
 ```
 scenario one is:
     alice transfers 300 to bob from 1 to 2.
