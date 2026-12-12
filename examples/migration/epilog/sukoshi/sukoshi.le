@@ -23,7 +23,7 @@ the actions are:
     the move mark with *an index*, *a second index* and *a third index* is made; known as mark.
 
 the fluents are:
-    *an index* cell *a second index* with *a filler*; known as cell.
+    the cell *an index* by *a second index* holds *a filler*; known as cell.
     control *a thing*; known as control.
     *a thing* is the col of *an index*; known as col.
     the move mark with *an index*, *a second index* and *a third index* is legal; known as legal_mark.
@@ -51,34 +51,34 @@ b is a filler.
 3 is an index.
 
 the move mark with an index, a second index and a third index is legal at a time if
-    the index cell the second index with b at the time
+    the cell the index by the second index holds b at the time
     and the third index is an index
     and it is not the case that the index is the row of the third index at the time
     and it is not the case that the second index is the col of the third index at the time.
 
 a thing is the row of an index at a time if
-    the thing cell 1 with the index at the time.
+    the cell the thing by 1 holds the index at the time.
 
 a thing is the row of an index at a time if
-    the thing cell 2 with the index at the time.
+    the cell the thing by 2 holds the index at the time.
 
 a thing is the row of an index at a time if
-    the thing cell 3 with the index at the time.
+    the cell the thing by 3 holds the index at the time.
 
 a thing is the col of an index at a time if
-    1 cell the thing with the index at the time.
+    the cell 1 by the thing holds the index at the time.
 
 a thing is the col of an index at a time if
-    2 cell the thing with the index at the time.
+    the cell 2 by the thing holds the index at the time.
 
 a thing is the col of an index at a time if
-    3 cell the thing with the index at the time.
+    the cell 3 by the thing holds the index at the time.
 
 the goal of robot is 100 at a time if
     it is not the case that open at the time.
 
 open at a time if
-    an index cell a second index with b at the time.
+    the cell an index by a second index holds b at the time.
 
 the game is terminal at a time if
     it is not the case that playable at the time.
@@ -87,22 +87,22 @@ playable at a time if
     the move mark with an index, a second index and a third index is legal at the time.
 
 when the move mark with an index, a second index and a third index is made
-then the index cell the second index with the third index
-    and it is not the case that the index cell the second index with b.
+then the cell the index by the second index holds the third index
+    and it is not the case that the cell the index by the second index holds b.
 
 it must not be true that
     the move mark with an index, a second index and a third index is made
     and it is not the case that the move mark with the index, the second index and the third index is legal.
 
-initially 1 cell 1 with b
-    and 1 cell 2 with 1
-    and 1 cell 3 with b
-    and 2 cell 1 with 2
-    and 2 cell 2 with b
-    and 2 cell 3 with b
-    and 3 cell 1 with b
-    and 3 cell 2 with b
-    and 3 cell 3 with b
+initially the cell 1 by 1 holds b
+    and the cell 1 by 2 holds 1
+    and the cell 1 by 3 holds b
+    and the cell 2 by 1 holds 2
+    and the cell 2 by 2 holds b
+    and the cell 2 by 3 holds b
+    and the cell 3 by 1 holds b
+    and the cell 3 by 2 holds b
+    and the cell 3 by 3 holds b
     and control robot.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):

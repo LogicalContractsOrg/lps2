@@ -25,7 +25,7 @@ the actions are:
 
 the fluents are:
     *a quadrant* cellholds *an index* with *a second index* with *a role*; known as cellholds.
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *a thing* is a phase; known as phase.
     *a quadrant* cellmarked *an index* with *a second index*; known as cellmarked.
     *a player* is a col; known as col.
@@ -272,7 +272,7 @@ a quadrant cellmarked an index with a second index at a time if
     the quadrant cellholds the index with the second index with a role at the time.
 
 when the move place with a quadrant, an index and a second index is made
-    and a role is a control
+    and a role has the move
 then the quadrant cellholds the index with the second index with the role.
 
 when the move place with a quadrant, an index and a second index is made
@@ -290,14 +290,14 @@ then place is a phase
     and it is not the case that rotate is a phase.
 
 when the move rotate with a quadrant and a direction is made
-    and red is a control
-then black is a control
-    and it is not the case that red is a control.
+    and red has the move
+then black has the move
+    and it is not the case that red has the move.
 
 when the move rotate with a quadrant and a direction is made
-    and black is a control
-then red is a control
-    and it is not the case that black is a control.
+    and black has the move
+then red has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move place with a quadrant, an index and a second index is made
@@ -308,7 +308,7 @@ it must not be true that
     and it is not the case that the move rotate with the quadrant and the direction is legal.
 
 initially place is a phase
-    and red is a control.
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

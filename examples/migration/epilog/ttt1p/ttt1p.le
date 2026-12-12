@@ -23,8 +23,8 @@ the actions are:
     the move mark with *an index* and *a second index* is made; known as mark.
 
 the fluents are:
-    *an index* cell *a second index* with *a thing*; known as cell.
-    *a thing* is a control; known as control.
+    the cell *an index* by *a second index* holds *a thing*; known as cell.
+    *a thing* has the move; known as control.
     *a thing* is a phase; known as phase.
     *a thing* is the col of *a second thing*; known as col.
     *a thing* is a diag; known as diag.
@@ -40,7 +40,7 @@ the knowledge base ttt1p includes:
 the text of the game is at "sources/ttt1p.hrf".
 
 the move mark with an index and a second index is legal at a time if
-    the index cell the second index with b at the time.
+    the cell the index by the second index holds b at the time.
 
 the goal of robot is 100 at a time if
     it is not the case that x is a line at the time
@@ -59,24 +59,24 @@ the goal of robot is 0 at a time if
     and o is a line at the time.
 
 a thing is the row of a second thing at a time if
-    the thing cell 1 with the second thing at the time
-    and the thing cell 2 with the second thing at the time
-    and the thing cell 3 with the second thing at the time.
+    the cell the thing by 1 holds the second thing at the time
+    and the cell the thing by 2 holds the second thing at the time
+    and the cell the thing by 3 holds the second thing at the time.
 
 a thing is the col of a second thing at a time if
-    1 cell the thing with the second thing at the time
-    and 2 cell the thing with the second thing at the time
-    and 3 cell the thing with the second thing at the time.
+    the cell 1 by the thing holds the second thing at the time
+    and the cell 2 by the thing holds the second thing at the time
+    and the cell 3 by the thing holds the second thing at the time.
 
 a thing is a diag at a time if
-    1 cell 1 with the thing at the time
-    and 2 cell 2 with the thing at the time
-    and 3 cell 3 with the thing at the time.
+    the cell 1 by 1 holds the thing at the time
+    and the cell 2 by 2 holds the thing at the time
+    and the cell 3 by 3 holds the thing at the time.
 
 a thing is a diag at a time if
-    1 cell 3 with the thing at the time
-    and 2 cell 2 with the thing at the time
-    and 3 cell 1 with the thing at the time.
+    the cell 1 by 3 holds the thing at the time
+    and the cell 2 by 2 holds the thing at the time
+    and the cell 3 by 1 holds the thing at the time.
 
 a thing is a line at a time if
     a second thing is the row of the thing at the time.
@@ -91,12 +91,12 @@ the game is terminal at a time if
     it is not the case that open at the time.
 
 open at a time if
-    an index cell a second index with b at the time.
+    the cell an index by a second index holds b at the time.
 
 when the move mark with an index and a second index is made
     and a thing is a phase
-then the index cell the second index with the thing
-    and it is not the case that the index cell the second index with b.
+then the cell the index by the second index holds the thing
+    and it is not the case that the cell the index by the second index holds b.
 
 when the move mark with an index and a second index is made
     and x is a phase
@@ -112,17 +112,17 @@ it must not be true that
     the move mark with an index and a second index is made
     and it is not the case that the move mark with the index and the second index is legal.
 
-initially 1 cell 1 with b
-    and 1 cell 2 with b
-    and 1 cell 3 with b
-    and 2 cell 1 with b
-    and 2 cell 2 with b
-    and 2 cell 3 with b
-    and 3 cell 1 with b
-    and 3 cell 2 with b
-    and 3 cell 3 with b
+initially the cell 1 by 1 holds b
+    and the cell 1 by 2 holds b
+    and the cell 1 by 3 holds b
+    and the cell 2 by 1 holds b
+    and the cell 2 by 2 holds b
+    and the cell 2 by 3 holds b
+    and the cell 3 by 1 holds b
+    and the cell 3 by 2 holds b
+    and the cell 3 by 3 holds b
     and x is a phase
-    and robot is a control.
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(robot)

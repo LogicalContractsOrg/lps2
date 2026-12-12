@@ -25,11 +25,11 @@ the actions are:
     the move c is made; known as c.
 
 the fluents are:
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     p; known as p.
     q; known as q.
     r; known as r.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the game is terminal; known as terminal.
 
@@ -93,7 +93,7 @@ the game is terminal at a time if
     and r at the time.
 
 the game is terminal at a time if
-    7 is a step at the time.
+    the game is at step 7 at the time.
 
 when the move a is made
     and it is not the case that p
@@ -104,10 +104,10 @@ when the move a is made
 then it is not the case that p.
 
 when the move a is made
-    and a thing is a step
+    and the game is at step a thing
     and the successor of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move b is made
     and q
@@ -126,10 +126,10 @@ when the move b is made
 then it is not the case that q.
 
 when the move b is made
-    and a thing is a step
+    and the game is at step a thing
     and the successor of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move c is made
     and q
@@ -148,13 +148,13 @@ when the move c is made
 then it is not the case that q.
 
 when the move c is made
-    and a thing is a step
+    and the game is at step a thing
     and the successor of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
-initially 1 is a step
-    and robot is a control.
+initially the game is at step 1
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - q

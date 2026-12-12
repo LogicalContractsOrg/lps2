@@ -24,11 +24,11 @@ the actions are:
     the move update with *a thing* is made; known as update.
 
 the fluents are:
-    *a row* cell *a col* with *a role*; known as cell.
+    the cell *a row* by *a col* holds *a role*; known as cell.
     *a thing* connected *a row* with *a col*; known as connected.
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *a thing* is the owner of *a role*; known as owner.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     blackpath; known as blackpath.
     the move place with *a row* and *a col* is legal; known as legal_place.
     redpath; known as redpath.
@@ -194,8 +194,8 @@ the succ of 81 is 82.
 the move place with a row and a col is legal at a time if
     the row is a row
     and the col is a col
-    and it is not the case that the row cell the col with red at the time
-    and it is not the case that the row cell the col with black at the time.
+    and it is not the case that the cell the row by the col holds red at the time
+    and it is not the case that the cell the row by the col holds black at the time.
 
 the goal of red is 100 at a time if
     redpath at the time.
@@ -226,16 +226,16 @@ blackpath at a time if
     and the thing is the owner of black at the time.
 
 when the move place with a row and a col is made
-    and a role is a control
-    and a thing is a step
-then the row cell the col with the role
+    and a role has the move
+    and the game is at step a thing
+then the cell the row by the col holds the role
     and the thing is the owner of the role
     and the thing connected the row with the col.
 
 when the move place with a row and a col is made
     and a thing connected a second row with a second col
-    and a second thing is a step
-    and a role is a control
+    and the game is at step a second thing
+    and a role has the move
     and the row adjacent the col with a third row with a third col
     and the thing connected the third row with the third col
     and the thing is the owner of the role
@@ -243,24 +243,24 @@ then the second thing connected the second row with the second col
     and it is not the case that the thing connected the second row with the second col.
 
 when the move place with a row and a col is made
-    and a thing is a step
+    and the game is at step a thing
     and the succ of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move place with a row and a col is made
-    and red is a control
-then black is a control
-    and it is not the case that red is a control.
+    and red has the move
+then black has the move
+    and it is not the case that red has the move.
 
 when the move place with a row and a col is made
-    and black is a control
-then red is a control
-    and it is not the case that black is a control.
+    and black has the move
+then red has the move
+    and it is not the case that black has the move.
 
 when the move update with a thing is made
     and the thing connected a row with a col
-    and a second thing is a step
+    and the game is at step a second thing
 then the second thing connected the row with the col
     and it is not the case that the thing connected the row with the col.
 
@@ -268,8 +268,8 @@ it must not be true that
     the move place with a row and a col is made
     and it is not the case that the move place with the row and the col is legal.
 
-initially 1 is a step
-    and red is a control.
+initially the game is at step 1
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

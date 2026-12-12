@@ -23,7 +23,7 @@ the actions are:
     the move move with *an index* and *a second index* is made; known as move.
 
 the fluents are:
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *an index* isplayer *a second index* with *a role*; known as isplayer.
     *an index* is the leaf of *a second index*; known as leaf.
     the goal of *a role* is *a number*; known as goal.
@@ -65,7 +65,7 @@ hasmove if
     a thing is legal.
 
 the move move with an index and a second index is legal at a time if
-    a role is a control at the time
+    a role has the move at the time
     and a third index isplayer the second index with the role at the time
     and the close of the third index is the index
     and the index is the leaf of the second index at the time
@@ -73,7 +73,7 @@ the move move with an index and a second index is legal at a time if
     and it is not the case that the index isplayer the second index with the thing at the time.
 
 the move move with an index and a second index is legal at a time if
-    a role is a control at the time
+    a role has the move at the time
     and the index isplayer a third index with the role at the time
     and the close of the third index is the second index
     and the index is the leaf of the second index at the time
@@ -81,11 +81,11 @@ the move move with an index and a second index is legal at a time if
     and it is not the case that the index isplayer the second index with the thing at the time.
 
 the goal of red is 0 at a time if
-    red is a control at the time
+    red has the move at the time
     and it is not the case that hasmove.
 
 the goal of red is 100 at a time if
-    blue is a control at the time
+    blue has the move at the time
     and it is not the case that hasmove.
 
 the goal of a role is 50 at a time if
@@ -93,29 +93,29 @@ the goal of a role is 50 at a time if
     and red is a hasmove.
 
 the goal of blue is 0 at a time if
-    blue is a control at the time
+    blue has the move at the time
     and it is not the case that hasmove.
 
 the goal of blue is 100 at a time if
-    red is a control at the time
+    red has the move at the time
     and it is not the case that hasmove.
 
 when the move move with an index and a second index is made
-    and a role is a control
+    and a role has the move
     and a third index isplayer a fourth index with the role
 then the index isplayer the second index with the role
     and it is not the case that the index is the leaf of the second index
     and it is not the case that the third index isplayer the fourth index with the role.
 
 when the move move with an index and a second index is made
-    and red is a control
-then blue is a control
-    and it is not the case that red is a control.
+    and red has the move
+then blue has the move
+    and it is not the case that red has the move.
 
 when the move move with an index and a second index is made
-    and blue is a control
-then red is a control
-    and it is not the case that blue is a control.
+    and blue has the move
+then red has the move
+    and it is not the case that blue has the move.
 
 it must not be true that
     the move move with an index and a second index is made
@@ -170,7 +170,7 @@ initially 1 is the leaf of 2
     and 7 is the leaf of 6
     and 1 isplayer 1 with red
     and 7 isplayer 7 with blue
-    and red is a control.
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

@@ -24,10 +24,10 @@ the actions are:
     the move move with *a thing*, *a second thing*, *a third thing* and *a fourth thing* is made; known as move.
 
 the fluents are:
-    *an index* cell *a second index* with *a mark*; known as cell.
-    *a role* is a control; known as control.
+    the cell *an index* by *a second index* holds *a mark*; known as cell.
+    *a role* has the move; known as control.
     *a thing* is a score; known as score.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the game is terminal; known as terminal.
 
@@ -209,22 +209,22 @@ the game is terminal at a time if
     it is not the case that legalmove.
 
 the game is terminal at a time if
-    30 is a step at the time.
+    the game is at step 30 at the time.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and the thing cell the second thing with a mark
-then the thing cell the second thing with blank
-    and it is not the case that the thing cell the second thing with the mark.
+    and the cell the thing by the second thing holds a mark
+then the cell the thing by the second thing holds blank
+    and it is not the case that the cell the thing by the second thing holds the mark.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and the third thing cell the fourth thing with a mark
-then the third thing cell the fourth thing with blank
-    and it is not the case that the third thing cell the fourth thing with the mark.
+    and the cell the third thing by the fourth thing holds a mark
+then the cell the third thing by the fourth thing holds blank
+    and it is not the case that the cell the third thing by the fourth thing holds the mark.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and the thing cell the second thing with a mark
-then the fifth thing cell the sixth thing with the mark
-    and it is not the case that the fifth thing cell the sixth thing with blank.
+    and the cell the thing by the second thing holds a mark
+then the cell the fifth thing by the sixth thing holds the mark
+    and it is not the case that the cell the fifth thing by the sixth thing holds blank.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
     and a seventh thing is a score
@@ -233,43 +233,43 @@ then the eighth thing is a score
     and it is not the case that the seventh thing is a score.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and black is a control
-then red is a control
-    and it is not the case that black is a control.
+    and black has the move
+then red has the move
+    and it is not the case that black has the move.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and red is a control
-then black is a control
-    and it is not the case that red is a control.
+    and red has the move
+then black has the move
+    and it is not the case that red has the move.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and a seventh thing is a step
+    and the game is at step a seventh thing
     and the succ of the seventh thing is a eighth thing
-then the eighth thing is a step
-    and it is not the case that the seventh thing is a step.
+then the game is at step the eighth thing
+    and it is not the case that the game is at step the seventh thing.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
-    and the thing cell the second thing with a mark
-then the thing cell the second thing with blank
-    and the third thing cell the fourth thing with the mark
-    and it is not the case that the thing cell the second thing with the mark
-    and it is not the case that the third thing cell the fourth thing with blank.
+    and the cell the thing by the second thing holds a mark
+then the cell the thing by the second thing holds blank
+    and the cell the third thing by the fourth thing holds the mark
+    and it is not the case that the cell the thing by the second thing holds the mark
+    and it is not the case that the cell the third thing by the fourth thing holds blank.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
-    and black is a control
-then red is a control
-    and it is not the case that black is a control.
+    and black has the move
+then red has the move
+    and it is not the case that black has the move.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
-    and red is a control
-then black is a control
-    and it is not the case that red is a control.
+    and red has the move
+then black has the move
+    and it is not the case that red has the move.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
-    and a fifth thing is a step
+    and the game is at step a fifth thing
     and the succ of the fifth thing is a sixth thing
-then the sixth thing is a step
-    and it is not the case that the fifth thing is a step.
+then the game is at step the sixth thing
+    and it is not the case that the game is at step the fifth thing.
 
 % RESIDUE functional_term_1 BEGIN: a sentence with the functional term move(U,V,X,Y)
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
@@ -292,34 +292,34 @@ then the sixth thing is a step
 %   | goodmove(jump(U,V,W,X,Y,Z)) :- control(black) & cell(U,V,black) & triplet(U,V,W,X,Y,Z) & cell(W,X,red) & cell(Y,Z,blank)
 % RESIDUE functional_term_3 END
 
-initially 1 cell 1 with black
-    and 1 cell 2 with black
-    and 1 cell 3 with black
-    and 1 cell 4 with black
-    and 1 cell 5 with black
-    and 2 cell 1 with black
-    and 2 cell 2 with black
-    and 2 cell 3 with black
-    and 2 cell 4 with black
-    and 2 cell 5 with black
-    and 3 cell 1 with blank
-    and 3 cell 2 with blank
-    and 3 cell 3 with blank
-    and 3 cell 4 with blank
-    and 3 cell 5 with blank
-    and 4 cell 1 with red
-    and 4 cell 2 with red
-    and 4 cell 3 with red
-    and 4 cell 4 with red
-    and 4 cell 5 with red
-    and 5 cell 1 with red
-    and 5 cell 2 with red
-    and 5 cell 3 with red
-    and 5 cell 4 with red
-    and 5 cell 5 with red
+initially the cell 1 by 1 holds black
+    and the cell 1 by 2 holds black
+    and the cell 1 by 3 holds black
+    and the cell 1 by 4 holds black
+    and the cell 1 by 5 holds black
+    and the cell 2 by 1 holds black
+    and the cell 2 by 2 holds black
+    and the cell 2 by 3 holds black
+    and the cell 2 by 4 holds black
+    and the cell 2 by 5 holds black
+    and the cell 3 by 1 holds blank
+    and the cell 3 by 2 holds blank
+    and the cell 3 by 3 holds blank
+    and the cell 3 by 4 holds blank
+    and the cell 3 by 5 holds blank
+    and the cell 4 by 1 holds red
+    and the cell 4 by 2 holds red
+    and the cell 4 by 3 holds red
+    and the cell 4 by 4 holds red
+    and the cell 4 by 5 holds red
+    and the cell 5 by 1 holds red
+    and the cell 5 by 2 holds red
+    and the cell 5 by 3 holds red
+    and the cell 5 by 4 holds red
+    and the cell 5 by 5 holds red
     and 5 is a score
-    and red is a control
-    and 1 is a step.
+    and red has the move
+    and the game is at step 1.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

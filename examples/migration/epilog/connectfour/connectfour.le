@@ -23,8 +23,8 @@ the actions are:
     the move drop with *a column* is made; known as drop.
 
 the fluents are:
-    *a column* cell *a height* with *a role*; known as cell.
-    *a thing* is a control; known as control.
+    the cell *a column* by *a height* holds *a role*; known as cell.
+    *a thing* has the move; known as control.
     *a column* is the cellopen of *a height*; known as cellopen.
     *a player* is a line; known as line.
     *a thing* is a columnopen; known as columnopen.
@@ -113,8 +113,8 @@ the game is terminal at a time if
 a column is the cellopen of a height at a time if
     the column is a column
     and the height is a height
-    and it is not the case that the column cell the height with red at the time
-    and it is not the case that the column cell the height with black at the time.
+    and it is not the case that the cell the column by the height holds red at the time
+    and it is not the case that the cell the column by the height holds black at the time.
 
 a thing is a columnopen at a time if
     the thing is the cellopen of 6 at the time.
@@ -123,75 +123,75 @@ boardopen at a time if
     a thing is a columnopen at the time.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
+    the cell a column by a height holds the player at the time
     and the succ of the column is a thing
     and the succ of the thing is a second thing
     and the succ of the second thing is a third thing
-    and the thing cell the height with the player at the time
-    and the second thing cell the height with the player at the time
-    and the third thing cell the height with the player at the time.
+    and the cell the thing by the height holds the player at the time
+    and the cell the second thing by the height holds the player at the time
+    and the cell the third thing by the height holds the player at the time.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
+    the cell a column by a height holds the player at the time
     and the succ of the height is a thing
     and the succ of the thing is a second thing
     and the succ of the second thing is a third thing
-    and the column cell the thing with the player at the time
-    and the column cell the second thing with the player at the time
-    and the column cell the third thing with the player at the time.
+    and the cell the column by the thing holds the player at the time
+    and the cell the column by the second thing holds the player at the time
+    and the cell the column by the third thing holds the player at the time.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
+    the cell a column by a height holds the player at the time
     and the succ of the column is a thing
     and the succ of the thing is a second thing
     and the succ of the second thing is a third thing
     and the succ of the height is a fourth thing
     and the succ of the fourth thing is a fifth thing
     and the succ of the fifth thing is a sixth thing
-    and the thing cell the fourth thing with the player at the time
-    and the second thing cell the fifth thing with the player at the time
-    and the third thing cell the sixth thing with the player at the time.
+    and the cell the thing by the fourth thing holds the player at the time
+    and the cell the second thing by the fifth thing holds the player at the time
+    and the cell the third thing by the sixth thing holds the player at the time.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
+    the cell a column by a height holds the player at the time
     and the succ of the column is a thing
     and the succ of the thing is a second thing
     and the succ of the second thing is a third thing
     and the succ of a fourth thing is the height
     and the succ of a fifth thing is the fourth thing
     and the succ of a sixth thing is the fifth thing
-    and the thing cell the fourth thing with the player at the time
-    and the second thing cell the fifth thing with the player at the time
-    and the third thing cell the sixth thing with the player at the time.
+    and the cell the thing by the fourth thing holds the player at the time
+    and the cell the second thing by the fifth thing holds the player at the time
+    and the cell the third thing by the sixth thing holds the player at the time.
 
 when the move drop with a column is made
-    and a role is a control
-    and it is not the case that the column cell 1 with red
-    and it is not the case that the column cell 1 with black
-then the column cell 1 with the role.
+    and a role has the move
+    and it is not the case that the cell the column by 1 holds red
+    and it is not the case that the cell the column by 1 holds black
+then the cell the column by 1 holds the role.
 
 when the move drop with a column is made
-    and a role is a control
-    and the column cell a second height with a second role
+    and a role has the move
+    and the cell the column by a second height holds a second role
     and the succ of the second height is a height
     and the column is the cellopen of the height
-then the column cell the height with the role.
+then the cell the column by the height holds the role.
 
 when the move drop with a column is made
-    and red is a control
-then black is a control
-    and it is not the case that red is a control.
+    and red has the move
+then black has the move
+    and it is not the case that red has the move.
 
 when the move drop with a column is made
-    and black is a control
-then red is a control
-    and it is not the case that black is a control.
+    and black has the move
+then red has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move drop with a column is made
     and it is not the case that the move drop with the column is legal.
 
-initially red is a control.
+initially red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

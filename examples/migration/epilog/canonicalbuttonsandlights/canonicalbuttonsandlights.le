@@ -25,11 +25,11 @@ the actions are:
     the move c is made; known as c.
 
 the fluents are:
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     p; known as p.
     q; known as q.
     r; known as r.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the game is terminal; known as terminal.
 
@@ -83,7 +83,7 @@ the game is terminal at a time if
     and r at the time.
 
 the game is terminal at a time if
-    7 is a step at the time.
+    the game is at step 7 at the time.
 
 when the move a is made
     and it is not the case that p
@@ -94,34 +94,34 @@ when the move a is made
 then it is not the case that p.
 
 when the move a is made
-    and 1 is a step
-then 2 is a step
-    and it is not the case that 1 is a step.
+    and the game is at step 1
+then the game is at step 2
+    and it is not the case that the game is at step 1.
 
 when the move a is made
-    and 2 is a step
-then 3 is a step
-    and it is not the case that 2 is a step.
+    and the game is at step 2
+then the game is at step 3
+    and it is not the case that the game is at step 2.
 
 when the move a is made
-    and 3 is a step
-then 4 is a step
-    and it is not the case that 3 is a step.
+    and the game is at step 3
+then the game is at step 4
+    and it is not the case that the game is at step 3.
 
 when the move a is made
-    and 4 is a step
-then 5 is a step
-    and it is not the case that 4 is a step.
+    and the game is at step 4
+then the game is at step 5
+    and it is not the case that the game is at step 4.
 
 when the move a is made
-    and 5 is a step
-then 6 is a step
-    and it is not the case that 5 is a step.
+    and the game is at step 5
+then the game is at step 6
+    and it is not the case that the game is at step 5.
 
 when the move a is made
-    and 6 is a step
-then 7 is a step
-    and it is not the case that 6 is a step.
+    and the game is at step 6
+then the game is at step 7
+    and it is not the case that the game is at step 6.
 
 when the move b is made
     and q
@@ -140,34 +140,34 @@ when the move b is made
 then it is not the case that q.
 
 when the move b is made
-    and 1 is a step
-then 2 is a step
-    and it is not the case that 1 is a step.
+    and the game is at step 1
+then the game is at step 2
+    and it is not the case that the game is at step 1.
 
 when the move b is made
-    and 2 is a step
-then 3 is a step
-    and it is not the case that 2 is a step.
+    and the game is at step 2
+then the game is at step 3
+    and it is not the case that the game is at step 2.
 
 when the move b is made
-    and 3 is a step
-then 4 is a step
-    and it is not the case that 3 is a step.
+    and the game is at step 3
+then the game is at step 4
+    and it is not the case that the game is at step 3.
 
 when the move b is made
-    and 4 is a step
-then 5 is a step
-    and it is not the case that 4 is a step.
+    and the game is at step 4
+then the game is at step 5
+    and it is not the case that the game is at step 4.
 
 when the move b is made
-    and 5 is a step
-then 6 is a step
-    and it is not the case that 5 is a step.
+    and the game is at step 5
+then the game is at step 6
+    and it is not the case that the game is at step 5.
 
 when the move b is made
-    and 6 is a step
-then 7 is a step
-    and it is not the case that 6 is a step.
+    and the game is at step 6
+then the game is at step 7
+    and it is not the case that the game is at step 6.
 
 when the move c is made
     and q
@@ -186,37 +186,37 @@ when the move c is made
 then it is not the case that q.
 
 when the move c is made
-    and 1 is a step
-then 2 is a step
-    and it is not the case that 1 is a step.
+    and the game is at step 1
+then the game is at step 2
+    and it is not the case that the game is at step 1.
 
 when the move c is made
-    and 2 is a step
-then 3 is a step
-    and it is not the case that 2 is a step.
+    and the game is at step 2
+then the game is at step 3
+    and it is not the case that the game is at step 2.
 
 when the move c is made
-    and 3 is a step
-then 4 is a step
-    and it is not the case that 3 is a step.
+    and the game is at step 3
+then the game is at step 4
+    and it is not the case that the game is at step 3.
 
 when the move c is made
-    and 4 is a step
-then 5 is a step
-    and it is not the case that 4 is a step.
+    and the game is at step 4
+then the game is at step 5
+    and it is not the case that the game is at step 4.
 
 when the move c is made
-    and 5 is a step
-then 6 is a step
-    and it is not the case that 5 is a step.
+    and the game is at step 5
+then the game is at step 6
+    and it is not the case that the game is at step 5.
 
 when the move c is made
-    and 6 is a step
-then 7 is a step
-    and it is not the case that 6 is a step.
+    and the game is at step 6
+then the game is at step 7
+    and it is not the case that the game is at step 6.
 
-initially 1 is a step
-    and robot is a control.
+initially the game is at step 1
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - q

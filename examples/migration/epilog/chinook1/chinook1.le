@@ -25,10 +25,10 @@ the actions are:
     the move update with *a thing*, *a second thing*, *a third thing* and *a fourth thing* is made; known as update.
 
 the fluents are:
-    *a thing* cell *a second thing* with *a third thing*; known as cell.
-    *a role* is a control; known as control.
+    the cell *a thing* by *a second thing* holds *a third thing*; known as cell.
+    *a role* has the move; known as control.
     *a role* is the score of *a score*; known as score.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move jump with *a thing*, *a second thing*, *a third thing*, *a fourth thing*, *a fifth thing* and *a sixth thing* is legal; known as legal_jump.
     the move move with *a thing*, *a second thing*, *a third thing* and *a fourth thing* is legal; known as legal_move.
@@ -117,42 +117,42 @@ the succ of 19 is 20.
 the succ of 20 is 21.
 
 the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is legal at a time if
-    the thing cell the second thing with red at the time
+    the cell the thing by the second thing holds red at the time
     and the thing jumpable the second thing with the third thing with the fourth thing with the fifth thing with the sixth thing
-    and the third thing cell the fourth thing with red at the time
-    and the fifth thing cell the sixth thing with b at the time.
+    and the cell the third thing by the fourth thing holds red at the time
+    and the cell the fifth thing by the sixth thing holds b at the time.
 
 the move move with a thing, a second thing, a third thing and a fourth thing is legal at a time if
-    the thing cell the second thing with red at the time
+    the cell the thing by the second thing holds red at the time
     and the thing forward the second thing with the third thing with the fourth thing
-    and the third thing cell the fourth thing with b at the time.
+    and the cell the third thing by the fourth thing holds b at the time.
 
 the goal of red is a number at a time if
     red is the score of the number at the time.
 
 the game is terminal at a time if
-    21 is a step at the time.
+    the game is at step 21 at the time.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and a role is a control
-then the thing cell the second thing with b
-    and the fifth thing cell the sixth thing with the role
-    and it is not the case that the thing cell the second thing with the role
-    and it is not the case that the fifth thing cell the sixth thing with b.
+    and a role has the move
+then the cell the thing by the second thing holds b
+    and the cell the fifth thing by the sixth thing holds the role
+    and it is not the case that the cell the thing by the second thing holds the role
+    and it is not the case that the cell the fifth thing by the sixth thing holds b.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
-    and a seventh thing is a step
+    and the game is at step a seventh thing
     and the succ of the seventh thing is a eighth thing
-    and a role is a control
-then the eighth thing is a step
-    and it is not the case that the seventh thing is a step.
+    and a role has the move
+then the game is at step the eighth thing
+    and it is not the case that the game is at step the seventh thing.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
     and it is not the case that the home of the thing is the second thing
     and the home of the fifth thing is the sixth thing
     and a role is the score of a score
     and the score scoreplus a seventh thing
-    and a second role is a control
+    and a second role has the move
 then the role is the score of the seventh thing
     and it is not the case that the role is the score of the score.
 
@@ -161,30 +161,30 @@ when the move jump with a thing, a second thing, a third thing, a fourth thing, 
     and it is not the case that the home of the fifth thing is the sixth thing
     and a role is the score of a score
     and a seventh thing scoreplus the score
-    and a second role is a control
+    and a second role has the move
 then the role is the score of the seventh thing
     and it is not the case that the role is the score of the score.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
-    and a role is a control
-then the thing cell the second thing with b
-    and the third thing cell the fourth thing with the role
-    and it is not the case that the thing cell the second thing with the role
-    and it is not the case that the third thing cell the fourth thing with b.
+    and a role has the move
+then the cell the thing by the second thing holds b
+    and the cell the third thing by the fourth thing holds the role
+    and it is not the case that the cell the thing by the second thing holds the role
+    and it is not the case that the cell the third thing by the fourth thing holds b.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
-    and a fifth thing is a step
+    and the game is at step a fifth thing
     and the succ of the fifth thing is a sixth thing
-    and a role is a control
-then the sixth thing is a step
-    and it is not the case that the fifth thing is a step.
+    and a role has the move
+then the game is at step the sixth thing
+    and it is not the case that the game is at step the fifth thing.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
     and it is not the case that the home of the thing is the second thing
     and the home of the third thing is the fourth thing
     and a role is the score of a score
     and the score scoreplus a fifth thing
-    and a second role is a control
+    and a second role has the move
 then the role is the score of the fifth thing
     and it is not the case that the role is the score of the score.
 
@@ -193,7 +193,7 @@ when the move move with a thing, a second thing, a third thing and a fourth thin
     and it is not the case that the home of the third thing is the fourth thing
     and a role is the score of a score
     and a fifth thing scoreplus the score
-    and a second role is a control
+    and a second role has the move
 then the role is the score of the fifth thing
     and it is not the case that the role is the score of the score.
 
@@ -221,25 +221,25 @@ it must not be true that
     the move move with a thing, a second thing, a third thing and a fourth thing is made
     and it is not the case that the move move with the thing, the second thing, the third thing and the fourth thing is legal.
 
-initially "a" cell 1 with red
-    and "a" cell 3 with red
-    and "a" cell 5 with b
-    and "a" cell 7 with b
-    and b cell 2 with red
-    and b cell 4 with b
-    and b cell 6 with b
-    and b cell 8 with b
-    and c cell 1 with red
-    and c cell 3 with red
-    and c cell 5 with b
-    and c cell 7 with b
-    and d cell 2 with red
-    and d cell 4 with b
-    and d cell 6 with b
-    and d cell 8 with b
+initially the cell "a" by 1 holds red
+    and the cell "a" by 3 holds red
+    and the cell "a" by 5 holds b
+    and the cell "a" by 7 holds b
+    and the cell b by 2 holds red
+    and the cell b by 4 holds b
+    and the cell b by 6 holds b
+    and the cell b by 8 holds b
+    and the cell c by 1 holds red
+    and the cell c by 3 holds red
+    and the cell c by 5 holds b
+    and the cell c by 7 holds b
+    and the cell d by 2 holds red
+    and the cell d by 4 holds b
+    and the cell d by 6 holds b
+    and the cell d by 8 holds b
     and red is the score of 0
-    and red is a control
-    and 1 is a step.
+    and red has the move
+    and the game is at step 1.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

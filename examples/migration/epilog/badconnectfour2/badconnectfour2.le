@@ -23,8 +23,8 @@ the actions are:
     the move drop with *a column* is made; known as drop.
 
 the fluents are:
-    *a column* cell *a height* with *a role*; known as cell.
-    *a thing* is a control; known as control.
+    the cell *a column* by *a height* holds *a role*; known as cell.
+    *a thing* has the move; known as control.
     *a column* is the cellopen of *a height*; known as cellopen.
     *a player* is a line; known as line.
     *a thing* is a columnopen; known as columnopen.
@@ -113,8 +113,8 @@ the game is terminal at a time if
 a column is the cellopen of a height at a time if
     the column is a column
     and the height is a height
-    and it is not the case that the column cell the height with red at the time
-    and it is not the case that the column cell the height with black at the time.
+    and it is not the case that the cell the column by the height holds red at the time
+    and it is not the case that the cell the column by the height holds black at the time.
 
 a thing is a columnopen at a time if
     the thing is the cellopen of 6 at the time.
@@ -123,28 +123,28 @@ boardopen at a time if
     a thing is a columnopen at the time.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
-    and a second column cell the height with the player at the time
-    and a third column cell the height with the player at the time
-    and a fourth column cell the height with the player at the time
+    the cell a column by a height holds the player at the time
+    and the cell a second column by the height holds the player at the time
+    and the cell a third column by the height holds the player at the time
+    and the cell a fourth column by the height holds the player at the time
     and the succ of the column is the second column
     and the succ of the second column is the third column
     and the succ of the third column is the fourth column.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
-    and the column cell a second height with the player at the time
-    and the column cell a third height with the player at the time
-    and the column cell a fourth height with the player at the time
+    the cell a column by a height holds the player at the time
+    and the cell the column by a second height holds the player at the time
+    and the cell the column by a third height holds the player at the time
+    and the cell the column by a fourth height holds the player at the time
     and the succ of the height is the second height
     and the succ of the second height is the third height
     and the succ of the third height is the fourth height.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
-    and a second column cell a second height with the player at the time
-    and a third column cell a third height with the player at the time
-    and a fourth column cell a fourth height with the player at the time
+    the cell a column by a height holds the player at the time
+    and the cell a second column by a second height holds the player at the time
+    and the cell a third column by a third height holds the player at the time
+    and the cell a fourth column by a fourth height holds the player at the time
     and the succ of the column is the second column
     and the succ of the second column is the third column
     and the succ of the third column is the fourth column
@@ -153,10 +153,10 @@ a player is a line at a time if
     and the succ of the third height is the fourth height.
 
 a player is a line at a time if
-    a column cell a height with the player at the time
-    and a second column cell a second height with the player at the time
-    and a third column cell a third height with the player at the time
-    and a fourth column cell a fourth height with the player at the time
+    the cell a column by a height holds the player at the time
+    and the cell a second column by a second height holds the player at the time
+    and the cell a third column by a third height holds the player at the time
+    and the cell a fourth column by a fourth height holds the player at the time
     and the succ of the column is the second column
     and the succ of the second column is the third column
     and the succ of the third column is the fourth column
@@ -165,33 +165,33 @@ a player is a line at a time if
     and the succ of the fourth height is the third height.
 
 when the move drop with a column is made
-    and a role is a control
-    and it is not the case that the column cell 1 with red
-    and it is not the case that the column cell 1 with black
-then the column cell 1 with the role.
+    and a role has the move
+    and it is not the case that the cell the column by 1 holds red
+    and it is not the case that the cell the column by 1 holds black
+then the cell the column by 1 holds the role.
 
 when the move drop with a column is made
-    and a role is a control
-    and the column cell a second height with a second role
+    and a role has the move
+    and the cell the column by a second height holds a second role
     and the succ of the second height is a height
     and the column is the cellopen of the height
-then the column cell the height with the role.
+then the cell the column by the height holds the role.
 
 when the move drop with a column is made
-    and red is a control
-then black is a control
-    and it is not the case that red is a control.
+    and red has the move
+then black has the move
+    and it is not the case that red has the move.
 
 when the move drop with a column is made
-    and black is a control
-then red is a control
-    and it is not the case that black is a control.
+    and black has the move
+then red has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move drop with a column is made
     and it is not the case that the move drop with the column is legal.
 
-initially red is a control.
+initially red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

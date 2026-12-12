@@ -23,9 +23,9 @@ the actions are:
     the move place with *a file* and *a rank* is made; known as place.
 
 the fluents are:
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a file* is the filled of *a rank*; known as filled.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     *a file* is the cellempty of *a rank*; known as cellempty.
     the goal of *a role* is *a number*; known as goal.
     the move place with *a file* and *a rank* is legal; known as legal_place.
@@ -122,52 +122,52 @@ the pp of 5 is 6.
 the pp of 6 is 7.
 
 the move place with "a" and a rank is legal at a time if
-    1 is a step at the time
+    the game is at step 1 at the time
     and the rank is a rank.
 
 the move place with b and a rank is legal at a time if
-    2 is a step at the time
+    the game is at step 2 at the time
     and the rank is a rank.
 
 the move place with c and a rank is legal at a time if
-    3 is a step at the time
+    the game is at step 3 at the time
     and the rank is a rank.
 
 the move place with d and a rank is legal at a time if
-    4 is a step at the time
+    the game is at step 4 at the time
     and the rank is a rank.
 
 the move place with e and a rank is legal at a time if
-    5 is a step at the time
+    the game is at step 5 at the time
     and the rank is a rank.
 
 the move place with f and a rank is legal at a time if
-    6 is a step at the time
+    the game is at step 6 at the time
     and the rank is a rank.
 
 the goal of white is 0 at a time if
-    1 is a step at the time.
+    the game is at step 1 at the time.
 
 the goal of white is 10 at a time if
-    2 is a step at the time
+    the game is at step 2 at the time
     and "a" is the filled of a rank at the time
     and the rank solution a second rank with a third rank with a fourth rank with a fifth rank with a sixth rank at the time.
 
 the goal of white is 20 at a time if
-    3 is a step at the time
+    the game is at step 3 at the time
     and "a" is the filled of a rank at the time
     and b is the filled of a second rank at the time
     and the rank solution the second rank with a third rank with a fourth rank with a fifth rank with a sixth rank at the time.
 
 the goal of white is 40 at a time if
-    4 is a step at the time
+    the game is at step 4 at the time
     and "a" is the filled of a rank at the time
     and b is the filled of a second rank at the time
     and c is the filled of a third rank at the time
     and the rank solution the second rank with the third rank with a fourth rank with a fifth rank with a sixth rank at the time.
 
 the goal of white is 60 at a time if
-    5 is a step at the time
+    the game is at step 5 at the time
     and "a" is the filled of a rank at the time
     and b is the filled of a second rank at the time
     and c is the filled of a third rank at the time
@@ -175,7 +175,7 @@ the goal of white is 60 at a time if
     and the rank solution the second rank with the third rank with the fourth rank with a fifth rank with a sixth rank at the time.
 
 the goal of white is 80 at a time if
-    6 is a step at the time
+    the game is at step 6 at the time
     and "a" is the filled of a rank at the time
     and b is the filled of a second rank at the time
     and c is the filled of a third rank at the time
@@ -184,7 +184,7 @@ the goal of white is 80 at a time if
     and the rank solution the second rank with the third rank with the fourth rank with the fifth rank with a sixth rank at the time.
 
 the goal of white is 100 at a time if
-    7 is a step at the time
+    the game is at step 7 at the time
     and "a" is the filled of a rank at the time
     and b is the filled of a second rank at the time
     and c is the filled of a third rank at the time
@@ -194,7 +194,7 @@ the goal of white is 100 at a time if
     and the rank solution the second rank with the third rank with the fourth rank with the fifth rank with the sixth rank at the time.
 
 the game is terminal at a time if
-    7 is a step at the time.
+    the game is at step 7 at the time.
 
 a rank solution a second rank with a third rank with a fourth rank with a fifth rank with a sixth rank at a time if
     the rank is a rank
@@ -296,17 +296,17 @@ when the move place with a file and a rank is made
 then the file is the filled of the rank.
 
 when the move place with a file and a rank is made
-    and a thing is a step
+    and the game is at step a thing
     and the pp of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 it must not be true that
     the move place with a file and a rank is made
     and it is not the case that the move place with the file and the rank is legal.
 
-initially white is a control
-    and 1 is a step.
+initially white has the move
+    and the game is at step 1.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(white)

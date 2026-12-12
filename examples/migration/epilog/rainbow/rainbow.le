@@ -24,7 +24,7 @@ the actions are:
 
 the fluents are:
     *a region* is the color of *a hue*; known as color.
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a region* is colored; known as colored.
     the goal of *a role* is *a number*; known as goal.
     the game is terminal; known as terminal.
@@ -95,7 +95,7 @@ it must not be true that
     the move mark with a region and a hue is made
     and it is not the case that the move mark with the region and the hue is legal.
 
-initially robot is a control.
+initially robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(robot)

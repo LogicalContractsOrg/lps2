@@ -23,8 +23,8 @@ the actions are:
     the move move with *a file*, *a rank*, *a thing* and *a second thing* is made; known as move.
 
 the fluents are:
-    *a file* cell *a rank* with *a role*; known as cell.
-    *a role* is a control; known as control.
+    the cell *a file* by *a rank* holds *a role*; known as cell.
+    *a role* has the move; known as control.
     *a role* is the score of *a thing*; known as score.
     blackwin; known as blackwin.
     the goal of *a role* is *a number*; known as goal.
@@ -112,16 +112,16 @@ the incr of 80 is 90.
 the incr of 90 is 100.
 
 the move move with a file, a rank, a thing and a second thing is legal at a time if
-    white is a control at the time
-    and the file cell the rank with white at the time
+    white has the move at the time
+    and the cell the file by the rank holds white at the time
     and the file whitemove the rank with the thing with the second thing
-    and it is not the case that the thing cell the second thing with white at the time.
+    and it is not the case that the cell the thing by the second thing holds white at the time.
 
 the move move with a file, a rank, a thing and a second thing is legal at a time if
-    black is a control at the time
-    and the file cell the rank with black at the time
+    black has the move at the time
+    and the cell the file by the rank holds black at the time
     and the file blackmove the rank with the thing with the second thing
-    and it is not the case that the thing cell the second thing with black at the time.
+    and it is not the case that the cell the thing by the second thing holds black at the time.
 
 the goal of a role is a number at a time if
     the role is the score of the number at the time.
@@ -133,74 +133,74 @@ the game is terminal at a time if
     blackwin at the time.
 
 whitewin at a time if
-    a file cell 6 with white at the time.
+    the cell a file by 6 holds white at the time.
 
 whitewin at a time if
     it is not the case that black is a hasanypiece at the time.
 
 blackwin at a time if
-    a file cell 1 with black at the time.
+    the cell a file by 1 holds black at the time.
 
 blackwin at a time if
     it is not the case that white is a hasanypiece at the time.
 
 a role is a hasanypiece at a time if
-    a file cell a rank with the role at the time.
+    the cell a file by a rank holds the role at the time.
 
 when the move move with a file, a rank, a thing and a second thing is made
-    and a role is a control
-then the thing cell the second thing with the role
-    and it is not the case that the file cell the rank with the role.
+    and a role has the move
+then the cell the thing by the second thing holds the role
+    and it is not the case that the cell the file by the rank holds the role.
 
 when the move move with a file, a rank, a thing and a second thing is made
-    and the thing cell the second thing with a role
-then it is not the case that the thing cell the second thing with the role.
+    and the cell the thing by the second thing holds a role
+then it is not the case that the cell the thing by the second thing holds the role.
 
 when the move move with a file, a rank, a thing and a second thing is made
-    and the thing cell the second thing with a role
-    and a second role is a control
+    and the cell the thing by the second thing holds a role
+    and a second role has the move
     and the second role is the score of a third thing
     and the incr of the third thing is a fourth thing
 then the second role is the score of the fourth thing
     and it is not the case that the second role is the score of the third thing.
 
 when the move move with a file, a rank, a thing and a second thing is made
-    and white is a control
-then black is a control
-    and it is not the case that white is a control.
+    and white has the move
+then black has the move
+    and it is not the case that white has the move.
 
 when the move move with a file, a rank, a thing and a second thing is made
-    and black is a control
-then white is a control
-    and it is not the case that black is a control.
+    and black has the move
+then white has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move move with a file, a rank, a thing and a second thing is made
     and it is not the case that the move move with the file, the rank, the thing and the second thing is legal.
 
-initially b cell 1 with white
-    and c cell 1 with white
-    and d cell 1 with white
-    and e cell 1 with white
-    and "a" cell 2 with white
-    and b cell 2 with white
-    and c cell 2 with white
-    and d cell 2 with white
-    and e cell 2 with white
-    and f cell 2 with white
-    and "a" cell 5 with black
-    and b cell 5 with black
-    and c cell 5 with black
-    and d cell 5 with black
-    and e cell 5 with black
-    and f cell 5 with black
-    and b cell 6 with black
-    and c cell 6 with black
-    and d cell 6 with black
-    and e cell 6 with black
+initially the cell b by 1 holds white
+    and the cell c by 1 holds white
+    and the cell d by 1 holds white
+    and the cell e by 1 holds white
+    and the cell "a" by 2 holds white
+    and the cell b by 2 holds white
+    and the cell c by 2 holds white
+    and the cell d by 2 holds white
+    and the cell e by 2 holds white
+    and the cell f by 2 holds white
+    and the cell "a" by 5 holds black
+    and the cell b by 5 holds black
+    and the cell c by 5 holds black
+    and the cell d by 5 holds black
+    and the cell e by 5 holds black
+    and the cell f by 5 holds black
+    and the cell b by 6 holds black
+    and the cell c by 6 holds black
+    and the cell d by 6 holds black
+    and the cell e by 6 holds black
     and white is the score of 0
     and black is the score of 0
-    and white is a control.
+    and white has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(white)

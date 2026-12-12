@@ -26,9 +26,9 @@ the actions are:
 the fluents are:
     *a role* captures *a count*; known as captures.
     *a role* cell *a row* with *a col* with *a piece*; known as cell.
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a role* is played; known as played.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move move with *a role*, *a row*, *a col*, *a thing* and *a second thing* is legal; known as legal_move.
     the game is terminal; known as terminal.
@@ -143,7 +143,7 @@ the scoremap of 13 is 87.
 the scoremap of 14 is 100.
 
 the move move with a role, a row, a col, a thing and a second thing is legal at a time if
-    the role is a control at the time
+    the role has the move at the time
     and it is not the case that the role is played at the time
     and the role cell the row with the col with knight at the time
     and the row knightmove the col with the thing with the second thing.
@@ -153,7 +153,7 @@ the goal of a role is a number at a time if
     and the scoremap of the count is the number.
 
 the game is terminal at a time if
-    33 is a step at the time.
+    the game is at step 33 at the time.
 
 when the move move with a role, a row, a col, a thing and a second thing is made
 then the role cell the thing with the second thing with knight
@@ -177,20 +177,20 @@ then it is not the case that left is played
     and it is not the case that right is played.
 
 when the move tick is made
-    and a thing is a step
+    and the game is at step a thing
     and the succ of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move tick is made
-    and left is a control
-then right is a control
-    and it is not the case that left is a control.
+    and left has the move
+then right has the move
+    and it is not the case that left has the move.
 
 when the move tick is made
-    and right is a control
-then left is a control
-    and it is not the case that right is a control.
+    and right has the move
+then left has the move
+    and it is not the case that right has the move.
 
 it must not be true that
     the move move with a role, a row, a col, a thing and a second thing is made
@@ -228,8 +228,8 @@ initially left cell 1 with 1 with knight
     and right cell 5 with 3 with pawn
     and left captures 0
     and right captures 0
-    and 1 is a step
-    and left is a control.
+    and the game is at step 1
+    and left has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(left)

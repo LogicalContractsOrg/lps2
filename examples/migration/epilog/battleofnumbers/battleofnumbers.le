@@ -25,8 +25,8 @@ the actions are:
 the fluents are:
     *a role* is the capture of *a thing*; known as capture.
     *an index* cell *a second index* with *a third index* with *a role*; known as cell.
-    *a role* is a control; known as control.
-    *a thing* is a step; known as step.
+    *a role* has the move; known as control.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     *a thing* is the occupiedcell of *a second thing*; known as occupiedcell.
 
@@ -149,7 +149,7 @@ when the move move with an index, a thing, a second index and a second thing is 
 then it is not the case that the second index cell the second thing with the third index with the role.
 
 when the move move with an index, a thing, a second index and a second thing is made
-    and a role is a control
+    and a role has the move
     and the second index cell the second thing with a third index with a second role
     and the role is the capture of a third thing
     and the captureadd of the third thing is a fourth thing
@@ -157,20 +157,20 @@ then the role is the capture of the fourth thing
     and it is not the case that the role is the capture of the third thing.
 
 when the move move with an index, a thing, a second index and a second thing is made
-    and red is a control
-then green is a control
-    and it is not the case that red is a control.
+    and red has the move
+then green has the move
+    and it is not the case that red has the move.
 
 when the move move with an index, a thing, a second index and a second thing is made
-    and green is a control
-then red is a control
-    and it is not the case that green is a control.
+    and green has the move
+then red has the move
+    and it is not the case that green has the move.
 
 when the move move with an index, a thing, a second index and a second thing is made
-    and a third thing is a step
+    and the game is at step a third thing
     and the third thing is the succ of a fourth thing
-then the fourth thing is a step
-    and it is not the case that the third thing is a step.
+then the game is at step the fourth thing
+    and it is not the case that the game is at step the third thing.
 
 % RESIDUE functional_term_1 BEGIN: a sentence with the functional term move(M,N1,M,N2)
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
@@ -219,8 +219,8 @@ initially 1 cell 1 with 1 with red
     and 5 cell 5 with 1 with green
     and red is the capture of 0
     and green is the capture of 0
-    and 1 is a step
-    and red is a control.
+    and the game is at step 1
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

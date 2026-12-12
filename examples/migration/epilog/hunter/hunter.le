@@ -24,9 +24,9 @@ the actions are:
 
 the fluents are:
     *a count* captures; known as captures.
-    *a row* cell *a col* with *a piece*; known as cell.
-    *a thing* is a control; known as control.
-    *an old* is a step; known as step.
+    the cell *a row* by *a col* holds *a piece*; known as cell.
+    *a thing* has the move; known as control.
+    the game is at step *an old*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move move with *a row*, *a col*, *a thing* and *a second thing* is legal; known as legal_move.
     the game is terminal; known as terminal.
@@ -124,7 +124,7 @@ the scoremap of 13 is 87.
 the scoremap of 14 is 100.
 
 the move move with a row, a col, a thing and a second thing is legal at a time if
-    the row cell the col with knight at the time
+    the cell the row by the col holds knight at the time
     and the row knightmove the col with the thing with the second thing.
 
 the goal of robot is a number at a time if
@@ -132,50 +132,50 @@ the goal of robot is a number at a time if
     and the scoremap of the count is the number.
 
 the game is terminal at a time if
-    16 is a step at the time.
+    the game is at step 16 at the time.
 
 when the move move with a row, a col, a thing and a second thing is made
-then the thing cell the second thing with knight
-    and the row cell the col with blank
-    and it is not the case that the thing cell the second thing with blank
-    and it is not the case that the thing cell the second thing with pawn
-    and it is not the case that the row cell the col with knight.
+then the cell the thing by the second thing holds knight
+    and the cell the row by the col holds blank
+    and it is not the case that the cell the thing by the second thing holds blank
+    and it is not the case that the cell the thing by the second thing holds pawn
+    and it is not the case that the cell the row by the col holds knight.
 
 when the move move with a row, a col, a thing and a second thing is made
-    and the thing cell the second thing with pawn
+    and the cell the thing by the second thing holds pawn
     and a count captures
     and the succ of the count is a third thing
 then the third thing captures
     and it is not the case that the count captures.
 
 when the move move with a row, a col, a thing and a second thing is made
-    and an old is a step
+    and the game is at step an old
     and the succ of the old is a third thing
-then the third thing is a step
-    and it is not the case that the old is a step.
+then the game is at step the third thing
+    and it is not the case that the game is at step the old.
 
 it must not be true that
     the move move with a row, a col, a thing and a second thing is made
     and it is not the case that the move move with the row, the col, the thing and the second thing is legal.
 
-initially 1 cell 1 with knight
-    and 1 cell 2 with pawn
-    and 1 cell 3 with pawn
-    and 2 cell 1 with pawn
-    and 2 cell 2 with pawn
-    and 2 cell 3 with pawn
-    and 3 cell 1 with pawn
-    and 3 cell 2 with pawn
-    and 3 cell 3 with pawn
-    and 4 cell 1 with pawn
-    and 4 cell 2 with pawn
-    and 4 cell 3 with pawn
-    and 5 cell 1 with pawn
-    and 5 cell 2 with pawn
-    and 5 cell 3 with pawn
+initially the cell 1 by 1 holds knight
+    and the cell 1 by 2 holds pawn
+    and the cell 1 by 3 holds pawn
+    and the cell 2 by 1 holds pawn
+    and the cell 2 by 2 holds pawn
+    and the cell 2 by 3 holds pawn
+    and the cell 3 by 1 holds pawn
+    and the cell 3 by 2 holds pawn
+    and the cell 3 by 3 holds pawn
+    and the cell 4 by 1 holds pawn
+    and the cell 4 by 2 holds pawn
+    and the cell 4 by 3 holds pawn
+    and the cell 5 by 1 holds pawn
+    and the cell 5 by 2 holds pawn
+    and the cell 5 by 3 holds pawn
     and 0 captures
-    and 1 is a step
-    and robot is a control.
+    and the game is at step 1
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - captures(10)

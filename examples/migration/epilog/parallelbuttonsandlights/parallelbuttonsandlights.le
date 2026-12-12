@@ -26,12 +26,12 @@ the actions are:
     the move tick is made; known as tick.
 
 the fluents are:
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a role* is a p; known as p.
     *a role* is played; known as played.
     *a role* is a q; known as q.
     *a role* is a r; known as r.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move a with *a role* is legal; known as legal_a.
     the move b with *a role* is legal; known as legal_b.
@@ -59,15 +59,15 @@ the succ of 11 is 12.
 the succ of 12 is 13.
 
 the move a with a role is legal at a time if
-    the role is a control at the time
+    the role has the move at the time
     and it is not the case that the role is played at the time.
 
 the move b with a role is legal at a time if
-    the role is a control at the time
+    the role has the move at the time
     and it is not the case that the role is played at the time.
 
 the move c with a role is legal at a time if
-    the role is a control at the time
+    the role has the move at the time
     and it is not the case that the role is played at the time.
 
 the goal of a role is 100 at a time if
@@ -111,7 +111,7 @@ the goal of a role is 0 at a time if
     and it is not the case that the role is a r at the time.
 
 the game is terminal at a time if
-    13 is a step at the time.
+    the game is at step 13 at the time.
 
 when the move a with a role is made
     and it is not the case that the role is a p
@@ -167,20 +167,20 @@ then it is not the case that left is played
     and it is not the case that right is played.
 
 when the move tick is made
-    and a thing is a step
+    and the game is at step a thing
     and the succ of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move tick is made
-    and left is a control
-then right is a control
-    and it is not the case that left is a control.
+    and left has the move
+then right has the move
+    and it is not the case that left has the move.
 
 when the move tick is made
-    and right is a control
-then left is a control
-    and it is not the case that right is a control.
+    and right has the move
+then left has the move
+    and it is not the case that right has the move.
 
 it must not be true that
     the move a with a role is made
@@ -194,8 +194,8 @@ it must not be true that
     the move c with a role is made
     and it is not the case that the move c with the role is legal.
 
-initially 1 is a step
-    and left is a control.
+initially the game is at step 1
+    and left has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(left)

@@ -117,7 +117,7 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["ttt1p.hrf" ],
-    "date":"2026-12-09",
+    "date":"2026-12-12",
     "program":"ttt1p",
     "source":"an Epilog game (Stanford Epilog, Games page)",
     "translator":"LE2 migration/epilog (epilog_twin.pl)"

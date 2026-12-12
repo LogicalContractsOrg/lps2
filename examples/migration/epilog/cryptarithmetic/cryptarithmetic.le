@@ -23,8 +23,8 @@ the actions are:
     the move set with *a letter* and *a digit* is made; known as set.
 
 the fluents are:
-    *a thing* is a control; known as control.
-    *a letter* is a step; known as step.
+    *a thing* has the move; known as control.
+    the game is at step *a letter*; known as step.
     *a letter* is the value of *a digit*; known as value.
     the goal of *a role* is *a number*; known as goal.
     the move set with *a letter* and *a digit* is legal; known as legal_set.
@@ -59,7 +59,7 @@ r is the succ of y.
 y is the succ of z.
 
 the move set with a letter and a digit is legal at a time if
-    the letter is a step at the time
+    the game is at step the letter at the time
     and the digit is a digit.
 
 the goal of robot is 100 at a time if
@@ -97,23 +97,23 @@ the goal of robot is 0 at a time if
     it is not the case that y is the value of 2 at the time.
 
 the game is terminal at a time if
-    z is a step at the time.
+    the game is at step z at the time.
 
 when the move set with a letter and a digit is made
 then the letter is the value of the digit.
 
 when the move set with a letter and a digit is made
-    and the letter is a step
+    and the game is at step the letter
     and the letter is the succ of a thing
-then the thing is a step
-    and it is not the case that the letter is a step.
+then the game is at step the thing
+    and it is not the case that the game is at step the letter.
 
 it must not be true that
     the move set with a letter and a digit is made
     and it is not the case that the move set with the letter and the digit is legal.
 
-initially s is a step
-    and robot is a control.
+initially the game is at step s
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(robot)

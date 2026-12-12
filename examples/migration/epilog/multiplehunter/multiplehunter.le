@@ -25,7 +25,7 @@ the actions are:
 the fluents are:
     *a count* captures; known as captures.
     *a board* cell *a row* with *a col* with *a piece*; known as cell.
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a board* is the step of *an old*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move move with *a board*, *a thing*, *a second thing*, *a third thing* and *a fourth thing* is legal; known as legal_move.
@@ -208,7 +208,7 @@ initially "a" cell 1 with 1 with knight
     and "a" is the step of 1
     and b is the step of 1
     and c is the step of 1
-    and robot is a control.
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - captures(2)

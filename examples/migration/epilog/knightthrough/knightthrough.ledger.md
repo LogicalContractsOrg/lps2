@@ -2,7 +2,7 @@
 
 Source: an Epilog game (Stanford Epilog, Games page) — knightthrough.hrf
 Translator: LE2 migration/epilog (epilog_twin.pl)
-Date: 2026-12-09
+Date: 2026-12-12
 
 ## Summary
 

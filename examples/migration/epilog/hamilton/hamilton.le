@@ -23,10 +23,10 @@ the actions are:
     the move move with *a node* is made; known as move.
 
 the fluents are:
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a node* is a location; known as location.
     *a thing* is a score; known as score.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     *a node* is visited; known as visited.
     the goal of *a role* is *a number*; known as goal.
     the move move with *a node* is legal; known as legal_move.
@@ -150,7 +150,7 @@ the goal of robot is a number at a time if
     the number is a score at the time.
 
 the game is terminal at a time if
-    20 is a step at the time.
+    the game is at step 20 at the time.
 
 when the move move with a node is made
     and a second node is a location
@@ -161,10 +161,10 @@ when the move move with a node is made
 then the node is visited.
 
 when the move move with a node is made
-    and a thing is a step
+    and the game is at step a thing
     and the successor of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move move with a node is made
     and it is not the case that the node is visited
@@ -180,8 +180,8 @@ it must not be true that
 initially "a" is a location
     and "a" is visited
     and 1 is a score
-    and 1 is a step
-    and robot is a control.
+    and the game is at step 1
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(robot)

@@ -23,8 +23,8 @@ the actions are:
     the move move with *a col*, *a row*, *a thing* and *a second thing* is made; known as move.
 
 the fluents are:
-    *a col* cell *a row* with *a piece*; known as cell.
-    *a thing* is a control; known as control.
+    the cell *a col* by *a row* holds *a piece*; known as cell.
+    *a thing* has the move; known as control.
     *a count value* is a movecount; known as movecount.
     the goal of *a role* is *a number*; known as goal.
     the move move with *a col*, *a row*, *a thing* and *a second thing* is legal; known as legal_move.
@@ -151,7 +151,7 @@ the scoremap of 29 is 96.
 the scoremap of 30 is 100.
 
 the move move with a col, a row, a thing and a second thing is legal at a time if
-    the col cell the row with knight at the time
+    the cell the col by the row holds knight at the time
     and the col knightMove the row with the thing with the second thing.
 
 the goal of knight is a number at a time if
@@ -159,16 +159,16 @@ the goal of knight is a number at a time if
     and the scoremap of the count value is the number.
 
 the game is terminal at a time if
-    a col cell a row with knight at the time
-    and the col cell the row with hole at the time.
+    the cell a col by a row holds knight at the time
+    and the cell the col by the row holds hole at the time.
 
 when the move move with a col, a row, a thing and a second thing is made
-then the col cell the row with hole.
+then the cell the col by the row holds hole.
 
 when the move move with a col, a row, a thing and a second thing is made
-    and the col cell the row with knight
-then the thing cell the second thing with knight
-    and it is not the case that the col cell the row with knight.
+    and the cell the col by the row holds knight
+then the cell the thing by the second thing holds knight
+    and it is not the case that the cell the col by the row holds knight.
 
 when the move move with a col, a row, a thing and a second thing is made
     and a count value is a movecount
@@ -181,8 +181,8 @@ it must not be true that
     and it is not the case that the move move with the col, the row, the thing and the second thing is legal.
 
 initially 0 is a movecount
-    and 1 cell 1 with knight
-    and knight is a control.
+    and the cell 1 by 1 holds knight
+    and knight has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(knight)

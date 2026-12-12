@@ -23,8 +23,8 @@ the actions are:
     the move place with *a thing* and *a second thing* is made; known as place.
 
 the fluents are:
-    *a thing* cell *a second thing* with *a role*; known as cell.
-    *a role* is a control; known as control.
+    the cell *a thing* by *a second thing* holds *a role*; known as cell.
+    *a role* has the move; known as control.
     *an id* line count *a role* with *a num*; known as line_count.
     *a role* is the num letter lines of *a num*; known as num_letter_lines.
     *a role* is the num number lines of *a num*; known as num_number_lines.
@@ -267,8 +267,8 @@ the succ of 6 is 7.
 
 the move place with a thing and a second thing is legal at a time if
     the oob of the thing is the second thing
-    and it is not the case that the thing cell the second thing with red at the time
-    and it is not the case that the thing cell the second thing with blue at the time.
+    and it is not the case that the cell the thing by the second thing holds red at the time
+    and it is not the case that the cell the thing by the second thing holds blue at the time.
 
 the goal of a role is 100 at a time if
     the role is majority numbers at the time
@@ -323,11 +323,11 @@ an id is the one short of line majority of a thing at a time if
     and it is not the case that the id line count the thing with the majreq at the time.
 
 when the move place with a thing and a second thing is made
-    and a role is a control
-then the thing cell the second thing with the role.
+    and a role has the move
+then the cell the thing by the second thing holds the role.
 
 when the move place with a thing and a second thing is made
-    and a role is a control
+    and a role has the move
     and an id in line the thing with the second thing
     and the id line count the role with a num
     and the succ of the num is a majreq
@@ -335,7 +335,7 @@ then the id line count the role with the majreq
     and it is not the case that the id line count the role with the num.
 
 when the move place with a thing and a second thing is made
-    and a role is a control
+    and a role has the move
     and an id inrow the thing with the second thing
     and the id is the one short of line majority of the role
     and the role is the num letter lines of a num
@@ -344,7 +344,7 @@ then the role is the num letter lines of the majreq
     and it is not the case that the role is the num letter lines of the num.
 
 when the move place with a thing and a second thing is made
-    and a role is a control
+    and a role has the move
     and an id incol the thing with the second thing
     and the id is the one short of line majority of the role
     and the role is the num number lines of a num
@@ -353,7 +353,7 @@ then the role is the num number lines of the majreq
     and it is not the case that the role is the num number lines of the num.
 
 when the move place with a thing and a second thing is made
-    and a role is a control
+    and a role has the move
     and an id inver the thing with the second thing
     and the id is the one short of line majority of the role
     and the role is the num vertical lines of a num
@@ -362,14 +362,14 @@ then the role is the num vertical lines of the majreq
     and it is not the case that the role is the num vertical lines of the num.
 
 when the move place with a thing and a second thing is made
-    and red is a control
-then blue is a control
-    and it is not the case that red is a control.
+    and red has the move
+then blue has the move
+    and it is not the case that red has the move.
 
 when the move place with a thing and a second thing is made
-    and blue is a control
-then red is a control
-    and it is not the case that blue is a control.
+    and blue has the move
+then red has the move
+    and it is not the case that blue has the move.
 
 it must not be true that
     the move place with a thing and a second thing is made
@@ -435,7 +435,7 @@ initially "a" line count red with 0
     and blue is the num number lines of 0
     and red is the num vertical lines of 0
     and blue is the num vertical lines of 0
-    and red is a control.
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

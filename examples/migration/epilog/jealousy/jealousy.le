@@ -27,7 +27,7 @@ the actions are:
 
 the fluents are:
     *a thing* is a boat; known as boat.
-    *a thing* is a control; known as control.
+    *a thing* has the move; known as control.
     *a thing* is current; known as current.
     *a husband* is the location of *a thing*; known as location.
     the goal of *a role* is *a number*; known as goal.
@@ -236,7 +236,7 @@ initially h1 is the location of left
     and w3 is the location of left
     and left is a boat
     and 1 is current
-    and robot is a control.
+    and robot has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - boat(right)

@@ -77,7 +77,7 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["hunter.hrf" ],
-    "date":"2026-12-09",
+    "date":"2026-12-12",
     "program":"hunter",
     "source":"an Epilog game (Stanford Epilog, Games page)",
     "translator":"LE2 migration/epilog (epilog_twin.pl)"

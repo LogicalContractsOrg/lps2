@@ -23,7 +23,7 @@ the actions are:
     the move move with *an index* and *a second index* is made; known as move.
 
 the fluents are:
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *an index* isplayer *a second index* with *a role*; known as isplayer.
     *an index* is the leaf of *a second index*; known as leaf.
     *a role* is the score of *an on*; known as score.
@@ -115,13 +115,13 @@ the succ of 48 is 49.
 the succ of 49 is 50.
 
 the move move with an index and a second index is legal at a time if
-    a role is a control at the time
+    a role has the move at the time
     and a third index isplayer the second index with the role at the time
     and the close of the third index is the index
     and the index is the leaf of the second index at the time.
 
 the move move with an index and a second index is legal at a time if
-    a role is a control at the time
+    a role has the move at the time
     and the index isplayer a third index with the role at the time
     and the close of the third index is the second index
     and the index is the leaf of the second index at the time.
@@ -130,24 +130,24 @@ the goal of a role is a number at a time if
     the role is the score of the number at the time.
 
 when the move move with an index and a second index is made
-    and a role is a control
+    and a role has the move
     and a third index isplayer a fourth index with the role
 then the index isplayer the second index with the role
     and it is not the case that the index is the leaf of the second index
     and it is not the case that the third index isplayer the fourth index with the role.
 
 when the move move with an index and a second index is made
-    and red is a control
-then blue is a control
-    and it is not the case that red is a control.
+    and red has the move
+then blue has the move
+    and it is not the case that red has the move.
 
 when the move move with an index and a second index is made
-    and blue is a control
-then red is a control
-    and it is not the case that blue is a control.
+    and blue has the move
+then red has the move
+    and it is not the case that blue has the move.
 
 when the move move with an index and a second index is made
-    and a role is a control
+    and a role has the move
     and the role is the score of an on
     and the succ of the on is a nn
 then the role is the score of the nn
@@ -259,7 +259,7 @@ initially 1 is the leaf of 2
     and 10 isplayer 10 with blue
     and red is the score of 1
     and blue is the score of 1
-    and red is a control.
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)

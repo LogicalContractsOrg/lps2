@@ -24,7 +24,7 @@ the actions are:
 
 the fluents are:
     *a board* cell *a file* with *a rank* with *a role*; known as cell.
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *a board* is played; known as played.
     the goal of *a role* is *a number*; known as goal.
     *a role* haspieces; known as haspieces.
@@ -106,14 +106,14 @@ the skiprank of 6 is 8.
 b is the skipfile of d.
 
 the move move with a board, a thing, a second thing, a third thing and a fourth thing is legal at a time if
-    white is a control at the time
+    white has the move at the time
     and the board cell the thing with the second thing with white at the time
     and it is not the case that the board is played at the time
     and the thing whiteknightmove the second thing with the third thing with the fourth thing
     and it is not the case that the board cell the third thing with the fourth thing with white at the time.
 
 the move move with a board, a thing, a second thing, a third thing and a fourth thing is legal at a time if
-    black is a control at the time
+    black has the move at the time
     and the board cell the thing with the second thing with black at the time
     and it is not the case that the board is played at the time
     and the thing blackknightmove the second thing with the third thing with the fourth thing
@@ -158,14 +158,14 @@ when the move move with c, a thing, a second thing, a third thing and a fourth t
 then c is played.
 
 when the move move with b, a thing, a second thing, a third thing and a fourth thing is made
-    and white is a control
-then black is a control
-    and it is not the case that white is a control.
+    and white has the move
+then black has the move
+    and it is not the case that white has the move.
 
 when the move move with b, a thing, a second thing, a third thing and a fourth thing is made
-    and black is a control
-then white is a control
-    and it is not the case that black is a control.
+    and black has the move
+then white has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move move with a board, a thing, a second thing, a third thing and a fourth thing is made
@@ -219,7 +219,7 @@ initially "a" cell "a" with 1 with white
     and c cell b with 8 with black
     and c cell c with 8 with black
     and c cell d with 8 with black
-    and white is a control.
+    and white has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(black)

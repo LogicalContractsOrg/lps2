@@ -23,8 +23,8 @@ the actions are:
     the move move with *an index*, *a second index*, *a third index* and *a thing* is made; known as move.
 
 the fluents are:
-    *an index* cell *a second index* with *a role*; known as cell.
-    *a role* is a control; known as control.
+    the cell *an index* by *a second index* holds *a role*; known as cell.
+    *a role* has the move; known as control.
     blackcell; known as blackcell.
     blackwin; known as blackwin.
     the move move with *an index*, *a second index*, *a third index* and *a thing* is legal; known as legal_move.
@@ -49,46 +49,46 @@ the succ of 6 is 7.
 the succ of 7 is 8.
 
 the move move with an index, a second index, the index and a thing is legal at a time if
-    white is a control at the time
-    and the index cell the second index with white at the time
+    white has the move at the time
+    and the cell the index by the second index holds white at the time
     and the succ of the second index is the thing
-    and it is not the case that the index cell the thing with white at the time
-    and it is not the case that the index cell the thing with black at the time.
+    and it is not the case that the cell the index by the thing holds white at the time
+    and it is not the case that the cell the index by the thing holds black at the time.
 
 the move move with an index, a second index, a third index and a thing is legal at a time if
-    white is a control at the time
-    and the index cell the second index with white at the time
+    white has the move at the time
+    and the cell the index by the second index holds white at the time
     and the succ of the second index is the thing
     and the succ of the index is the third index
-    and it is not the case that the third index cell the thing with white at the time.
+    and it is not the case that the cell the third index by the thing holds white at the time.
 
 the move move with an index, a second index, a third index and a thing is legal at a time if
-    white is a control at the time
-    and the index cell the second index with white at the time
+    white has the move at the time
+    and the cell the index by the second index holds white at the time
     and the succ of the second index is the thing
     and the succ of the third index is the index
-    and it is not the case that the third index cell the thing with white at the time.
+    and it is not the case that the cell the third index by the thing holds white at the time.
 
 the move move with an index, a second index, the index and a thing is legal at a time if
-    black is a control at the time
-    and the index cell the second index with black at the time
+    black has the move at the time
+    and the cell the index by the second index holds black at the time
     and the succ of the thing is the second index
-    and it is not the case that the index cell the thing with white at the time
-    and it is not the case that the index cell the thing with black at the time.
+    and it is not the case that the cell the index by the thing holds white at the time
+    and it is not the case that the cell the index by the thing holds black at the time.
 
 the move move with an index, a second index, a third index and a thing is legal at a time if
-    black is a control at the time
-    and the index cell the second index with black at the time
+    black has the move at the time
+    and the cell the index by the second index holds black at the time
     and the succ of the thing is the second index
     and the succ of the index is the third index
-    and it is not the case that the third index cell the thing with black at the time.
+    and it is not the case that the cell the third index by the thing holds black at the time.
 
 the move move with an index, a second index, a third index and a thing is legal at a time if
-    black is a control at the time
-    and the index cell the second index with black at the time
+    black has the move at the time
+    and the cell the index by the second index holds black at the time
     and the succ of the thing is the second index
     and the succ of the third index is the index
-    and it is not the case that the third index cell the thing with black at the time.
+    and it is not the case that the cell the third index by the thing holds black at the time.
 
 the goal of white is 100 at a time if
     whitewin at the time.
@@ -109,79 +109,79 @@ the game is terminal at a time if
     blackwin at the time.
 
 whitewin at a time if
-    an index cell 8 with white at the time.
+    the cell an index by 8 holds white at the time.
 
 whitewin at a time if
     it is not the case that blackcell at the time.
 
 blackwin at a time if
-    an index cell 1 with black at the time.
+    the cell an index by 1 holds black at the time.
 
 blackwin at a time if
     it is not the case that whitecell at the time.
 
 whitecell at a time if
-    an index cell a second index with white at the time.
+    the cell an index by a second index holds white at the time.
 
 blackcell at a time if
-    an index cell a second index with black at the time.
+    the cell an index by a second index holds black at the time.
 
 when the move move with an index, a second index, a third index and a thing is made
-    and a role is a control
-then the third index cell the thing with the role
-    and it is not the case that the index cell the second index with the role.
+    and a role has the move
+then the cell the third index by the thing holds the role
+    and it is not the case that the cell the index by the second index holds the role.
 
 when the move move with an index, a second index, a third index and a thing is made
-    and the third index cell the thing with a role
-then it is not the case that the third index cell the thing with the role.
+    and the cell the third index by the thing holds a role
+then it is not the case that the cell the third index by the thing holds the role.
 
 when the move move with an index, a second index, a third index and a thing is made
-    and white is a control
-then black is a control
-    and it is not the case that white is a control.
+    and white has the move
+then black has the move
+    and it is not the case that white has the move.
 
 when the move move with an index, a second index, a third index and a thing is made
-    and black is a control
-then white is a control
-    and it is not the case that black is a control.
+    and black has the move
+then white has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move move with an index, a second index, a third index and a thing is made
     and it is not the case that the move move with the index, the second index, the third index and the thing is legal.
 
-initially 1 cell 1 with white
-    and 2 cell 1 with white
-    and 3 cell 1 with white
-    and 4 cell 1 with white
-    and 5 cell 1 with white
-    and 6 cell 1 with white
-    and 7 cell 1 with white
-    and 8 cell 1 with white
-    and 1 cell 2 with white
-    and 2 cell 2 with white
-    and 3 cell 2 with white
-    and 4 cell 2 with white
-    and 5 cell 2 with white
-    and 6 cell 2 with white
-    and 7 cell 2 with white
-    and 8 cell 2 with white
-    and 1 cell 7 with black
-    and 2 cell 7 with black
-    and 3 cell 7 with black
-    and 4 cell 7 with black
-    and 5 cell 7 with black
-    and 6 cell 7 with black
-    and 7 cell 7 with black
-    and 8 cell 7 with black
-    and 1 cell 8 with black
-    and 2 cell 8 with black
-    and 3 cell 8 with black
-    and 4 cell 8 with black
-    and 5 cell 8 with black
-    and 6 cell 8 with black
-    and 7 cell 8 with black
-    and 8 cell 8 with black
-    and white is a control.
+initially the cell 1 by 1 holds white
+    and the cell 2 by 1 holds white
+    and the cell 3 by 1 holds white
+    and the cell 4 by 1 holds white
+    and the cell 5 by 1 holds white
+    and the cell 6 by 1 holds white
+    and the cell 7 by 1 holds white
+    and the cell 8 by 1 holds white
+    and the cell 1 by 2 holds white
+    and the cell 2 by 2 holds white
+    and the cell 3 by 2 holds white
+    and the cell 4 by 2 holds white
+    and the cell 5 by 2 holds white
+    and the cell 6 by 2 holds white
+    and the cell 7 by 2 holds white
+    and the cell 8 by 2 holds white
+    and the cell 1 by 7 holds black
+    and the cell 2 by 7 holds black
+    and the cell 3 by 7 holds black
+    and the cell 4 by 7 holds black
+    and the cell 5 by 7 holds black
+    and the cell 6 by 7 holds black
+    and the cell 7 by 7 holds black
+    and the cell 8 by 7 holds black
+    and the cell 1 by 8 holds black
+    and the cell 2 by 8 holds black
+    and the cell 3 by 8 holds black
+    and the cell 4 by 8 holds black
+    and the cell 5 by 8 holds black
+    and the cell 6 by 8 holds black
+    and the cell 7 by 8 holds black
+    and the cell 8 by 8 holds black
+    and white has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(white)

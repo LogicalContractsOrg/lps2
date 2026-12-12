@@ -25,9 +25,9 @@ the actions are:
 
 the fluents are:
     *a board* cell *a file* with *a rank* with *a role*; known as cell.
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *a board* is played; known as played.
-    *a thing* is a step; known as step.
+    the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move move with *a board*, *a thing*, *a second thing*, *a third thing* and *a fourth thing* is legal; known as legal_move.
     the game is terminal; known as terminal.
@@ -126,14 +126,14 @@ the succ of 19 is 20.
 the succ of 20 is 21.
 
 the move move with a board, a thing, a second thing, a third thing and a fourth thing is legal at a time if
-    white is a control at the time
+    white has the move at the time
     and the board cell the thing with the second thing with white at the time
     and it is not the case that the board is played at the time
     and the thing whiteknightmove the second thing with the third thing with the fourth thing
     and it is not the case that the board cell the third thing with the fourth thing with white at the time.
 
 the move move with a board, a thing, a second thing, a third thing and a fourth thing is legal at a time if
-    black is a control at the time
+    black has the move at the time
     and the board cell the thing with the second thing with black at the time
     and it is not the case that the board is played at the time
     and the thing blackknightmove the second thing with the third thing with the fourth thing
@@ -152,7 +152,7 @@ the game is terminal at a time if
     c cell a file with 1 with black at the time.
 
 the game is terminal at a time if
-    21 is a step at the time.
+    the game is at step 21 at the time.
 
 when the move move with a board, a thing, a second thing, a third thing and a fourth thing is made
     and the board cell the thing with the second thing with a role
@@ -172,20 +172,20 @@ then it is not the case that "a" is played
     and it is not the case that c is played.
 
 when the move tick is made
-    and a thing is a step
+    and the game is at step a thing
     and the succ of the thing is a second thing
-then the second thing is a step
-    and it is not the case that the thing is a step.
+then the game is at step the second thing
+    and it is not the case that the game is at step the thing.
 
 when the move tick is made
-    and white is a control
-then black is a control
-    and it is not the case that white is a control.
+    and white has the move
+then black has the move
+    and it is not the case that white has the move.
 
 when the move tick is made
-    and black is a control
-then white is a control
-    and it is not the case that black is a control.
+    and black has the move
+then white has the move
+    and it is not the case that black has the move.
 
 it must not be true that
     the move move with a board, a thing, a second thing, a third thing and a fourth thing is made
@@ -227,8 +227,8 @@ initially "a" cell "a" with 1 with white
     and c cell "a" with 8 with black
     and c cell b with 8 with black
     and c cell c with 8 with black
-    and 1 is a step
-    and white is a control.
+    and the game is at step 1
+    and white has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(black)

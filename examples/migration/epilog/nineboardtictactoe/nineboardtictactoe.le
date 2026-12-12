@@ -24,7 +24,7 @@ the actions are:
 
 the fluents are:
     *an index* cell *a second index* with *a third index* with *a fourth index* with *a thing*; known as cell.
-    *a role* is a control; known as control.
+    *a role* has the move; known as control.
     *an index* is the current of *a second index*; known as current.
     *a thing* col *a second thing* with *a third thing* with *a fourth thing*; known as col.
     *a thing* diag *a second thing* with *a third thing*; known as diag.
@@ -40,7 +40,7 @@ the knowledge base nineboardtictactoe includes:
 the text of the game is at "sources/nineboardtictactoe.hrf".
 
 the move mark with an index, a second index, a third index and a fourth index is legal at a time if
-    a role is a control at the time
+    a role has the move at the time
     and the index is the current of the second index at the time
     and the index cell the second index with the third index with the fourth index with b at the time.
 
@@ -119,7 +119,7 @@ a thing is the open of a second thing at a time if
     the thing cell the second thing with an index with a second index with b at the time.
 
 when the move mark with an index, a second index, a third index and a fourth index is made
-    and a role is a control
+    and a role has the move
 then the index cell the second index with the third index with the fourth index with the role
     and it is not the case that the index cell the second index with the third index with the fourth index with b.
 
@@ -128,14 +128,14 @@ then the third index is the current of the fourth index
     and it is not the case that the index is the current of the second index.
 
 when the move mark with an index, a second index, a third index and a fourth index is made
-    and x is a control
-then o is a control
-    and it is not the case that x is a control.
+    and x has the move
+then o has the move
+    and it is not the case that x has the move.
 
 when the move mark with an index, a second index, a third index and a fourth index is made
-    and o is a control
-then x is a control
-    and it is not the case that o is a control.
+    and o has the move
+then x has the move
+    and it is not the case that o has the move.
 
 it must not be true that
     the move mark with an index, a second index, a third index and a fourth index is made
@@ -223,7 +223,7 @@ initially 1 cell 1 with 1 with 1 with b
     and 3 cell 3 with 3 with 2 with b
     and 3 cell 3 with 3 with 3 with b
     and 2 is the current of 2
-    and x is a control.
+    and x has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(x)

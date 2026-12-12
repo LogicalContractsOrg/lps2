@@ -29,7 +29,7 @@ the fluents are:
     *an index* is a p; known as p.
     *an index* is a q; known as q.
     *an index* is a r; known as r.
-    *a thing* is a step; known as step_1.
+    the game is at step *a thing*; known as step_1.
     *an index* is the step of *a thing*; known as step_2.
     *a thing* is a done; known as done.
     *a thing* is an over; known as over.
@@ -121,7 +121,7 @@ when the move b with an index is made
 then it is not the case that the index is a q.
 
 when the move b with an index is made
-    and a thing is a step
+    and the game is at step a thing
     and the successor of the thing is a second thing
 then the index is the step of the second thing
     and it is not the case that the index is the step of the thing.

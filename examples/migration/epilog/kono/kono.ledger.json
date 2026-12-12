@@ -101,7 +101,7 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["kono.hrf" ],
-    "date":"2026-12-09",
+    "date":"2026-12-12",
     "program":"kono",
     "source":"an Epilog game (Stanford Epilog, Games page)",
     "translator":"LE2 migration/epilog (epilog_twin.pl)"

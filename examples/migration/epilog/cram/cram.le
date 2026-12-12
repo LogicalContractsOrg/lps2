@@ -23,8 +23,8 @@ the actions are:
     the move place with *a thing*, *a second thing*, *a third thing* and *a fourth thing* is made; known as place.
 
 the fluents are:
-    *a row* cell *a col* with *a role*; known as cell.
-    *a thing* is a control; known as control.
+    the cell *a row* by *a col* holds *a role*; known as cell.
+    *a thing* has the move; known as control.
     the goal of *a role* is *a number*; known as goal.
     the move place with *a thing*, *a second thing*, *a third thing* and *a fourth thing* is legal; known as legal_place.
     openpair; known as openpair.
@@ -64,32 +64,32 @@ the text of the game is at "sources/cram.hrf".
 
 the move place with a thing, a second thing, a third thing and a fourth thing is legal at a time if
     the thing adjacent the second thing with the third thing with the fourth thing
-    and the thing cell the second thing with empty at the time
-    and the third thing cell the fourth thing with empty at the time.
+    and the cell the thing by the second thing holds empty at the time
+    and the cell the third thing by the fourth thing holds empty at the time.
 
 openpair at a time if
     a thing adjacent a second thing with a third thing with a fourth thing
-    and the thing cell the second thing with empty at the time
-    and the third thing cell the fourth thing with empty at the time.
+    and the cell the thing by the second thing holds empty at the time
+    and the cell the third thing by the fourth thing holds empty at the time.
 
 the game is terminal at a time if
     it is not the case that openpair at the time.
 
 the goal of red is 0 at a time if
     the game is terminal at the time
-    and red is a control at the time.
+    and red has the move at the time.
 
 the goal of blue is 100 at a time if
     the game is terminal at the time
-    and red is a control at the time.
+    and red has the move at the time.
 
 the goal of blue is 0 at a time if
     the game is terminal at the time
-    and blue is a control at the time.
+    and blue has the move at the time.
 
 the goal of red is 100 at a time if
     the game is terminal at the time
-    and blue is a control at the time.
+    and blue has the move at the time.
 
 the goal of red is 50 at a time if
     it is not the case that the game is terminal at the time.
@@ -98,50 +98,50 @@ the goal of blue is 50 at a time if
     it is not the case that the game is terminal at the time.
 
 when the move place with a thing, a second thing, a third thing and a fourth thing is made
-    and red is a control
-then the thing cell the second thing with red
-    and the third thing cell the fourth thing with red.
+    and red has the move
+then the cell the thing by the second thing holds red
+    and the cell the third thing by the fourth thing holds red.
 
 when the move place with a thing, a second thing, a third thing and a fourth thing is made
-    and blue is a control
-then the thing cell the second thing with blue
-    and the third thing cell the fourth thing with blue.
+    and blue has the move
+then the cell the thing by the second thing holds blue
+    and the cell the third thing by the fourth thing holds blue.
 
 when the move place with a thing, a second thing, a third thing and a fourth thing is made
-then it is not the case that the thing cell the second thing with empty
-    and it is not the case that the third thing cell the fourth thing with empty.
+then it is not the case that the cell the thing by the second thing holds empty
+    and it is not the case that the cell the third thing by the fourth thing holds empty.
 
 when the move place with a thing, a second thing, a third thing and a fourth thing is made
-    and red is a control
-then blue is a control
-    and it is not the case that red is a control.
+    and red has the move
+then blue has the move
+    and it is not the case that red has the move.
 
 when the move place with a thing, a second thing, a third thing and a fourth thing is made
-    and blue is a control
-then red is a control
-    and it is not the case that blue is a control.
+    and blue has the move
+then red has the move
+    and it is not the case that blue has the move.
 
 it must not be true that
     the move place with a thing, a second thing, a third thing and a fourth thing is made
     and it is not the case that the move place with the thing, the second thing, the third thing and the fourth thing is legal.
 
-initially 1 cell 1 with empty
-    and 1 cell 2 with empty
-    and 1 cell 3 with empty
-    and 1 cell 4 with empty
-    and 2 cell 1 with empty
-    and 2 cell 2 with empty
-    and 2 cell 3 with empty
-    and 2 cell 4 with empty
-    and 3 cell 1 with empty
-    and 3 cell 2 with empty
-    and 3 cell 3 with empty
-    and 3 cell 4 with empty
-    and 4 cell 1 with empty
-    and 4 cell 2 with empty
-    and 4 cell 3 with empty
-    and 4 cell 4 with empty
-    and red is a control.
+initially the cell 1 by 1 holds empty
+    and the cell 1 by 2 holds empty
+    and the cell 1 by 3 holds empty
+    and the cell 1 by 4 holds empty
+    and the cell 2 by 1 holds empty
+    and the cell 2 by 2 holds empty
+    and the cell 2 by 3 holds empty
+    and the cell 2 by 4 holds empty
+    and the cell 3 by 1 holds empty
+    and the cell 3 by 2 holds empty
+    and the cell 3 by 3 holds empty
+    and the cell 3 by 4 holds empty
+    and the cell 4 by 1 holds empty
+    and the cell 4 by 2 holds empty
+    and the cell 4 by 3 holds empty
+    and the cell 4 by 4 holds empty
+    and red has the move.
 
 % EpilogJS's state after the play (the twin's final state under LPS2 must be the same):
 %   - control(red)
