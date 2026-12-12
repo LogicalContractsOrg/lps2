@@ -2,7 +2,7 @@
 
 Source: an L4 file (smucclaw/l4-ide) — ceo-performance-award.l4
 Translator: the L4 translator
-Date: 2026-09-29
+Date: 2026-12-12
 
 ## Summary
 

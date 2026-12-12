@@ -24,28 +24,32 @@ the events are:
     the contract milestone achievement requirement starts on day *a day* with tranche *a tranche* and award state *an award state*; known as contract_milestone_achievement_requirement_starts.
     the contract vesting requirement starts on day *a day* with tranche *a tranche* and award state *an award state*; known as contract_vesting_requirement_starts.
 
-the templates are:
-    the termination reason of *a ceo award state* is *a value*; known as the_termination_reason_of_ceo_award_state.
-    the musk service status of *a ceo award state* is *a value*; known as the_musk_service_status_of_ceo_award_state.
+the functions are:
     the value of seventh and half anniversary is *a value*; known as value_of_seventh_and_half_anniversary.
     the value of grant date is *a value*; known as value_of_grant_date.
     the value of trillion for value *a value* is *a value input*; known as value_of_trillion.
     the value of billion for value *a value* is *a value input*; known as value_of_billion.
     the value of million for value *a value* is *a value input*; known as value_of_million.
+    the value of fifth anniversary is *a value*; known as value_of_fifth_anniversary.
+    the value of performance end date is *a value*; known as value_of_performance_end_date.
+    the value of required market cap for tranche for tranche number *a tranche number* is *a value*; known as value_of_required_market_cap_for_tranche.
+
+the templates are:
+    the termination reason of *a ceo award state* is *a value*; known as the_termination_reason_of_ceo_award_state.
+    the musk service status of *a ceo award state* is *a value*; known as the_musk_service_status_of_ceo_award_state.
     the last closing price of *a tesla performance metrics* is *a value*; known as the_last_closing_price_of_tesla_performance_metrics.
     the per share consideration of *a tesla performance metrics* is *a value*; known as the_per_share_consideration_of_tesla_performance_metrics.
     the performance metrics of *a ceo award state* is *a value*; known as the_performance_metrics_of_ceo_award_state.
     the earned tranches of *a ceo award state* is *a value*; known as the_earned_tranches_of_ceo_award_state.
-    the value of fifth anniversary is *a value*; known as value_of_fifth_anniversary.
     the ceo succession framework of *a ceo award state* is *a value*; known as the_ceo_succession_framework_of_ceo_award_state.
     the covered event occurred of *a ceo award state* is *a value*; known as the_covered_event_occurred_of_ceo_award_state.
     the covered event type of *a ceo award state* is *a value*; known as the_covered_event_type_of_ceo_award_state.
     the hsr waiting period expired of *a ceo award state* is *a value*; known as the_hsr_waiting_period_expired_of_ceo_award_state.
     the shareholder approval received of *a ceo award state* is *a value*; known as the_shareholder_approval_received_of_ceo_award_state.
     the current date of *a ceo award state* is *a value*; known as the_current_date_of_ceo_award_state.
-    the value of performance end date is *a value*; known as value_of_performance_end_date.
-    the value of performance period years is *a value*; known as value_of_performance_period_years.
-    the value of required market cap for tranche for tranche number *a tranche number* is *a value*; known as value_of_required_market_cap_for_tranche.
+
+the constants are:
+    performance period years is 10.
 
 the knowledge base ceo_performance_award includes:
 
@@ -168,71 +172,60 @@ the hsr waiting period expired of example_award_state_active is true.
 
 the shareholder approval received of example_award_state_active is true.
 
-the value of million for value a value is a value input if
-    the value input = value * 1000000.
+the value of million for value a value V is a value input N if
+    N = V * 1000000.
 
-the value of billion for value a value is a value input if
-    the value of million for value the value is a second value input
-    and the value input = second value input * 1000.
+the value of billion for value a value is a value input V if
+    V = the value of million for value the value * 1000.
 
-the value of trillion for value a value is a value input if
-    the value of billion for value the value is a second value input
-    and the value input = second value input * 1000.
+the value of trillion for value a value is a value input V if
+    V = the value of billion for value the value * 1000.
 
-the value of performance period years is 10 if
-    .
+the value of required market cap for tranche for tranche number a tranche number is the value of trillion for value 2 if
+    the tranche number is equal to 1.
 
-the value of required market cap for tranche for tranche number a tranche number is a value if
-    the tranche number is equal to 1
-    and the value of trillion for value 2 is the value.
+the value of required market cap for tranche for tranche number a tranche number T is a value V if
+    T is not equal to 1
+    and T >= 2
+    and T <= 10
+    and the value of trillion for value 2 is a value input N
+    and a thing M = T - 1
+    and a thing K = M * the value of billion for value 500
+    and V = N + K.
 
-the value of required market cap for tranche for tranche number a tranche number is a value if
-    the tranche number is different from 1
-    and the tranche number >= 2
-    and the tranche number <= 10
-    and the value of trillion for value 2 is a value input
-    and a thing = tranche number - 1
-    and the value of billion for value 500 is a second value input
-    and a second thing = thing * second value input
-    and the value = value input + second thing.
+the value of required market cap for tranche for tranche number a tranche number T is the value of trillion for value 7.5 if
+    T is not equal to 1
+    and T < 2
+    and T is equal to 11.
 
-the value of required market cap for tranche for tranche number a tranche number is a value if
-    the tranche number is different from 1
-    and the tranche number < 2
-    and the tranche number is equal to 11
-    and the value of trillion for value 7.5 is the value.
+the value of required market cap for tranche for tranche number a tranche number T is the value of trillion for value 8.5 if
+    T is not equal to 1
+    and T < 2
+    and T is not equal to 11
+    and T is equal to 12.
 
-the value of required market cap for tranche for tranche number a tranche number is a value if
-    the tranche number is different from 1
-    and the tranche number < 2
-    and the tranche number is different from 11
-    and the tranche number is equal to 12
-    and the value of trillion for value 8.5 is the value.
+the value of required market cap for tranche for tranche number a tranche number T is 0 if
+    T is not equal to 1
+    and T < 2
+    and T is not equal to 11
+    and T is not equal to 12.
 
-the value of required market cap for tranche for tranche number a tranche number is 0 if
-    the tranche number is different from 1
-    and the tranche number < 2
-    and the tranche number is different from 11
-    and the tranche number is different from 12.
+the value of required market cap for tranche for tranche number a tranche number T is the value of trillion for value 7.5 if
+    T is not equal to 1
+    and T > 10
+    and T is equal to 11.
 
-the value of required market cap for tranche for tranche number a tranche number is a value if
-    the tranche number is different from 1
-    and the tranche number > 10
-    and the tranche number is equal to 11
-    and the value of trillion for value 7.5 is the value.
+the value of required market cap for tranche for tranche number a tranche number T is the value of trillion for value 8.5 if
+    T is not equal to 1
+    and T > 10
+    and T is not equal to 11
+    and T is equal to 12.
 
-the value of required market cap for tranche for tranche number a tranche number is a value if
-    the tranche number is different from 1
-    and the tranche number > 10
-    and the tranche number is different from 11
-    and the tranche number is equal to 12
-    and the value of trillion for value 8.5 is the value.
-
-the value of required market cap for tranche for tranche number a tranche number is 0 if
-    the tranche number is different from 1
-    and the tranche number > 10
-    and the tranche number is different from 11
-    and the tranche number is different from 12.
+the value of required market cap for tranche for tranche number a tranche number T is 0 if
+    T is not equal to 1
+    and T > 10
+    and T is not equal to 11
+    and T is not equal to 12.
 
 scenario trace_702 is:
     % #TRACE (`Eligible Service Requirement` OF `Example Award State Active`) (line 702) is not translated: outside what the translator covers: "a function applied to fewer or more inputs than it takes"
