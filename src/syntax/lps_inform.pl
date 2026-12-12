@@ -151,6 +151,7 @@ flush(Acc, L, Ss, Rest) :-
       room(N)  kind(N, K)  prop(N, P)  in(N, H)  on(N, S)  carried(N, P)
       worn(N, P)  map(Dir, From, To)  door_map(Door, Dir, From, To)
       key(Lock, Key)  desc(N, Text)  user_kind(K, Base, Props)  script(Cmds)
+      number_property(P)  number_of(N, P, Value)  definition(N, Adj, P, Op, Value)
     plus `last_room` and `last_subject` for `here` and `It`. */
 
 :- dynamic w/1, last_room/1, last_subject/1.
@@ -184,7 +185,9 @@ story_name(Stem, Name) :-
 %
 %	One sentence into facts, or a diagnostic. `none` when it was taken.
 sentence(File, Line, Text, Diag) :-
-	(   rule_register(Text, What)
+	(   catch(number_sentence(Text), _, fail)
+	->  Diag = none
+	;   rule_register(Text, What)
 	->  format(atom(M), 'not translated (~w): the rule register is not assertions — ~w', [What, Text]),
 	    src(File, Line, Src), diag(warning, inform_rule, Src, M, Diag)
 	;   catch(assertion(Text), _, fail)
@@ -199,6 +202,34 @@ sentence(File, Line, Text, Diag) :-
 	).
 
 src(File, Line, src(File, Line, 0, inform)).
+
+/* A number property of an object, its value, and a definition by it
+   (review 5, I1): "Ogg has a number called hunger." is a fluent with 0 by
+   default, "The hunger of Ogg is 0." its initial value, and "Definition:
+   Ogg is hungry if the hunger of Ogg is greater than 2." an intensional
+   fluent, true at each time the comparison holds. The story's rules that
+   change the value (`increment the hunger of Ogg`) stay reported. */
+number_sentence(Text) :-
+	re_matchsub("^(.+?) has a number called ([a-z][a-z ]*?)\\.?$"/i, Text, Sub, []), !,
+	object_name(Sub.1, N), known_object(N),
+	normalize_space(atom(P), Sub.2), add(number_property(P)), add(number_of(N, P, 0)).
+number_sentence(Text) :-
+	re_matchsub("^The ([a-z][a-z ]*?) of (.+?) is (-?\\d+)\\.?$"/i, Text, Sub, []),
+	normalize_space(atom(P0), Sub.1), downcase_atom(P0, P), w(number_property(P)), !,
+	object_name(Sub.2, N), w(number_of(N, P, _)),
+	number_string(V, Sub.3),
+	retractall(w(number_of(N, P, _))), add(number_of(N, P, V)).
+number_sentence(Text) :-
+	re_matchsub("^Definition: (.+?) is ([a-z]+) if the ([a-z][a-z ]*?) of (.+?) is (greater than |less than |at least |at most )?(-?\\d+)\\.?$"/i, Text, Sub, []),
+	object_name(Sub.1, N), object_name(Sub.4, N),
+	normalize_space(atom(P0), Sub.3), downcase_atom(P0, P), w(number_property(P)), w(number_of(N, P, _)),
+	downcase_atom(Sub.2, Adj), \+ w(prop(_, Adj)),
+	normalize_space(atom(OpW), Sub.5), op_words(OpW, Op),
+	number_string(V, Sub.6),
+	add(definition(N, Adj, P, Op, V)).
+
+op_words('greater than', >). op_words('less than', <). op_words('at least', >=).
+op_words('at most', =<). op_words('', =).
 
 /* What is not an assertion, by Inform's own words — its rulebooks, its
    headings, its tables and options — and by the shape of a sentence: a
@@ -585,8 +616,9 @@ set_subject(N) :-
 
 %	"The cube and the ball" → [cube, ball]; "X, Y and Z".
 subject_list(S0, Ns) :-
-	re_split("(?:,\\s*| and )", S0, Parts0),
-	exclude([P]>>re_matchsub("^(?:,\\s*| and )$", P, _, []), Parts0, Parts),
+	%  (the serial comma: "X, Y, and Z")
+	re_split("(?:,\\s*(?:and )?| and )", S0, Parts0),
+	exclude([P]>>re_matchsub("^(?:,\\s*(?:and )?| and )$", P, _, []), Parts0, Parts),
 	findall(N, ( member(P, Parts), normalize_space(string(P1), P), P1 \== "", object_name(P1, N) ), Ns),
 	( Ns = [First|_] -> set_subject(First) ; true ).
 
@@ -672,7 +704,21 @@ emit_le_(File, Name) :-
 	    forall(member(P, Ps), format("    *a thing* is ~w.~n", [P])),
 	    format("~n", [])
 	),
+	%  number properties and the definitions by them: fluents
+	findall(P, w(number_property(P)), NPs0), sort(NPs0, NPs),
+	findall(A, w(definition(_, A, _, _, _)), As0), sort(As0, As),
+	(   NPs == [] -> true
+	;   format("the fluents are:~n", []),
+	    forall(member(P, NPs), format("    the ~w of *a thing* is *a number*; 0 by default.~n", [P])),
+	    forall(member(A, As), format("    *a thing* is ~w.~n", [A])),
+	    format("~nthe functions are:~n", []),
+	    forall(member(P, NPs), format("    the ~w of *a thing* is *a number*.~n", [P])),
+	    format("~n", [])
+	),
 	format("the knowledge base ~w includes:~n~n", [NameWords]),
+	forall(w(definition(N, A, P, Op, V)),
+	       ( op_text(Op, OT),
+		 format("~w is ~w at a time if~n    the ~w of ~w ~w ~w.~n~n", [N, A, P, N, OT, V]) )),
 	forall(w(room(R)), format("~w is a room.~n", [R])),
 	forall(w(kind(N, K)), ( kind_sentence(N, K) )),
 	forall(( w(prop(N, P)), timeless_prop(P, LE) ), format("~w is ~w.~n", [N, LE])),
@@ -693,6 +739,8 @@ emit_le_(File, Name) :-
 	    foldl(script_turn, Cmds, 1, _)
 	;   true
 	).
+
+op_text(>, '>'). op_text(<, '<'). op_text(>=, '>='). op_text(=<, '=<'). op_text(=, '=').
 
 kind_sentence(N, person) :- !, format("~w is a person.~n", [N]).
 kind_sentence(N, K) :- format("~w is a ~w.~n", [N, K]).
@@ -724,6 +772,7 @@ initial_fact(F) :- w(on(N, H)), format(atom(F), "~w is on ~w", [N, H]).
 initial_fact(F) :- w(carried(N, P)), format(atom(F), "~w carries ~w", [P, N]).
 initial_fact(F) :- w(worn(N, P)), format(atom(F), "~w wears ~w", [P, N]).
 initial_fact(F) :- w(prop(N, closed)), format(atom(F), "~w is closed", [N]).
+initial_fact(F) :- w(number_of(N, P, V)), format(atom(F), "the ~w of ~w is ~w", [P, N, V]).
 initial_fact(F) :- w(prop(N, locked)), format(atom(F), "~w is locked", [N]).
 initial_fact(F) :-
 	%  The player starts in the first room, as Inform's does, unless placed.
@@ -769,6 +818,10 @@ cmd_form(Ws, S) :- append([unlock|Xs], [with|Ys], Ws), Xs \== [], Ys \== [], !,
 	noun(Xs, X), noun(Ys, Y), format(string(S), "the command is to unlock ~w with ~w", [X, Y]).
 cmd_form(Ws, S) :- append([lock|Xs], [with|Ys], Ws), Xs \== [], Ys \== [], !,
 	noun(Xs, X), noun(Ys, Y), format(string(S), "the command is to lock ~w with ~w", [X, Y]).
+cmd_form([unlock|Xs], S) :- Xs \== [], \+ memberchk(with, Xs), the_key_of(Xs, K), !,
+	noun(Xs, X), format(string(S), "the command is to unlock ~w with ~w", [X, K]).
+cmd_form([lock|Xs], S) :- Xs \== [], \+ memberchk(with, Xs), the_key_of(Xs, K), !,
+	noun(Xs, X), format(string(S), "the command is to lock ~w with ~w", [X, K]).
 
 dir_word(n, north). dir_word(s, south). dir_word(e, east). dir_word(w, west).
 dir_word(u, up). dir_word(d, down). dir_word(ne, northeast). dir_word(nw, northwest).
@@ -782,8 +835,16 @@ noun(Ws, N) :-
 	atomic_list_concat(Ws, '_', Joined),
 	(   known_object(Joined) -> N = Joined
 	;   known_object(K), atom_concat(_, Joined, K), atom_concat(_, Suffix, K), atom_concat('_', Joined, Suffix) -> N = K
+	;   %  the first words of one object's name ("mesh" for mesh_basket),
+	    %  as Inform's parser reads them, when no other object starts so
+	    atom_concat(Joined, '_', Prefix),
+	    setof(K, ( known_object(K), atom_concat(Prefix, _, K) ), [K1]) -> N = K1
 	;   N = Joined
 	).
+
+%	"unlock case" with no key: Inform uses the matching key the story
+%	states for it, when there is one.
+the_key_of(Ws, K) :- noun(Ws, L), w(key(L, K)), !.
 
 known_object(N) :- w(thing(N)) ; w(room(N)) ; w(kind(N, _)) ; w(in(N, _)) ; w(on(N, _)) ; w(carried(N, _)).
 

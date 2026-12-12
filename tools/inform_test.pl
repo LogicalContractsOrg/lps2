@@ -227,6 +227,19 @@ has_diag(Diags, Code, What, Words) :-
 	( What == any -> true ; format(atom(W), '(~w)', [What]), sub_atom(M, _, _, _, W) ),
 	sub_atom(M, _, _, _, Words), !.
 
+regression('a number property is a fluent, its definition an intensional fluent', (
+	translate(numbers, "The Shop is a room. Ogg is a man in the Shop.\n\nOgg has a number called hunger. The hunger of Ogg is 3.\n\nDefinition: Ogg is hungry if the hunger of Ogg is greater than 2.\n", LE, _, Ds),
+	sub_string(LE, _, _, _, "the hunger of *a thing* is *a number*; 0 by default."),
+	sub_string(LE, _, _, _, "ogg is hungry at a time if\n    the hunger of ogg > 2."),
+	sub_string(LE, _, _, _, "and the hunger of ogg is 3"),
+	\+ has_diag(Ds, inform_rule, any, 'hunger') )).
+regression('a serial comma, a name by its first word, a lock by its matching key', (
+	translate(serial, "The Shop is a room. A case is a closed locked lockable openable container in the Shop. The case contains some cake donuts and some apple fritters. The cake donuts, the jelly donuts, and the apple fritters are edible. The matching key of the case is a silver key. The silver key is in a mesh basket. The mesh basket is closed and openable. It is in the Shop.\n\nTest me with \"open mesh / take key / unlock case / lock case\".\n", LE, _, _),
+	sub_string(LE, _, _, _, "apple_fritters is edible."),
+	\+ sub_string(LE, _, _, _, "and_the"),
+	sub_string(LE, _, _, _, "the command is to open mesh_basket"),
+	sub_string(LE, _, _, _, "the command is to unlock case with silver_key"),
+	sub_string(LE, _, _, _, "the command is to lock case with silver_key") )).
 regression('a table is reported as a table', (
 	translate(table, "The Hall is a room.\n\nTable of Answers\nquestion\tanswer\n\"why\"\t\"because\"\n\nTest me with \"look\".\n", _, _, Ds),
 	has_diag(Ds, inform_rule, table, 'Table of Answers') )).

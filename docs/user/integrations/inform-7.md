@@ -1,6 +1,6 @@
 # Inform 7 and LPS
 
-*Kind: migration guide · Audience: Inform 7 authors · Status: current (checked 2026-12-08)*
+*Kind: migration guide · Audience: Inform 7 authors · Status: current (checked 2026-12-12)*
 
 This guide is for authors who write in Inform 7 and want to see what their source
 text becomes in LPS, the Logic Production System. We assume that you know Inform
@@ -242,6 +242,8 @@ change; every other sentence is stated once and never changes.
 | `X is in Y`, `X is on Y`, `In Y is X`, `Y contains X and Z`, `X is here` | initially `X is in Y`, `X is on Y` | What holds something becomes a container, what supports something a supporter, unless it is a room or already has a kind |
 | `X is carried by P`, `P carries X`, `X is worn by P`, `P wears X` | initially `P carries X`, `P wears X` | |
 | `The matching key of the case is a silver key.` | `the key of case is silver_key.` | |
+| `Ogg has a number called hunger.` and `The hunger of Ogg is 0.` | the fluent `the hunger of *a thing* is *a number*; 0 by default.` and initially `the hunger of ogg is 0` | A number property of one object. The rules that change it (`increment the hunger of Ogg`) are reported |
+| `Definition: Ogg is hungry if the hunger of Ogg is greater than 2.` | the fluent `*a thing* is hungry.` and the rule `ogg is hungry at a time if the hunger of ogg > 2.` | A definition of one object by a comparison of one of its number properties (`greater than`, `less than`, `at least`, `at most`, or equality). Other definitions are reported |
 | `The Twisty Passage is east of the Twisted Passage.` and its variants | `east from twisted_passage goes to twisty_passage.` | The library makes each connection run both ways |
 | `West of the Twisty Passage is nowhere.` | `west from twisty_passage goes nowhere.` | No exit that way, and none inferred from the opposite connection |
 | a door: `It is east of the Hall and west of the Study.` | `the oak door leads east from hall to study.` | |
@@ -257,7 +259,9 @@ change; every other sentence is stated once and never changes.
 An object's name is its words in lower case, joined by underscores, without the
 article. A later sentence may name an object by the last words of its name; the
 script is read the same way, so `get donuts` becomes
-`the command is to take cake_donuts`. Where two names end in the same words
+`the command is to take cake_donuts`. The script may also name an object by the
+first words of its name when no other object's name starts with them, so
+`open mesh` becomes `the command is to open mesh_basket`. Where two names end in the same words
 (`silver key`, `brass key`), the short form `key` takes the first one declared.
 `It` is the last object declared, and `here` the last room.
 
@@ -298,7 +302,9 @@ openable), and opacity, light and gender have no effect on any action.
 cycles to a turn. The commands that the library knows are `look` (`l`), `inventory`
 (`i`, `inv`), `wait` (`z`), the directions (`n`, `go north` …), `examine` (`x`),
 `take` (`get`), `drop`, `open`, `close`, `enter`, `exit` (`out`, `leave`),
-`put X in Y`, `put X on Y`, `unlock X with Y` and `lock X with Y`. Any other command,
+`put X in Y`, `put X on Y`, `unlock X with Y` and `lock X with Y`. `unlock X` and
+`lock X` without a key use the matching key that the source states for X, as
+Inform does. Any other command,
 including `get all`, a request to a character and a verb of your own, becomes a
 comment, and its turn stays empty. If a rule of yours needs more than four cycles to
 settle, raise `the maximum time is`. The play panel uses neither the scenario nor the
@@ -400,7 +406,8 @@ not the taking of the object.
 
 A sentence is reported, and adds nothing to the translated story, when it starts with
 one of these words: `Before`, `Instead`, `After`, `Every turn`, `Check`,
-`Carry out`, `Report`, `When`, `At`, `To`, `Definition:`, `Rule for`, a persuasion
+`Carry out`, `Report`, `When`, `At`, `To`, `Definition:` (except a definition by
+a number property, above), `Rule for`, a persuasion
 rule, `Unsuccessful attempt`, `This is the`, `Understand`, `Table of`, `Use`,
 `Include`, `Release along with`, or a heading (`Volume`, `Book`, `Part`, `Chapter`,
 `Section`). Headings are only structure, so their notes can be ignored. An `Include`
@@ -415,10 +422,10 @@ A sentence is also reported, whatever its first word, when it has one of these s
 - a scene (`… is a scene`, `… begins when …`, `… ends … when …`);
 - any other sentence with `when` outside its quotes, since an assertion has no
   condition;
-- a new action (`… is an action …`), a property (`… can be …`, `… has a …`), a kind
-  of value;
-- a value: a sentence whose complement is a number (`The hunger of Ogg is 0.`,
-  `The maximum score is 1.`).
+- a new action (`… is an action …`), a property (`… can be …`, `… has a …`, except
+  `X has a number called …` for an object), a kind of value;
+- a value: a sentence whose complement is a number (`The maximum score is 1.`),
+  except the value of a number property that an object has.
 
 Any other sentence that matches no assertion form, such as a verb
 (`The verb to admire means the admiring relation.`), a `usually` sentence or
@@ -431,7 +438,7 @@ and the line. What to do with them is the subject of
 
 ## How the translation was checked
 
-The check is the script `tools/inform_test.sh`, run on 8 December 2026. It does not
+The check is the script `tools/inform_test.sh`, run on 12 December 2026. It does not
 run Inform. Each of the 11 sources is translated, and the translated story is run
 with its script. Three things are then checked:
 
@@ -461,13 +468,15 @@ build that made it; *IQ Test*'s says build 6M22, which falls between the release
 | TakingInventory | test case | 2 | 3 | no |
 | C9SceneEndSequence | test case | 7 | 4 | no |
 | IQTest | documentation example | 6 | 15 | no |
-| BostonCream | documentation example | 31 | 17 | no |
+| BostonCream | documentation example | 28 | 17 | no |
 | MRE | documentation example | 15 | 5 | no |
 
 All 11 sources pass every check that applies to them. "Cycles" counts the cycles in
-which at least one event happens. The same script checks 7 single sentences, each on
-a small source text of its own (a table, a scene, a condition, comments and
-substitutions, names, `nowhere`, and the name of a translated story); all 7 pass.
+which at least one event happens. The same script checks 9 single sentences, each on
+a small source text of its own (a number property and its definition, a list with
+a serial comma with names by their first words and keys, a table, a scene, a
+condition, comments and substitutions, names, `nowhere`, and the name of a
+translated story); all 9 pass.
 
 Two limits follow from the method. The comparison is of events, never of the text the
 narrator prints against the text Inform prints. And 11 sources are a small sample: a
