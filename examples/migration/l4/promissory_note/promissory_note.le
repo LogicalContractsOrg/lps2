@@ -154,10 +154,8 @@ when the contract payment obligations starts on day a day with outstanding payme
     and the value of currency of monthly installment amount is a second value
     and the value of value of monthly installment amount is a third value
     and the value of the lesser of for value the third value and b the value is a value input
-    and the value of value of total repayment amount is a fourth value
-    and a thing = fourth value - value
-    and the value of value of monthly installment amount is a fifth value
-    and a second thing = thing / fifth value
+    and a thing = the value of value of total repayment amount - value
+    and a second thing = thing / the value of value of monthly installment amount
     and a third thing = second thing + 1
     and a fourth thing = third thing * days in a month
     and a fifth thing = ceiling(fourth thing)
@@ -174,17 +172,12 @@ then the contract is fulfilled.
 when a party does pay monthly installment to with recipient a recipient and amount currency a currency and amount value a value on day a day
     and payment obligations obliges the party to pay monthly installment to with recipient the recipient by day a due day as its first obligation given outstanding payment amount currency a second currency and outstanding payment amount value a second value
     and the day <= the due day
-    and the value of currency of monthly installment amount is a third value
     and the value of value of monthly installment amount is a fourth value
-    and the value of the lesser of for value the fourth value and b the second value is a value input
-    and the value of value of total repayment amount is a fifth value
-    and a thing = fifth value - second value
-    and the value of value of monthly installment amount is a sixth value
-    and a second thing = thing / sixth value
+    and a thing = the value of value of total repayment amount - second value
+    and a second thing = thing / the value of value of monthly installment amount
     and a third thing = second thing + 1
     and a fourth thing = third thing * days in a month
-    and the currency is equal to the third value
-    and a fifth thing = value input - 0.05
+    and a fifth thing = the value of the lesser of for value the fourth value and b the second value - 0.05
     and the value >= the fifth thing
     and the value of currency of monthly installment amount is a seventh value
     and a b = second value - value
@@ -192,10 +185,8 @@ when a party does pay monthly installment to with recipient a recipient and amou
     and the value of currency of monthly installment amount is a eighth value
     and the value of value of monthly installment amount is a ninth value
     and the value of the lesser of for value the ninth value and b the b is a second value input
-    and the value of value of total repayment amount is a n10 value
-    and a sixth thing = n10 value - b
-    and the value of value of monthly installment amount is a n11 value
-    and a seventh thing = sixth thing / n11 value
+    and a sixth thing = the value of value of total repayment amount - b
+    and a seventh thing = sixth thing / the value of value of monthly installment amount
     and a eighth thing = seventh thing + 1
     and a ninth thing = eighth thing * days in a month
     and a n10 thing = ceiling(ninth thing)
@@ -208,17 +199,12 @@ then payment obligations obliges the_borrower to pay monthly installment to with
 when a party does pay monthly installment to with recipient a recipient and amount currency a currency and amount value a value on day a day
     and payment obligations obliges the party to pay monthly installment to with recipient the recipient by day a due day as its first obligation given outstanding payment amount currency a second currency and outstanding payment amount value a second value
     and the day <= the due day
-    and the value of currency of monthly installment amount is a third value
     and the value of value of monthly installment amount is a fourth value
-    and the value of the lesser of for value the fourth value and b the second value is a value input
-    and the value of value of total repayment amount is a fifth value
-    and a thing = fifth value - second value
-    and the value of value of monthly installment amount is a sixth value
-    and a second thing = thing / sixth value
+    and a thing = the value of value of total repayment amount - second value
+    and a second thing = thing / the value of value of monthly installment amount
     and a third thing = second thing + 1
     and a fourth thing = third thing * days in a month
-    and the currency is equal to the third value
-    and a fifth thing = value input - 0.05
+    and a fifth thing = the value of the lesser of for value the fourth value and b the second value - 0.05
     and the value >= the fifth thing
     and the value of currency of monthly installment amount is a seventh value
     and a sixth thing = second value - value
@@ -232,10 +218,8 @@ when something happens on day a day
     and the value of currency of monthly installment amount is a second value
     and the value of value of monthly installment amount is a third value
     and the value of the lesser of for value the third value and b the value is a value input
-    and the value of value of total repayment amount is a fourth value
-    and a thing = fourth value - value
-    and the value of value of monthly installment amount is a fifth value
-    and a second thing = thing / fifth value
+    and a thing = the value of value of total repayment amount - value
+    and a second thing = thing / the value of value of monthly installment amount
     and a third thing = second thing + 1
     and a fourth thing = third thing * days in a month
     and a fifth thing = ceiling(fourth thing)
@@ -248,37 +232,27 @@ then payment obligations obliges the_borrower to pay monthly installment to with
 when a party does pay monthly installment to with recipient a recipient and amount currency a currency and amount value a value on day a day
     and payment obligations obliges the party to pay monthly installment to with recipient the recipient by day a due day as its second obligation given outstanding payment amount currency a second currency and outstanding payment amount value a second value
     and the day <= the due day
-    and the value of currency of monthly installment amount is a third value
     and the value of value of monthly installment amount is a fourth value
     and the value of the lesser of for value the fourth value and b the second value is a value input
-    and the value of value of total repayment amount is a fifth value
-    and a thing = fifth value - second value
-    and the value of value of monthly installment amount is a sixth value
-    and a second thing = thing / sixth value
+    and a thing = the value of value of total repayment amount - second value
+    and a second thing = thing / the value of value of monthly installment amount
     and a third thing = second thing + 1
     and a fourth thing = third thing * days in a month
     and the value of currency of monthly installment amount is a seventh value
     and the value of value of monthly installment amount is a eighth value
-    and the value of the lesser of for value the eighth value and b the second value is a second value input
-    and the value of value of total repayment amount is a ninth value
-    and a fifth thing = ninth value - second value
-    and the value of value of monthly installment amount is a n10 value
-    and a sixth thing = fifth thing / n10 value
+    and a fifth thing = the value of value of total repayment amount - second value
+    and a sixth thing = fifth thing / the value of value of monthly installment amount
     and a seventh thing = sixth thing + 1
     and a eighth thing = seventh thing * days in a month
     and the value of currency of monthly installment amount is a n11 value
     and the value of value of monthly installment amount is a n12 value
-    and the value of the lesser of for value the n12 value and b the second value is a third value input
-    and the value of value of total repayment amount is a n13 value
-    and a ninth thing = n13 value - second value
-    and the value of value of monthly installment amount is a n14 value
-    and a n10 thing = ninth thing / n14 value
+    and a ninth thing = the value of value of total repayment amount - second value
+    and a n10 thing = ninth thing / the value of value of monthly installment amount
     and a n11 thing = n10 thing + 1
     and a n12 thing = n11 thing * days in a month
     and the interest rate of late_payment_penalty is a n15 value
-    and a n13 thing = third value input * n15 value
-    and a n14 thing = second value input + n13 thing
-    and the currency is equal to the third value
+    and a n13 thing = the value of the lesser of for value the n12 value and b the second value * n15 value
+    and a n14 thing = the value of the lesser of for value the eighth value and b the second value + n13 thing
     and a n15 thing = n14 thing - 0.05
     and the value >= the n15 thing
 then the contract is fulfilled
@@ -293,57 +267,42 @@ then payment obligations obliges the_borrower to pay monthly installment to with
 % The third obligation of Payment Obligations: met, or its deadline missed.
 when a party does pay monthly installment to with recipient a recipient and amount currency a currency and amount value a value on day a day
     and payment obligations obliges the party to pay monthly installment to with recipient the recipient as its third obligation given outstanding payment amount currency a second currency and outstanding payment amount value a second value
-    and the value of currency of monthly installment amount is a third value
     and the value of value of monthly installment amount is a fourth value
     and the value of the lesser of for value the fourth value and b the second value is a value input
-    and the value of value of total repayment amount is a fifth value
-    and a thing = fifth value - second value
-    and the value of value of monthly installment amount is a sixth value
-    and a second thing = thing / sixth value
+    and a thing = the value of value of total repayment amount - second value
+    and a second thing = thing / the value of value of monthly installment amount
     and a third thing = second thing + 1
     and a fourth thing = third thing * days in a month
     and the value of currency of monthly installment amount is a seventh value
     and the value of value of monthly installment amount is a eighth value
     and the value of the lesser of for value the eighth value and b the second value is a second value input
-    and the value of value of total repayment amount is a ninth value
-    and a fifth thing = ninth value - second value
-    and the value of value of monthly installment amount is a n10 value
-    and a sixth thing = fifth thing / n10 value
+    and a fifth thing = the value of value of total repayment amount - second value
+    and a sixth thing = fifth thing / the value of value of monthly installment amount
     and a seventh thing = sixth thing + 1
     and a eighth thing = seventh thing * days in a month
     and the value of currency of monthly installment amount is a n11 value
     and the value of value of monthly installment amount is a n12 value
-    and the value of the lesser of for value the n12 value and b the second value is a third value input
-    and the value of value of total repayment amount is a n13 value
-    and a ninth thing = n13 value - second value
-    and the value of value of monthly installment amount is a n14 value
-    and a n10 thing = ninth thing / n14 value
+    and a ninth thing = the value of value of total repayment amount - second value
+    and a n10 thing = ninth thing / the value of value of monthly installment amount
     and a n11 thing = n10 thing + 1
     and a n12 thing = n11 thing * days in a month
     and the value of currency of monthly installment amount is a n15 value
     and the value of value of monthly installment amount is a n16 value
-    and the value of the lesser of for value the n16 value and b the second value is a fourth value input
-    and the value of value of total repayment amount is a n17 value
-    and a n13 thing = n17 value - second value
-    and the value of value of monthly installment amount is a n18 value
-    and a n14 thing = n13 thing / n18 value
+    and a n13 thing = the value of value of total repayment amount - second value
+    and a n14 thing = n13 thing / the value of value of monthly installment amount
     and a n15 thing = n14 thing + 1
     and a n16 thing = n15 thing * days in a month
     and the interest rate of late_payment_penalty is a n19 value
-    and a n17 thing = fourth value input * n19 value
-    and a n18 thing = third value input + n17 thing
+    and a n17 thing = the value of the lesser of for value the n16 value and b the second value * n19 value
+    and a n18 thing = the value of the lesser of for value the n12 value and b the second value + n17 thing
     and the value of currency of monthly installment amount is a n20 value
     and the value of value of monthly installment amount is a n21 value
-    and the value of the lesser of for value the n21 value and b the second value is a fifth value input
-    and the value of value of total repayment amount is a n22 value
-    and a n19 thing = n22 value - second value
-    and the value of value of monthly installment amount is a n23 value
-    and a n20 thing = n19 thing / n23 value
+    and a n19 thing = the value of value of total repayment amount - second value
+    and a n20 thing = n19 thing / the value of value of monthly installment amount
     and a n21 thing = n20 thing + 1
     and a n22 thing = n21 thing * days in a month
-    and a n23 thing = n18 thing - fifth value input
+    and a n23 thing = n18 thing - the value of the lesser of for value the n21 value and b the second value
     and a n24 thing = second value + n23 thing
-    and the currency is equal to the third value
     and a n25 thing = n24 thing - 0.05
     and the value >= the n25 thing
 then the contract is fulfilled
