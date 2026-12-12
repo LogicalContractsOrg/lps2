@@ -524,7 +524,10 @@ kind_and_props(Text, Kind, Props) :-
 	%  box" before "box", so a two-word kind the source declared wins.
 	append(Adjs, KindWords, As1), KindWords \== [],
 	atomic_list_concat(KindWords, '_', KindWord0), plural_singular(KindWord0, KindWord),
-	kind_word(KindWord, Kind, KindProps), !,
+	kind_word(KindWord, Kind, KindProps0), !,
+	%  a kind the story declares is kept as well (review 5, I2): `crate is
+	%  a box.`, beside the library's kind and the defaults it gives
+	( w(user_kind(KindWord, _, _)) -> KindProps = [kind(KindWord)|KindProps0] ; KindProps = KindProps0 ),
 	adj_props(Adjs, Props0),
 	append(KindProps, Props0, Props).
 
@@ -637,7 +640,9 @@ item(P, N-Kind-Props) :-
 	;   object_name(P, N), Kind = thing, Props = []
 	).
 
-declare(N, Kind, Props0) :-
+declare(N, Kind, Props1) :-
+	partition([P]>>(P = kind(_)), Props1, Kinds, Props0),
+	forall(member(kind(K), Kinds), add(declared_kind(N, K))),
 	normalise_props(Props0, Props),
 	set_subject(N),
 	(   Kind == room -> add(room(N)), retractall(last_room(_)), assertz(last_room(N))
@@ -699,9 +704,11 @@ emit_le_(File, Name) :-
 	%  get one here, so the story states them and its own rules can read them.
 	findall(P, ( w(prop(_, P)), \+ timeless_prop(P, _), \+ state_prop(P) ), Ps0),
 	sort(Ps0, Ps),
-	(   Ps == [] -> true
+	findall(K, w(declared_kind(_, K)), Ks0), sort(Ks0, Ks),
+	(   Ps == [], Ks == [] -> true
 	;   format("the templates are:~n", []),
 	    forall(member(P, Ps), format("    *a thing* is ~w.~n", [P])),
+	    forall(member(K, Ks), ( kind_phrase(K, KP), format("    *a thing* is ~w.~n", [KP]) )),
 	    format("~n", [])
 	),
 	%  number properties and the definitions by them: fluents
@@ -721,6 +728,7 @@ emit_le_(File, Name) :-
 		 format("~w is ~w at a time if~n    the ~w of ~w ~w ~w.~n~n", [N, A, P, N, OT, V]) )),
 	forall(w(room(R)), format("~w is a room.~n", [R])),
 	forall(w(kind(N, K)), ( kind_sentence(N, K) )),
+	forall(w(declared_kind(N, K)), ( kind_phrase(K, KP), format("~w is ~w.~n", [N, KP]) )),
 	forall(( w(prop(N, P)), timeless_prop(P, LE) ), format("~w is ~w.~n", [N, LE])),
 	forall(( w(prop(N, P)), \+ timeless_prop(P, _), \+ state_prop(P) ), format("~w is ~w.~n", [N, P])),
 	forall(w(key(L, K)), format("the key of ~w is ~w.~n", [L, K])),
@@ -739,6 +747,12 @@ emit_le_(File, Name) :-
 	    foldl(script_turn, Cmds, 1, _)
 	;   true
 	).
+
+%	"sealed_box" -> "a sealed box", "apple_crate" -> "an apple crate"
+kind_phrase(K, P) :-
+	atomic_list_concat(Ws, '_', K), atomic_list_concat(Ws, ' ', T),
+	( sub_atom(T, 0, 1, _, C), memberchk(C, [a, e, i, o, u]) -> A = an ; A = a ),
+	format(atom(P), '~w ~w', [A, T]).
 
 op_text(>, '>'). op_text(<, '<'). op_text(>=, '>='). op_text(=<, '=<'). op_text(=, '=').
 

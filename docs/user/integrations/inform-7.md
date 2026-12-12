@@ -274,6 +274,9 @@ the singular or the plural, and every kind that the source declares with
 plain things and `vehicle` a container. A declared kind becomes the library's kind
 it is based on, with the properties given in its declaration (`A sealed box is a
 kind of box which is not openable.` gives a closed container that is not openable).
+The declared kind is also kept, as a template and a fact of its own
+(`*a thing* is a sealed box.`, `secret_box is a sealed box.`), so a rule of yours
+can read it.
 A later property replaces one it contradicts, whether in the same sentence or in a
 sentence about one object (`The jewel box is open.`).
 
