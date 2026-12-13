@@ -1,0 +1,6 @@
+% hanoi-domain.wording: how the predicates and actions of hanoi-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+clear: *a place* is clear
+on: *a disc* is on *a place*
+smaller: *a disc* is smaller than *a place*
+move: *a disc* is moved from *a place* onto *a second place*

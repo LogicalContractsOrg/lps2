@@ -39,7 +39,10 @@
 	pddl_read/2,             % +File, -SExpr
 	pddl_domain/2,           % +SExpr, -Domain
 	pddl_problem/2,          % +SExpr, -Problem
-	pddl_plan_valid/4        % +DomainFile, +ProblemFile, +Plan, -Result
+	pddl_plan_valid/4,       % +DomainFile, +ProblemFile, +Plan, -Result
+	pddl_place_types/2,      % +DomainFile, -PlaceTypes (F/N-Types, for Logical English)
+	pddl_type_wording/2,     % +DomainFile, -Entries: `rooma is a room` for a typing predicate
+	underscore_names/2       % +Term0, -Term: `at-robby` as `at_robby`
 	]).
 
 :- use_module(library(lists)).
@@ -829,3 +832,110 @@ subtract_lits([], _, []).
 subtract_lits([X|Xs], Del, Out) :-
 	( memberchk(X, Del) -> Out = Out1 ; Out = [X|Out1] ),
 	subtract_lits(Xs, Del, Out1).
+
+
+		 /*******************************
+		 *    as Logical English (P1)	*
+		 *******************************/
+
+%!	pddl_place_types(+DomainFile, -PlaceTypes) is det.
+%
+%	The type of every place of every predicate and action of the domain,
+%	`Name/Arity-Types`, for the words of the templates the Logical English
+%	converter invents (MigrationsRenewalPlan review 5, P1): a parameter's
+%	`- type`, else the static one-place predicate a precondition applies to
+%	it (gripper's `(ball ?obj)`); a predicate's place takes the type of the
+%	parameter an action fills it with. `object` where nothing says more.
+%	Names with a hyphen are given with underscores (underscore_names/2).
+pddl_place_types(DomainFile, PlaceTypes) :-
+	pddl_read(DomainFile, DS),
+	(   pddl_domain(DS, domain(_, _, Preds, Actions, _, _))
+	->  findall(N, ( member([N, _], Preds), \+ ( member(action(_, _, _, E), Actions), effect_name(E, N) ) ), Unary0),
+	    sort(Unary0, Unary),
+	    findall(A/Ar-Ts, ( member(action(A0, Ps, Pre, _), Actions), underscore_names(A0, A),
+			       length(Ps, Ar), maplist(param_type(Pre, Unary), Ps, Ts) ), ActTs),
+	    findall(P/Ar-Ts, ( member([P0|Args0], Preds), typed_list(Args0, Args), length(Args, Ar),
+			       underscore_names(P0, P),
+			       pred_types(P0, Args, Actions, Unary, Ts) ), PredTs),
+	    append(ActTs, PredTs, PlaceTypes)
+	;   PlaceTypes = []
+	).
+
+param_type(Pre, Unary, V-T0, T) :-
+	(   T0 \== object -> type_word(T0, T)
+	;   pre_literal(Pre, [U, V]), memberchk(U, Unary) -> underscore_names(U, T)
+	;   T = object
+	).
+
+type_word(either([T|_]), W) :- !, underscore_names(T, W).
+type_word(T, W) :- underscore_names(T, W).
+
+pred_types(P, Args, Actions, Unary, Ts) :-
+	length(Args, N), length(Ts, N),
+	foldl(pred_place(P, Args, Actions, Unary), Ts, 1, _).
+
+pred_place(P, Args, Actions, Unary, T, I, I1) :-
+	I1 is I + 1,
+	nth1(I, Args, _-T0),
+	(   T0 \== object -> type_word(T0, T)
+	;   member(action(_, Ps, Pre, Eff), Actions),
+	    ( pre_literal(Pre, L) ; pre_literal(Eff, L) ),
+	    L = [P|Vs], length(Vs, N), length(Args, N),
+	    nth1(I, Vs, V), memberchk(V-_, Ps),
+	    param_type(Pre, Unary, V-object, T1), T1 \== object
+	->  T = T1
+	;   T = object
+	).
+
+%	A literal of a precondition or an effect (inside and/not/when/forall).
+pre_literal(E, _) :- var(E), !, fail.
+pre_literal([K|Es], L) :- memberchk(K, [and, or]), !, member(E, Es), pre_literal(E, L).
+pre_literal([not, E], L) :- !, pre_literal(E, L).
+pre_literal([when, C, E], L) :- !, ( pre_literal(C, L) ; pre_literal(E, L) ).
+pre_literal([forall, _, E], L) :- !, pre_literal(E, L).
+pre_literal([N|Args], [N|Args]) :- atom(N), \+ memberchk(N, [and, or, not, when, forall, imply, exists]).
+
+%	An object named like an article (blocks' `a`) would be read as one:
+%	it is `item_a` in the story.
+article_name(a). article_name(an). article_name(the).
+
+%!	underscore_names(+Term0, -Term) is det.
+%
+%	Every atom with a hyphen (`at-robby`, `city-1`) written with
+%	underscores, for a Logical English document: LE reads a hyphen between
+%	words as a sign.
+underscore_names(T0, T) :-
+	(   atom(T0), article_name(T0)
+	->  atom_concat(item_, T0, T)
+	;   atom(T0), sub_atom(T0, _, _, _, '-'),
+	    atom_codes(T0, [C0|_]), code_type(C0, alpha),
+	    \+ ( sub_atom(T0, _, 1, _, Ch), \+ char_type(Ch, csym), Ch \== '-' )
+	->  atomic_list_concat(Ps, '-', T0), atomic_list_concat(Ps, '_', T)
+	;   compound(T0) -> T0 =.. [F0|As0], underscore_names(F0, F), maplist(underscore_names, As0, As), T =.. [F|As]
+	;   T = T0
+	).
+
+%!	pddl_type_wording(+DomainFile, -Entries) is det.
+%
+%	A static one-place predicate that types the parameters (gripper's
+%	`room`, `ball`) reads as a kind: `room: *a thing* is a room`, in
+%	le_wording.pl's entries (w(Name, Text, KnownAs, Line)); a wording file
+%	beside the domain says otherwise where it has a line.
+pddl_type_wording(DomainFile, Entries) :-
+	pddl_read(DomainFile, DS),
+	(   pddl_domain(DS, domain(_, _, Preds, Actions, _, _))
+	->  findall(w(U, Text, U, 0),
+		    ( member([U0, _], Preds), underscore_names(U0, U),
+		      \+ ( member(action(_, _, _, E), Actions), effect_name(E, U0) ),
+		      member(action(_, Ps, Pre, _), Actions), member(V-_, Ps), pre_literal(Pre, [U0, V]),
+		      atomic_list_concat(Ws, '_', U), atomic_list_concat(Ws, ' ', UW),
+		      ( sub_atom(UW, 0, 1, _, C), memberchk(C, [a, e, i, o, u]) -> Art = an ; Art = a ),
+		      format(string(Text), "*a thing* is ~w ~w", [Art, UW]) ),
+		    Es0),
+	    %  the type facts of a typed domain (`of_type(hall, room)`)
+	    type_functor(Preds, TF),
+	    format(string(TT), "*a thing* is of type *a type*", []),
+	    sort([w(TF, TT, TF, 0)|Es0], Entries)
+	;   Entries = []
+	).
+

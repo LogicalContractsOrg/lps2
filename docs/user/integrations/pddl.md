@@ -226,6 +226,41 @@ Three options set the planner:
 | `--search bfs\|greedy\|astar\|auto` | `auto` | the search (see [The goal and the planner](#the-goal-and-the-planner)) |
 | `--max-time N` | horizon + 4 | the length of the run, `maxTime`, which must exceed the plan's length |
 
+### The problem as Logical English
+
+`./lps pddl DOMAIN PROBLEM --le [--out FILE]` writes the domain and the problem
+as Logical English for LPS instead of planning. The planner settings become
+sentences (`the planning horizon is 24.`), and each place of a sentence is named
+by its PDDL type, or by the one-place predicate that types it in the
+preconditions (gripper's `(ball ?obj)` gives `*a ball*`). The verbs come from a
+*wording file* beside the domain, one line per predicate or action, in the format
+of [Drools' wording files](drools.md) (a name, a colon and a template). For
+`gripper-domain.pddl`, `gripper-domain.wording` has:
+
+```
+at_robby: the robot stands in *a room*
+pick: the robot picks up *a ball* in *a room* with *a gripper*
+```
+
+and `examples/planning/gripper-p1.le` then says:
+
+```le
+when the robot picks up a ball in a room with a gripper
+then the ball is carried by the gripper
+    and it is not the case that the ball is in the room
+    and it is not the case that the gripper is free.
+```
+
+A name with a hyphen is written with underscores (`at-robby` is `at_robby`), an
+object called `a` is `item_a`, and the type of a typed domain is a text (`hall is
+of type "room"`), so that it cannot be read as a variable named after the same
+type. Without a wording file the words come from the names. Each example domain
+has a wording file. `tools/pddl_le_test.pl` writes the story of every problem
+but `logistics-p1`, runs it as Logical English and gives its actions to the same
+simulator: on 14 December 2026 all 13 plans were valid, of the same lengths as
+the `auto` column of the table in
+[How the translation was checked](#how-the-translation-was-checked).
+
 ## How PDDL maps to LPS
 
 The examples in the third column are from the programs that LPS2 writes for

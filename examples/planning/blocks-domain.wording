@@ -1,0 +1,11 @@
+% blocks-domain.wording: how the predicates and actions of blocks-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+on: *a block* is on *a second block*
+ontable: *a block* is on the table
+clear: *a block* is clear
+handempty: the hand is empty
+holding: the hand holds *a block*
+pick_up: the hand picks up *a block*
+put_down: the hand puts down *a block*
+stack: the hand stacks *a block* on *a second block*
+unstack: the hand unstacks *a block* from *a second block*

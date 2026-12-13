@@ -1,0 +1,25 @@
+% rover-domain.wording: how the predicates and actions of rover-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+at: *a rover* is parked in *a waypoint*
+can_traverse: *a rover* can drive from *a waypoint* to *a second waypoint*
+at_soil_sample: there is soil to sample in *a waypoint*
+at_rock_sample: there is rock to sample in *a waypoint*
+equipped_for_soil: *a rover* is equipped for soil analysis
+equipped_for_rock: *a rover* is equipped for rock analysis
+equipped_for_imaging: *a rover* is equipped for imaging
+empty: *a store* is empty
+have_rock_analysis: *a rover* holds the rock analysis of *a waypoint*
+have_soil_analysis: *a rover* holds the soil analysis of *a waypoint*
+full: *a store* is full
+store_of: *a store* belongs to *a rover*
+communicated_soil_data: the soil data of *a waypoint* has been sent
+communicated_rock_data: the rock data of *a waypoint* has been sent
+visible: *a waypoint* can be seen from *a second waypoint*
+at_lander: *a lander* stands in *a waypoint*
+channel_free: the channel of *a lander* is free
+navigate: *a rover* drives from *a waypoint* to *a second waypoint*
+sample_soil: *a rover* takes soil into *a store* in *a waypoint*
+sample_rock: *a rover* takes rock into *a store* in *a waypoint*
+drop: *a rover* empties *a store*
+communicate_soil_data: *a rover* sends to *a lander* the soil data of *a waypoint* from *a second waypoint* to *a third waypoint*
+communicate_rock_data: *a rover* sends to *a lander* the rock data of *a waypoint* from *a second waypoint* to *a third waypoint*

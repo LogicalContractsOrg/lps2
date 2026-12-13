@@ -1,0 +1,17 @@
+% logistics-domain.wording: how the predicates and actions of logistics-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+obj: *a thing* is a package
+truck: *a thing* is a truck
+location: *a thing* is a location
+airplane: *a thing* is an airplane
+city: *a thing* is a city
+airport: *a thing* is an airport
+at: *a thing* is located in *a place*
+in: *a package* is inside *a vehicle*
+in_city: *a place* lies in *a city*
+load_truck: *a package* is loaded into *a truck* in *a place*
+load_airplane: *a package* is loaded into *an airplane* in *a place*
+unload_truck: *a package* is unloaded from *a truck* in *a place*
+unload_airplane: *a package* is unloaded from *an airplane* in *a place*
+drive_truck: *a truck* drives from *a place* to *a second place* in *a city*
+fly_airplane: *an airplane* flies from *a place* to *a second place*

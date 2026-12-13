@@ -22,6 +22,12 @@ planner.
    beside the program.
 4. Open [Hanoi](hanoi-p1.pddl) and compare how long its plan is.
 
+## As Logical English
+- [Gripper, problem 1, as Logical English](gripper-p1.le): the same problem
+  written as Logical English for LPS by `lps pddl --le`, with the words of
+  [gripper-domain.wording](gripper-domain.wording): "the robot picks up a ball
+  in a room with a gripper". Run it: it plans the same eleven steps.
+
 ## More
 - [PDDL and LPS](/docs/user/integrations/pddl): how the files are read and
   paired, how the plans are checked, and the traps.

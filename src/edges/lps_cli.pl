@@ -87,7 +87,7 @@ usage :-
 	format(user_error, '  --trace FILE   --observe "E@T"   --json   --quiet   --out FILE~n', []),
 	format(user_error, '  --scenario NAME               which scenario of a .le document to run~n', []),
 	format(user_error, '  --ask QUESTION   --at N   --port N   --engine E   --only S~n', []),
-	format(user_error, '  planning: --search bfs|greedy|auto   --horizon N   --nodes N~n', []),
+	format(user_error, '  planning: --search bfs|greedy|auto   --horizon N   --nodes N   --le (pddl: write Logical English)~n', []),
 	format(user_error, '  solidity: --cost   --fork NAME   --optimizer-runs N~n', []).
 
 parse_options([], [], []).
@@ -115,6 +115,7 @@ parse_options(['--max-time', S|T], F, [max_time(N)|O]) :- !, atom_number(S, N), 
 parse_options(['--cycles', S|T], F, [cycles(N)|O]) :- !, atom_number(S, N), parse_options(T, F, O).
 parse_options(['--trace', S|T], F, [trace_file(S)|O]) :- !, parse_options(T, F, O).
 parse_options(['--out', S|T], F, [out(A)|O]) :- !, atom_string(A, S), parse_options(T, F, O).
+parse_options(['--le'|T], F, [le(true)|O]) :- !, parse_options(T, F, O).
 parse_options(['--observe', S|T], F, [observe(S)|O]) :- !, parse_options(T, F, O).
 parse_options(['--cost'|T], F, [cost|O]) :- !, parse_options(T, F, O).
 parse_options(['--fork', S|T], F, [fork(Fk)|O]) :- !, atom_string(Fk, S), parse_options(T, F, O).
@@ -304,16 +305,11 @@ run_command(pddl, [Domain, Problem|_], Options) :- !,
 	       [t((:- lps_engine(planning, [search(Se), horizon(H), max_concurrency(1)])), src(Domain, 1, 0, pddl)),
 		t(maxTime(MT), src(Domain, 1, 0, pddl))],
 	       Terms),
-	lps_compile(terms(Terms), internal, [dc], Program, CDiags),
-	(   diags_ok(CDiags)
-	->  lps_session_new(Program, [dc], S0),
-	    lps_session_run(S0, end, S, Trace),
-	    include([diag(_, pddl_unsupported, _, _, _)]>>true, Diags, Unsup),
-	    length(Unsup, NUnsup),
-	    pddl_report(Domain, Problem, S, Trace, [unsupported(NUnsup)|Options])
-	;   forall(member(D2, CDiags), ( format_diag(D2, A2), format(user_error, '~w~n', [A2]) )),
-	    halt(1)
+	(   option(le(true), Options)
+	->  pddl_as_le(Domain, Problem, Terms, Options)
+	;   pddl_plan(Domain, Problem, Terms, Diags, Options)
 	).
+
 /* `lps drools FILE.drl [--facts "f(a), g(b)"]` — run a DRL rule base through
    LPS (M12d). The procedural leaves are reported, not transpiled (§IV.1). */
 run_command(drools, [File|_], Options) :- !,
@@ -915,3 +911,51 @@ repl_command(discard, S, []) :- !,
 	repl(S, []).
 repl_command(C, S, Stack) :-
 	format('? ~q~n', [C]), repl(S, Stack).
+
+/* `lps pddl DOMAIN PROBLEM --le [--out FILE]` — the domain and the problem
+   as Logical English for LPS (MigrationsRenewalPlan review 5, P1): the
+   planner settings as sentences, the places named by the PDDL types, and
+   the words of `<domain>.wording` beside the domain when there is one. */
+pddl_as_le(Domain, Problem, Terms0, Options) :-
+	findall(T, ( member(t(T0, _), Terms0), lps_pddl:underscore_names(T0, T1), type_texts(T1, T) ), Terms),
+	lps_pddl:pddl_place_types(Domain, PTs),
+	file_base_name(Problem, PB), file_name_extension(PS, _, PB),
+	lps_pddl:underscore_names(PS, KB),
+	file_base_name(Domain, DB), file_name_extension(DS0, _, Domain),
+	format(string(C), "Written from the PDDL domain ~w and problem ~w by lps pddl --le.", [DB, PB]),
+	atom_concat(DS0, '.wording', WF),
+	%  the domain's wording file first, then the typing predicates as kinds
+	lps_to_le:le_call(le_wording:read_wording(file(WF), FileEntries)),
+	lps_pddl:pddl_type_wording(Domain, TypeEntries),
+	append(FileEntries, TypeEntries, Entries),
+	LEOpts = [kb(KB), comment(C), place_types(PTs), wording(Entries)],
+	lps_to_le:lps_to_le_terms(Terms, LEOpts, LE, LDiags),
+	forall(member(D, LDiags), ( format_diag(D, A), format(user_error, '~w~n', [A]) )),
+	(   option(out(Out), Options)
+	->  setup_call_cleanup(open(Out, write, St, [encoding(utf8)]), write(St, LE), close(St)),
+	    format(user_error, 'written to ~w~n', [Out])
+	;   write(LE)
+	).
+
+pddl_plan(Domain, Problem, Terms, Diags, Options) :-
+	lps_compile(terms(Terms), internal, [dc], Program, CDiags),
+	(   diags_ok(CDiags)
+	->  lps_session_new(Program, [dc], S0),
+	    lps_session_run(S0, end, S, Trace),
+	    include([diag(_, pddl_unsupported, _, _, _)]>>true, Diags, Unsup),
+	    length(Unsup, NUnsup),
+	    pddl_report(Domain, Problem, S, Trace, [unsupported(NUnsup)|Options])
+	;   forall(member(D2, CDiags), ( format_diag(D2, A2), format(user_error, '~w~n', [A2]) )),
+	    halt(1)
+	).
+
+%	A type of a typed domain is a text in the story (`hall is of type
+%	"room"`): the variables are named after the types (`a room`), and `the
+%	room is of type room` reads the second `room` as that variable.
+type_texts(T0, T) :-
+	(   compound(T0), T0 =.. [F, X, Ty], memberchk(F, [of_type, pddl_of_type]), atom(Ty)
+	->  atom_string(Ty, S), T =.. [F, X, S]
+	;   compound(T0) -> T0 =.. [F|As0], maplist(type_texts, As0, As), T =.. [F|As]
+	;   T = T0
+	).
+

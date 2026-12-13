@@ -1,0 +1,9 @@
+% gripper-domain.wording: how the predicates and actions of gripper-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+at_robby: the robot stands in *a room*
+at: *a ball* is in *a room*
+free: *a gripper* is free
+carry: *a ball* is carried by *a gripper*
+move: the robot moves from *a room* to *a second room*
+pick: the robot picks up *a ball* in *a room* with *a gripper*
+drop: the robot drops *a ball* in *a room* from *a gripper*

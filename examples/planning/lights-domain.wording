@@ -1,0 +1,13 @@
+% lights-domain.wording: how the predicates and actions of lights-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+at: the robot stands in *a room*
+door: there is a door from *a room* to *a second room*
+in: *a thing* is in *a room*
+wired: *a switch* is wired to *a lamp*
+on: *a lamp* is lit
+broken: *a lamp* is broken
+tidy: *a room* is tidy
+go: the robot goes from *a room* to *a second room*
+flip: the robot flips *a switch* in *a room*
+unplug: the robot unplugs *a lamp* in *a room*
+tidy_up: the robot tidies up *a room*

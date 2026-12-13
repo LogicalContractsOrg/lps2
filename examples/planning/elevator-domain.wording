@@ -1,0 +1,14 @@
+% elevator-domain.wording: how the predicates and actions of elevator-domain.pddl read in English
+% (lps pddl --le reads it; LE2 le_wording.pl). Names with underscores for hyphens.
+passenger: *a person* is a passenger
+floor: *a level* is a floor
+lift_at: the lift is on *a floor*
+origin: *a passenger* waits on *a floor*
+destin: *a passenger* is going to *a floor*
+boarded: *a passenger* is in the lift
+served: *a passenger* has been served
+above: *a floor* is above *a second floor*
+board: the lift on *a floor* takes in *a passenger*
+depart: the lift on *a floor* lets out *a passenger*
+up: the lift goes up from *a floor* to *a second floor*
+down: the lift goes down from *a floor* to *a second floor*
