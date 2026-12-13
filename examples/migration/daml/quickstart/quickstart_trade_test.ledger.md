@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/Iou.daml, daml/IouTrade.daml, daml/Tests/Iou.daml, daml/Tests/Trade.daml
 Translator: the Daml translator
-Date: 2026-09-16
+Date: 2026-12-13
 
 ## Summary
 

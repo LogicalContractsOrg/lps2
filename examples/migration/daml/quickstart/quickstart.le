@@ -40,6 +40,33 @@ the fluents are:
     *an iou* is an iou with issuer *an issuer*, owner *an owner*, currency *a currency*, amount *an amount* and observers party list *an observers party list*; known as iou.
     *an iou transfer* is an iou transfer with iou issuer *an iou issuer*, iou owner *an iou owner*, iou currency *an iou currency*, iou amount *an iou amount*, iou observers party list *an iou observers party list* and new owner *a new owner*; known as iou_transfer.
     *an iou trade* is an iou trade with buyer *a buyer*, seller *a seller*, base iou cid *a base iou cid*, base issuer *a base issuer*, base currency *a base currency*, base amount *a base amount*, quote issuer *a quote issuer*, quote currency *a quote currency* and quote amount *a quote amount*; known as iou_trade.
+    *an iou* is active; known as iou_active.
+    *an iou transfer* is active; known as iou_transfer_active.
+    *an iou trade* is active; known as iou_trade_active.
+    the issuer of *an iou* is *a party*; known as iou_issuer.
+    the owner of *an iou* is *a party*; known as iou_owner.
+    the currency of *an iou* is *a currency*; known as iou_currency.
+    the amount of *an iou* is *an amount*; known as iou_amount.
+    the buyer of *an iou trade* is *a party*; known as iou_trade_buyer.
+    the seller of *an iou trade* is *a party*; known as iou_trade_seller.
+    the base iou cid of *an iou trade* is *a base iou cid*; known as iou_trade_baseioucid.
+    the iou issuer of *an iou transfer* is *a party*; known as iou_transfer_iou_issuer.
+    the iou owner of *an iou transfer* is *a party*; known as iou_transfer_iou_owner.
+    the iou amount of *an iou transfer* is *an iou amount*; known as iou_transfer_iou_amount.
+    the new owner of *an iou transfer* is *a party*; known as iou_transfer_newowner.
+
+the functions are:
+    the issuer of *an iou* is *a party*; known as iou_issuer.
+    the owner of *an iou* is *a party*; known as iou_owner.
+    the currency of *an iou* is *a currency*; known as iou_currency.
+    the amount of *an iou* is *an amount*; known as iou_amount.
+    the buyer of *an iou trade* is *a party*; known as iou_trade_buyer.
+    the seller of *an iou trade* is *a party*; known as iou_trade_seller.
+    the base iou cid of *an iou trade* is *a base iou cid*; known as iou_trade_baseioucid.
+    the iou issuer of *an iou transfer* is *a party*; known as iou_transfer_iou_issuer.
+    the iou owner of *an iou transfer* is *a party*; known as iou_transfer_iou_owner.
+    the iou amount of *an iou transfer* is *an iou amount*; known as iou_transfer_iou_amount.
+    the new owner of *an iou transfer* is *a party*; known as iou_transfer_newowner.
 
 the knowledge base quickstart includes:
 
@@ -50,6 +77,48 @@ the text of "the source daml/IouTrade.daml" is at "sources/daml/IouTrade.daml".
 the text of "the source daml/Tests/Iou.daml" is at "sources/daml/Tests/Iou.daml".
 
 the text of "the source daml/Tests/Trade.daml" is at "sources/daml/Tests/Trade.daml".
+
+an iou is active at a time if
+    the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list at the time.
+
+an iou is active at a time if
+    the iou is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner at the time.
+
+an iou is active at a time if
+    the iou is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount at the time.
+
+the issuer of an iou is a party at a time if
+    the iou is an iou with issuer the party, owner an owner, currency a currency, amount an amount and observers party list an observers party list at the time.
+
+the owner of an iou is a party at a time if
+    the iou is an iou with issuer an issuer, owner the party, currency a currency, amount an amount and observers party list an observers party list at the time.
+
+the currency of an iou is a currency at a time if
+    the iou is an iou with issuer an issuer, owner an owner, currency the currency, amount an amount and observers party list an observers party list at the time.
+
+the amount of an iou is an amount at a time if
+    the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount the amount and observers party list an observers party list at the time.
+
+the buyer of an iou trade is a party at a time if
+    the iou trade is an iou trade with buyer the party, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount at the time.
+
+the seller of an iou trade is a party at a time if
+    the iou trade is an iou trade with buyer a buyer, seller the party, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount at the time.
+
+the base iou cid of an iou trade is a base iou cid at a time if
+    the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount at the time.
+
+the iou issuer of an iou transfer is a party at a time if
+    the iou transfer is an iou transfer with iou issuer the party, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner at the time.
+
+the iou owner of an iou transfer is a party at a time if
+    the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner the party, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner at the time.
+
+the iou amount of an iou transfer is an iou amount at a time if
+    the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount the iou amount, iou observers party list an iou observers party list and new owner an owner at the time.
+
+the new owner of an iou transfer is a party at a time if
+    the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner the party at the time.
 
 % Iou: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
@@ -69,7 +138,7 @@ it must not be true that
 
 it must not be true that
     a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list.
+    and the iou is active.
 
 % Iou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the iou an iou
@@ -78,17 +147,15 @@ then it is not the case that the iou is an iou with issuer the issuer, owner the
 
 it must not be true that
     a party archives the iou an iou
-    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the party is different from the issuer.
+    and the party is different from the issuer of the iou.
 
 it must not be true that
     a party archives the iou an iou
-    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the party is different from the owner.
+    and the party is different from the owner of the iou.
 
 it must not be true that
     a party archives the iou an iou
-    and it is not the case that the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list.
+    and it is not the case that the iou is active.
 
 % Iou.Iou_Split (consuming): the controller (owner) must submit it, and the contract must be active
 when a party exercises split on the iou an iou with split amount a split amount creating a second iou and a third iou
@@ -103,12 +170,11 @@ then the third iou is an iou with issuer the issuer, owner the owner, currency t
 
 it must not be true that
     a party exercises split on the iou an iou with split amount a split amount creating a second iou and a third iou
-    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the party is different from the owner.
+    and the party is different from the owner of the iou.
 
 it must not be true that
     a party exercises split on the iou an iou with split amount a split amount creating a second iou and a third iou
-    and it is not the case that the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list.
+    and it is not the case that the iou is active.
 
 it must not be true that
     a party exercises split on the iou an iou with split amount a split amount creating a second iou and a third iou
@@ -117,8 +183,7 @@ it must not be true that
 
 it must not be true that
     a party exercises split on the iou an iou with split amount a split amount creating a second iou and a third iou
-    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and amount - split amount <= 0.0.
+    and the amount of the iou - split amount <= 0.0.
 
 % Iou.Iou_Merge (consuming): the controller (owner) must submit it, and the contract must be active
 when a party exercises merge on the iou an iou with other cid a cid creating a second iou
@@ -140,12 +205,11 @@ then the second iou is an iou with issuer the issuer, owner the owner, currency 
 
 it must not be true that
     a party exercises merge on the iou an iou with other cid a cid creating a second iou
-    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the party is different from the owner.
+    and the party is different from the owner of the iou.
 
 it must not be true that
     a party exercises merge on the iou an iou with other cid a cid creating a second iou
-    and it is not the case that the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list.
+    and it is not the case that the iou is active.
 
 it must not be true that
     a party exercises merge on the iou an iou with other cid a cid creating a second iou
@@ -154,28 +218,23 @@ it must not be true that
 
 it must not be true that
     a party exercises merge on the iou an iou with other cid a cid creating a second iou
-    and the cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the second issuer is different from the issuer.
+    and the issuer of the iou is a third party
+    and the third party is different from the issuer of the cid.
+
+it must not be true that
+    a party exercises merge on the iou an iou with other cid a cid creating a second iou
+    and the owner of the iou is a third party
+    and the third party is different from the owner of the cid.
+
+it must not be true that
+    a party exercises merge on the iou an iou with other cid a cid creating a second iou
+    and the currency of the iou is a second currency
+    and the second currency is different from the currency of the cid.
 
 it must not be true that
     a party exercises merge on the iou an iou with other cid a cid creating a second iou
     and the cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the second owner is different from the owner.
-
-it must not be true that
-    a party exercises merge on the iou an iou with other cid a cid creating a second iou
-    and the cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the second currency is different from the currency.
-
-it must not be true that
-    a party exercises merge on the iou an iou with other cid a cid creating a second iou
-    and the cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the cid is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the iou is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a third amount and observers party list a third observers party list
-    and third amount + second amount <= 0.0.
+    and the amount of the iou + the amount of the cid <= 0.0.
 
 it must not be true that
     a party exercises merge on the iou an iou with other cid a cid creating a second iou
@@ -191,12 +250,11 @@ then the iou transfer is an iou transfer with iou issuer the issuer, iou owner t
 
 it must not be true that
     a party exercises transfer on the iou an iou with new owner an owner creating an iou transfer
-    and the iou is an iou with issuer an issuer, owner a second owner, currency a currency, amount an amount and observers party list an observers party list
-    and the party is different from the second owner.
+    and the party is different from the owner of the iou.
 
 it must not be true that
     a party exercises transfer on the iou an iou with new owner an owner creating an iou transfer
-    and it is not the case that the iou is an iou with issuer an issuer, owner a second owner, currency a currency, amount an amount and observers party list an observers party list.
+    and it is not the case that the iou is active.
 
 % RESIDUE iou_iou_add_observer BEGIN: choice Iou_AddObserver of Iou
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
@@ -224,7 +282,7 @@ it must not be true that
 
 it must not be true that
     a party creates the iou transfer an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the iou transfer is an iou transfer with iou issuer a second iou issuer, iou owner a second iou owner, iou currency a second iou currency, iou amount a second iou amount, iou observers party list a second iou observers party list and new owner a second owner.
+    and the iou transfer is active.
 
 % IouTransfer: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the iou transfer an iou transfer
@@ -233,17 +291,15 @@ then it is not the case that the iou transfer is an iou transfer with iou issuer
 
 it must not be true that
     a party archives the iou transfer an iou transfer
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the party is different from the iou issuer.
+    and the party is different from the iou issuer of the iou transfer.
 
 it must not be true that
     a party archives the iou transfer an iou transfer
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the party is different from the iou owner.
+    and the party is different from the iou owner of the iou transfer.
 
 it must not be true that
     a party archives the iou transfer an iou transfer
-    and it is not the case that the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner.
+    and it is not the case that the iou transfer is active.
 
 % IouTransfer.IouTransfer_Cancel (consuming): the controller (iou.owner) must submit it, and the contract must be active
 when a party exercises cancel on the iou transfer an iou transfer creating an iou
@@ -253,17 +309,15 @@ then the iou is an iou with issuer the iou issuer, owner the iou owner, currency
 
 it must not be true that
     a party exercises cancel on the iou transfer an iou transfer creating an iou
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the party is different from the iou owner.
+    and the party is different from the iou owner of the iou transfer.
 
 it must not be true that
     a party exercises cancel on the iou transfer an iou transfer creating an iou
-    and it is not the case that the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner.
+    and it is not the case that the iou transfer is active.
 
 it must not be true that
     a party exercises cancel on the iou transfer an iou transfer creating an iou
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the iou amount <= 0.0.
+    and the iou amount of the iou transfer <= 0.0.
 
 % IouTransfer.IouTransfer_Reject (consuming): the controller (newOwner) must submit it, and the contract must be active
 when a party exercises reject on the iou transfer an iou transfer creating an iou
@@ -273,17 +327,15 @@ then the iou is an iou with issuer the iou issuer, owner the iou owner, currency
 
 it must not be true that
     a party exercises reject on the iou transfer an iou transfer creating an iou
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the party is different from the owner.
+    and the party is different from the new owner of the iou transfer.
 
 it must not be true that
     a party exercises reject on the iou transfer an iou transfer creating an iou
-    and it is not the case that the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner.
+    and it is not the case that the iou transfer is active.
 
 it must not be true that
     a party exercises reject on the iou transfer an iou transfer creating an iou
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the iou amount <= 0.0.
+    and the iou amount of the iou transfer <= 0.0.
 
 % IouTransfer.IouTransfer_Accept (consuming): the controller (newOwner) must submit it, and the contract must be active
 when a party exercises accept on the iou transfer an iou transfer creating an iou
@@ -293,17 +345,15 @@ then the iou is an iou with issuer the iou issuer, owner the owner, currency the
 
 it must not be true that
     a party exercises accept on the iou transfer an iou transfer creating an iou
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the party is different from the owner.
+    and the party is different from the new owner of the iou transfer.
 
 it must not be true that
     a party exercises accept on the iou transfer an iou transfer creating an iou
-    and it is not the case that the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner.
+    and it is not the case that the iou transfer is active.
 
 it must not be true that
     a party exercises accept on the iou transfer an iou transfer creating an iou
-    and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
-    and the iou amount <= 0.0.
+    and the iou amount of the iou transfer <= 0.0.
 
 % IouTrade: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the iou trade an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
@@ -315,7 +365,7 @@ it must not be true that
 
 it must not be true that
     a party creates the iou trade an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the iou trade is an iou trade with buyer a second buyer, seller a second seller, base iou cid a second base iou cid, base issuer a second base issuer, base currency a second base currency, base amount a second base amount, quote issuer a second quote issuer, quote currency a second quote currency and quote amount a second quote amount.
+    and the iou trade is active.
 
 % IouTrade: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the iou trade an iou trade
@@ -324,12 +374,11 @@ then it is not the case that the iou trade is an iou trade with buyer the buyer,
 
 it must not be true that
     a party archives the iou trade an iou trade
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the party is different from the buyer.
+    and the party is different from the buyer of the iou trade.
 
 it must not be true that
     a party archives the iou trade an iou trade
-    and it is not the case that the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount.
+    and it is not the case that the iou trade is active.
 
 % IouTrade.IouTrade_Accept (consuming): the controller (seller) must submit it, and the contract must be active
 when a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
@@ -368,91 +417,85 @@ then the second iou is an iou with issuer the issuer, owner the owner, currency 
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the party is different from the seller.
+    and the party is different from the seller of the iou trade.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and it is not the case that the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount.
+    and it is not the case that the iou trade is active.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
     and it is not the case that a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list at a time
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount.
+    and the base iou cid of the iou trade is the third iou.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    and the issuer of a third iou is a second party
     and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the base issuer is different from the issuer.
+    and the base issuer is different from the second party.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    and the currency of a third iou is a currency
     and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
     and the base currency is different from the currency.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    and the amount of a third iou is an amount
     and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
     and the base amount is different from the amount.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    and the owner of a third iou is a second party
     and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the buyer is different from the owner.
+    and the buyer is different from the second party.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
     and it is not the case that the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list at a time
     and a third iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount.
-
-it must not be true that
-    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and a third iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the quote issuer is different from the issuer.
-
-it must not be true that
-    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and a third iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the quote currency is different from the currency.
-
-it must not be true that
-    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and a third iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the quote amount is different from the amount.
-
-it must not be true that
-    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and a third iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the seller is different from the owner.
-
-it must not be true that
-    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
-    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the quote iou cid is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and a third iou is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a third amount and observers party list a third observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the amount <= 0.0.
+    and the base iou cid of the iou trade is the third iou.
 
 it must not be true that
     a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
     and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
-    and the quote iou cid is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
-    and the quote iou cid is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a third amount and observers party list a third observers party list
-    and the third iou is an iou with issuer a fourth issuer, owner a fourth owner, currency a fourth currency, amount a fourth amount and observers party list a fourth observers party list
     and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
+    and the quote issuer is different from the issuer of the quote iou cid.
+
+it must not be true that
+    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
+    and a third iou is an iou with issuer an issuer, owner an owner, currency a second currency, amount an amount and observers party list an observers party list
+    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
+    and the quote currency is different from the currency of the quote iou cid.
+
+it must not be true that
+    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
+    and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount a second amount and observers party list an observers party list
+    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
+    and the quote amount is different from the amount of the quote iou cid.
+
+it must not be true that
+    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
+    and a third iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
+    and the seller is different from the owner of the quote iou cid.
+
+it must not be true that
+    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
+    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount a second amount and observers party list an observers party list
+    and a third iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a third amount and observers party list a second observers party list
+    and the base iou cid of the iou trade is the third iou
+    and the amount of the quote iou cid <= 0.0.
+
+it must not be true that
+    a party exercises accept on the iou trade an iou trade with quote iou cid a quote iou cid creating an iou and a second iou
+    and the amount of a third iou is an amount
+    and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount a second amount and observers party list an observers party list
+    and the quote iou cid is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a third amount and observers party list a second observers party list
+    and the third iou is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a fourth amount and observers party list a third observers party list
+    and the base iou cid of the iou trade is the third iou
     and the amount <= 0.0.
 
 it must not be true that
@@ -460,7 +503,7 @@ it must not be true that
     and the quote iou cid is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the quote iou cid is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
     and a third iou is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a third amount and observers party list a third observers party list
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid the third iou, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
+    and the base iou cid of the iou trade is the third iou
     and the quote iou cid is equal to the third iou.
 
 % IouTrade.TradeProposal_Reject (consuming): the controller (seller) must submit it, and the contract must be active
@@ -470,12 +513,11 @@ then it is not the case that the iou trade is an iou trade with buyer the buyer,
 
 it must not be true that
     a party exercises trade proposal reject on the iou trade an iou trade
-    and the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount
-    and the party is different from the seller.
+    and the party is different from the seller of the iou trade.
 
 it must not be true that
     a party exercises trade proposal reject on the iou trade an iou trade
-    and it is not the case that the iou trade is an iou trade with buyer a buyer, seller a seller, base iou cid a base iou cid, base issuer a base issuer, base currency a base currency, base amount a base amount, quote issuer a quote issuer, quote currency a quote currency and quote amount a quote amount.
+    and it is not the case that the iou trade is active.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):

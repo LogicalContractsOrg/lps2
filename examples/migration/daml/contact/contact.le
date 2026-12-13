@@ -28,10 +28,26 @@ the actions are:
 
 the fluents are:
     *a contact* is a contact with owner *an owner*, party *a party*, address *an address* and telephone *a telephone*; known as contact.
+    *a contact* is active; known as contact_active.
+    the owner of *a contact* is *a party*; known as contact_owner.
+    the party of *a contact* is *a party*; known as contact_party.
+
+the functions are:
+    the owner of *a contact* is *a party*; known as contact_owner.
+    the party of *a contact* is *a party*; known as contact_party.
 
 the knowledge base contact includes:
 
 the text of "the source daml/Contact.daml" is at "sources/daml/Contact.daml".
+
+a contact is active at a time if
+    the contact is a contact with owner an owner, party a party, address an address and telephone a telephone at the time.
+
+the owner of a contact is a party at a time if
+    the contact is a contact with owner the party, party a second party, address an address and telephone a telephone at the time.
+
+the party of a contact is a party at a time if
+    the contact is a contact with owner an owner, party the party, address an address and telephone a telephone at the time.
 
 % Contact: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the contact a contact with owner an owner, party a second party, address an address and telephone a telephone
@@ -43,7 +59,7 @@ it must not be true that
 
 it must not be true that
     a party creates the contact a contact with owner an owner, party a second party, address an address and telephone a telephone
-    and the contact is a contact with owner a second owner, party a third party, address a second address and telephone a second telephone.
+    and the contact is active.
 
 % Contact: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the contact a contact
@@ -52,12 +68,11 @@ then it is not the case that the contact is a contact with owner the owner, part
 
 it must not be true that
     a party archives the contact a contact
-    and the contact is a contact with owner an owner, party a second party, address an address and telephone a telephone
-    and the party is different from the owner.
+    and the party is different from the owner of the contact.
 
 it must not be true that
     a party archives the contact a contact
-    and it is not the case that the contact is a contact with owner an owner, party a second party, address an address and telephone a telephone.
+    and it is not the case that the contact is active.
 
 % Contact.UpdateTelephone (consuming): the controller (owner) must submit it, and the contract must be active
 when a party exercises update telephone on the contact a contact with new telephone a telephone creating a second contact
@@ -67,12 +82,11 @@ then the second contact is a contact with owner the owner, party the second part
 
 it must not be true that
     a party exercises update telephone on the contact a contact with new telephone a telephone creating a second contact
-    and the contact is a contact with owner an owner, party a second party, address an address and telephone a second telephone
-    and the party is different from the owner.
+    and the party is different from the owner of the contact.
 
 it must not be true that
     a party exercises update telephone on the contact a contact with new telephone a telephone creating a second contact
-    and it is not the case that the contact is a contact with owner an owner, party a second party, address an address and telephone a second telephone.
+    and it is not the case that the contact is active.
 
 % Contact.UpdateAddress (consuming): the controller (party) must submit it, and the contract must be active
 when a party exercises update address on the contact a contact with new address an address creating a second contact
@@ -82,12 +96,11 @@ then the second contact is a contact with owner the owner, party the second part
 
 it must not be true that
     a party exercises update address on the contact a contact with new address an address creating a second contact
-    and the contact is a contact with owner an owner, party a second party, address a second address and telephone a telephone
-    and the party is different from the second party.
+    and the party is different from the party of the contact.
 
 it must not be true that
     a party exercises update address on the contact a contact with new address an address creating a second contact
-    and it is not the case that the contact is a contact with owner an owner, party a second party, address a second address and telephone a telephone.
+    and it is not the case that the contact is active.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):

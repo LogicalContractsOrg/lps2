@@ -85,11 +85,12 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["main/daml/Main.daml", "test/daml/Test.daml" ],
-    "date":"2026-09-16",
+    "date":"2026-12-13",
     "program":"skeleton",
     "source":"a Daml project (Daml 3, Canton)",
     "translator":"the Daml translator"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }

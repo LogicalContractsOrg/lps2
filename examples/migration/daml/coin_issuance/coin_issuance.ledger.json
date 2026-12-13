@@ -317,11 +317,12 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["daml/CoinIssuance.daml", "daml/Utilities.daml" ],
-    "date":"2026-09-16",
+    "date":"2026-12-13",
     "program":"coin_issuance",
     "source":"a Daml project (Daml 3, Canton)",
     "translator":"the Daml translator"
   },
+  "pending": [],
   "pending_expectations":0,
   "source_tests":0
 }

@@ -117,7 +117,7 @@ This is the twin that the translator writes for the two files, with its header
 omitted (lines 1 to 17: what the program is, and the disclaimer that every twin
 carries):
 
-<!-- from: examples/migration/daml/skeleton/skeleton.le lines 19-95 -->
+<!-- from: examples/migration/daml/skeleton/skeleton.le lines 19-85 -->
 ```
 the target language is: lps.
 
@@ -130,12 +130,33 @@ the actions are:
 
 the fluents are:
     *an asset* is an asset with issuer *an issuer*, owner *an owner* and name *a name*; known as asset.
+    *an asset* is active; known as asset_active.
+    the issuer of *an asset* is *a party*; known as asset_issuer.
+    the owner of *an asset* is *a party*; known as asset_owner.
+    the name of *an asset* is *a name*; known as asset_name.
+
+the functions are:
+    the issuer of *an asset* is *a party*; known as asset_issuer.
+    the owner of *an asset* is *a party*; known as asset_owner.
+    the name of *an asset* is *a name*; known as asset_name.
 
 the knowledge base skeleton includes:
 
 the text of "the source main/daml/Main.daml" is at "sources/main/daml/Main.daml".
 
 the text of "the source test/daml/Test.daml" is at "sources/test/daml/Test.daml".
+
+an asset is active at a time if
+    the asset is an asset with issuer an issuer, owner an owner and name a name at the time.
+
+the issuer of an asset is a party at a time if
+    the asset is an asset with issuer the party, owner an owner and name a name at the time.
+
+the owner of an asset is a party at a time if
+    the asset is an asset with issuer an issuer, owner the party and name a name at the time.
+
+the name of an asset is a name at a time if
+    the asset is an asset with issuer an issuer, owner an owner and name the name at the time.
 
 % Asset: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the asset an asset with issuer an issuer, owner an owner and name a name
@@ -151,7 +172,7 @@ it must not be true that
 
 it must not be true that
     a party creates the asset an asset with issuer an issuer, owner an owner and name a name
-    and the asset is an asset with issuer a second issuer, owner a second owner and name a second name.
+    and the asset is active.
 
 % Asset: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the asset an asset
@@ -160,42 +181,11 @@ then it is not the case that the asset is an asset with issuer the issuer, owner
 
 it must not be true that
     a party archives the asset an asset
-    and the asset is an asset with issuer an issuer, owner an owner and name a name
-    and the party is different from the issuer.
+    and the party is different from the issuer of the asset.
 
 it must not be true that
     a party archives the asset an asset
-    and it is not the case that the asset is an asset with issuer an issuer, owner an owner and name a name.
-
-% Asset.Give (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises give on the asset an asset with new owner an owner creating a second asset
-    and the asset is an asset with issuer an issuer, owner a second owner and name a name
-then the second asset is an asset with issuer the issuer, owner the owner and name the name
-    and it is not the case that the asset is an asset with issuer the issuer, owner the second owner and name the name.
-
-it must not be true that
-    a party exercises give on the asset an asset with new owner an owner creating a second asset
-    and the asset is an asset with issuer an issuer, owner a second owner and name a name
-    and the party is different from the second owner.
-
-it must not be true that
-    a party exercises give on the asset an asset with new owner an owner creating a second asset
-    and it is not the case that the asset is an asset with issuer an issuer, owner a second owner and name a name.
-
-it must not be true that
-    a party exercises give on the asset an asset with new owner an owner creating a second asset
-    and the asset is an asset with issuer an issuer, owner a second owner and name a name
-    and the name is equal to "".
-
-% Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
-% the ids are the ledger's):
-%   - asset(alice,alice,"TV")
-% The twin's final state under LPS2 (`lps state`) is compared with it by test_daml.pl.
-scenario setup is:
-    % the Daml Script setup
-    alice creates the asset alice_tv with issuer alice, owner alice and name "TV" from 1 to 2.
-    alice exercises give on the asset alice_tv with new owner bob creating bob_tv from 2 to 3.
-    bob exercises give on the asset bob_tv with new owner alice creating c1 from 3 to 4.
+    and it is not the case that the asset is active.
 ```
 
 Line by line, with the LPS terms defined in the [glossary](../reference/glossary.md)
@@ -203,13 +193,13 @@ and the sentences in [Logical English for LPS](../reference/le-for-lps.md):
 
 | Daml | Twin |
 |---|---|
-| `template Asset with issuer, owner, name` | The *fluent* `*an asset* is an asset with issuer …` (a fact that holds until something ends it): one active contract, keyed by its id |
+| `template Asset with issuer, owner, name` | The *fluent* `*an asset* is an asset with issuer …` (a fact that holds until something ends it): one active contract, keyed by its id. Two fluents defined from it (lines 46 to 56): `*an asset* is active`, and one for each field that a check reads, such as `the owner of *an asset* is *a party*`, which is also a function, so that a check says `the party is different from the owner of the asset` |
 | `createCmd Asset`, the implicit `Archive`, `choice Give` | Three *actions*, each a sentence whose first place is the submitting party; `known as` gives the name LPS2 prints |
-| `create this with owner = newOwner` in the consuming `Give` | A *causal law* (`when … then …`, line 68) that ends the old contract and starts the new one |
-| `signatory issuer` | Line 41 (create) and line 58 (`Archive`): the submitter must be the issuer |
-| `ensure name /= ""` | Line 45 (create) and line 82 (the contract that `Give` creates) |
-| `controller owner` | Line 73: the exerciser must be the owner |
-| Exercise or archive of an inactive contract; create with an id in use | Lines 78, 63 and 49 |
+| `create this with owner = newOwner` in the consuming `Give` | A *causal law* (`when … then …`, line 88) that ends the old contract and starts the new one |
+| `signatory issuer` | Line 62 (create) and line 79 (`Archive`): the submitter must be the issuer |
+| `ensure name /= ""` | Line 66 (create) and line 101 (the contract that `Give` creates) |
+| `controller owner` | Line 93: the exerciser must be the owner |
+| Exercise or archive of an inactive contract; create with an id in use | Lines 97, 83 and 70 |
 | `observer owner` | Nothing (approximated) |
 | `setup` | The *scenario*: one command per *cycle* of the engine (`from 1 to 2` is the first); parties named by their hints in lower case, contract ids by the names the script binds (`aliceTV` → `alice_tv`; the unbound last one is `c1`) |
 | The user-management lines of `setup` | Nothing (approximated) |
@@ -420,7 +410,7 @@ example, `quickstart_trade_test.le` starts with
 A residue block is a comment, so the twin runs as if the choice did not exist.
 In the quickstart's `Iou`, for example, two choices are kept as residue:
 
-<!-- from: examples/migration/daml/quickstart/quickstart.le lines 201-211 -->
+<!-- from: examples/migration/daml/quickstart/quickstart.le lines 259-269 -->
 ```
 % RESIDUE iou_iou_add_observer BEGIN: choice Iou_AddObserver of Iou
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically

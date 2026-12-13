@@ -26,10 +26,14 @@ the actions are:
 
 the fluents are:
     *a token* is a token with owner *an owner*; known as token.
+    *a token* is active; known as token_active.
 
 the knowledge base token includes:
 
 the text of "the source daml/Token_Test.daml" is at "sources/daml/Token_Test.daml".
+
+a token is active at a time if
+    the token is a token with owner an owner at the time.
 
 % Token: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the token a token with owner an owner
@@ -41,7 +45,7 @@ it must not be true that
 
 it must not be true that
     a party creates the token a token with owner an owner
-    and the token is a token with owner a second owner.
+    and the token is active.
 
 % Token: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the token a token
@@ -55,7 +59,7 @@ it must not be true that
 
 it must not be true that
     a party archives the token a token
-    and it is not the case that the token is a token with owner an owner.
+    and it is not the case that the token is active.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):

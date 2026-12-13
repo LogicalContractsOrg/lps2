@@ -27,10 +27,26 @@ the actions are:
 
 the fluents are:
     *a simple iou* is a simple iou with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as simple_iou.
+    *a simple iou* is active; known as simple_iou_active.
+    the issuer of *a simple iou* is *a party*; known as simple_iou_issuer.
+    the owner of *a simple iou* is *a party*; known as simple_iou_owner.
+
+the functions are:
+    the issuer of *a simple iou* is *a party*; known as simple_iou_issuer.
+    the owner of *a simple iou* is *a party*; known as simple_iou_owner.
 
 the knowledge base simple_iou includes:
 
 the text of "the source daml/SimpleIou.daml" is at "sources/daml/SimpleIou.daml".
+
+a simple iou is active at a time if
+    the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount at the time.
+
+the issuer of a simple iou is a party at a time if
+    the simple iou is a simple iou with issuer the party, owner an owner, cash currency a cash currency and cash amount a cash amount at the time.
+
+the owner of a simple iou is a party at a time if
+    the simple iou is a simple iou with issuer an issuer, owner the party, cash currency a cash currency and cash amount a cash amount at the time.
 
 % SimpleIou: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
@@ -42,7 +58,7 @@ it must not be true that
 
 it must not be true that
     a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-    and the simple iou is a simple iou with issuer a second issuer, owner a second owner, cash currency a second cash currency and cash amount a second cash amount.
+    and the simple iou is active.
 
 % SimpleIou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the simple iou a simple iou
@@ -51,12 +67,11 @@ then it is not the case that the simple iou is a simple iou with issuer the issu
 
 it must not be true that
     a party archives the simple iou a simple iou
-    and the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-    and the party is different from the issuer.
+    and the party is different from the issuer of the simple iou.
 
 it must not be true that
     a party archives the simple iou a simple iou
-    and it is not the case that the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount.
+    and it is not the case that the simple iou is active.
 
 % SimpleIou.Transfer (consuming): the controller (owner) must submit it, and the contract must be active
 when a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
@@ -66,12 +81,11 @@ then the second simple iou is a simple iou with issuer the issuer, owner the own
 
 it must not be true that
     a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
-    and the simple iou is a simple iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-    and the party is different from the second owner.
+    and the party is different from the owner of the simple iou.
 
 it must not be true that
     a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
-    and it is not the case that the simple iou is a simple iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount.
+    and it is not the case that the simple iou is active.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):

@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — main/daml/Main.daml, test/daml/Test.daml
 Translator: the Daml translator
-Date: 2026-09-16
+Date: 2026-12-13
 
 ## Summary
 

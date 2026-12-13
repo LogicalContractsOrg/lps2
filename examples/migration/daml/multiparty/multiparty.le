@@ -29,12 +29,27 @@ the actions are:
 the fluents are:
     *an agreement* is an agreement with signatories party list *a signatories party list*; known as agreement.
     *a pending* is a pending with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*; known as pending.
+    *an agreement* is active; known as agreement_active.
+    *a pending* is active; known as pending_active.
+    the already signed of *a pending* is *an already signed party list*; known as pending_alreadysigned.
+
+the functions are:
+    the already signed of *a pending* is *an already signed party list*; known as pending_alreadysigned.
 
 the knowledge base multiparty includes:
 
 the text of "the source daml/MultiplePartyAgreement.daml" is at "sources/daml/MultiplePartyAgreement.daml".
 
 the text of "the source daml/Utilities.daml" is at "sources/daml/Utilities.daml".
+
+an agreement is active at a time if
+    the agreement is an agreement with signatories party list a signatories party list at the time.
+
+an agreement is active at a time if
+    the agreement is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list at the time.
+
+the already signed of a pending is an already signed party list at a time if
+    the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list the already signed party list at the time.
 
 % Agreement: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the agreement an agreement with signatories party list a signatories party list
@@ -48,7 +63,7 @@ it must not be true that
 % ensure of Agreement not stated: the condition `unique signatories` has no LE form here
 it must not be true that
     a party creates the agreement an agreement with signatories party list a signatories party list
-    and the agreement is an agreement with signatories party list a second signatories party list.
+    and the agreement is active.
 
 % Agreement: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the agreement an agreement
@@ -63,7 +78,7 @@ it must not be true that
 
 it must not be true that
     a party archives the agreement an agreement
-    and it is not the case that the agreement is an agreement with signatories party list a signatories party list.
+    and it is not the case that the agreement is active.
 
 % Pending: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the pending a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
@@ -77,7 +92,7 @@ it must not be true that
 % ensure of Pending not stated: the condition `unique alreadySigned` has no LE form here
 it must not be true that
     a party creates the pending a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
-    and the pending is a pending with final contract signatories party list a second final contract signatories party list and already signed party list a second already signed party list.
+    and the pending is active.
 
 % Pending: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the pending a pending
@@ -86,13 +101,13 @@ then it is not the case that the pending is a pending with final contract signat
 
 it must not be true that
     a party archives the pending a pending
-    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+    and the already signed of the pending is an already signed party list
     and an element is in the already signed party list
     and the element is different from the party.
 
 it must not be true that
     a party archives the pending a pending
-    and it is not the case that the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list.
+    and it is not the case that the pending is active.
 
 % RESIDUE pending_sign BEGIN: choice Sign of Pending
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically

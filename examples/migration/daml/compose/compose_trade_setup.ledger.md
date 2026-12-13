@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/Intro/Asset.daml, daml/Intro/Asset/Role.daml, daml/Intro/Asset/Trade.daml, daml/Test/Intro/Asset.daml, daml/Test/Intro/Asset/Role.daml, daml/Test/Intro/Asset/Trade.daml
 Translator: the Daml translator
-Date: 2026-09-16
+Date: 2026-12-13
 
 ## Summary
 

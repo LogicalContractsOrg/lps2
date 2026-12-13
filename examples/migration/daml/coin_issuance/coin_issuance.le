@@ -51,12 +51,98 @@ the fluents are:
     *a coin* is a coin with owner *an owner*, issuer *an issuer*, amount *an amount* and delegates party list *a delegates party list*; known as coin.
     *a locked coin* is a locked coin with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *a coin amount*, coin delegates party list *a coin delegates party list*, maturity *a maturity* and locker *a locker*; known as locked_coin.
     *a transfer proposal* is a transfer proposal with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *a coin amount*, coin delegates party list *a coin delegates party list* and new owner *a new owner*; known as transfer_proposal.
+    *a coin master* is active; known as coin_master_active.
+    *a coin issue proposal* is active; known as coin_issue_proposal_active.
+    *a coin issue agreement* is active; known as coin_issue_agreement_active.
+    *a coin* is active; known as coin_active.
+    *a locked coin* is active; known as locked_coin_active.
+    *a transfer proposal* is active; known as transfer_proposal_active.
+    the owner of *a coin* is *a party*; known as coin_owner.
+    the issuer of *a coin* is *a party*; known as coin_issuer.
+    the issuer of *a coin issue agreement* is *a party*; known as coin_issue_agreement_issuer.
+    the owner of *a coin issue agreement* is *a party*; known as coin_issue_agreement_owner.
+    the coin agreement issuer of *a coin issue proposal* is *a party*; known as coin_issue_proposal_coinagreement_issuer.
+    the coin agreement owner of *a coin issue proposal* is *a party*; known as coin_issue_proposal_coinagreement_owner.
+    the coin owner of *a locked coin* is *a party*; known as locked_coin_coin_owner.
+    the coin issuer of *a locked coin* is *a party*; known as locked_coin_coin_issuer.
+    the locker of *a locked coin* is *a party*; known as locked_coin_locker.
+    the coin owner of *a transfer proposal* is *a party*; known as transfer_proposal_coin_owner.
+    the coin issuer of *a transfer proposal* is *a party*; known as transfer_proposal_coin_issuer.
+    the new owner of *a transfer proposal* is *a party*; known as transfer_proposal_newowner.
+
+the functions are:
+    the owner of *a coin* is *a party*; known as coin_owner.
+    the issuer of *a coin* is *a party*; known as coin_issuer.
+    the issuer of *a coin issue agreement* is *a party*; known as coin_issue_agreement_issuer.
+    the owner of *a coin issue agreement* is *a party*; known as coin_issue_agreement_owner.
+    the coin agreement issuer of *a coin issue proposal* is *a party*; known as coin_issue_proposal_coinagreement_issuer.
+    the coin agreement owner of *a coin issue proposal* is *a party*; known as coin_issue_proposal_coinagreement_owner.
+    the coin owner of *a locked coin* is *a party*; known as locked_coin_coin_owner.
+    the coin issuer of *a locked coin* is *a party*; known as locked_coin_coin_issuer.
+    the locker of *a locked coin* is *a party*; known as locked_coin_locker.
+    the coin owner of *a transfer proposal* is *a party*; known as transfer_proposal_coin_owner.
+    the coin issuer of *a transfer proposal* is *a party*; known as transfer_proposal_coin_issuer.
+    the new owner of *a transfer proposal* is *a party*; known as transfer_proposal_newowner.
 
 the knowledge base coin_issuance includes:
 
 the text of "the source daml/CoinIssuance.daml" is at "sources/daml/CoinIssuance.daml".
 
 the text of "the source daml/Utilities.daml" is at "sources/daml/Utilities.daml".
+
+a coin master is active at a time if
+    the coin master is a coin master with issuer an issuer at the time.
+
+a coin master is active at a time if
+    the coin master is a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner at the time.
+
+a coin master is active at a time if
+    the coin master is a coin issue agreement with issuer an issuer and owner an owner at the time.
+
+a coin master is active at a time if
+    the coin master is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list at the time.
+
+a coin master is active at a time if
+    the coin master is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker at the time.
+
+a coin master is active at a time if
+    the coin master is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner at the time.
+
+the owner of a coin is a party at a time if
+    the coin is a coin with owner the party, issuer an issuer, amount an amount and delegates party list a delegates party list at the time.
+
+the issuer of a coin is a party at a time if
+    the coin is a coin with owner an owner, issuer the party, amount an amount and delegates party list a delegates party list at the time.
+
+the issuer of a coin is a party at a time if
+    the coin is a coin issue agreement with issuer the party and owner an owner at the time.
+
+the owner of a coin is a party at a time if
+    the coin is a coin issue agreement with issuer an issuer and owner the party at the time.
+
+the coin agreement issuer of a coin issue proposal is a party at a time if
+    the coin issue proposal is a coin issue proposal with coin agreement issuer the party and coin agreement owner a coin agreement owner at the time.
+
+the coin agreement owner of a coin issue proposal is a party at a time if
+    the coin issue proposal is a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner the party at the time.
+
+the coin owner of a locked coin is a party at a time if
+    the locked coin is a locked coin with coin owner the party, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker at the time.
+
+the coin issuer of a locked coin is a party at a time if
+    the locked coin is a locked coin with coin owner a coin owner, coin issuer the party, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker at the time.
+
+the locker of a locked coin is a party at a time if
+    the locked coin is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker the party at the time.
+
+the coin owner of a locked coin is a party at a time if
+    the locked coin is a transfer proposal with coin owner the party, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner at the time.
+
+the coin issuer of a locked coin is a party at a time if
+    the locked coin is a transfer proposal with coin owner a coin owner, coin issuer the party, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner at the time.
+
+the new owner of a transfer proposal is a party at a time if
+    the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner the party at the time.
 
 % CoinMaster: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the coin master a coin master with issuer an issuer
@@ -68,7 +154,7 @@ it must not be true that
 
 it must not be true that
     a party creates the coin master a coin master with issuer an issuer
-    and the coin master is a coin master with issuer a second issuer.
+    and the coin master is active.
 
 % CoinMaster: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the coin master a coin master
@@ -82,7 +168,7 @@ it must not be true that
 
 it must not be true that
     a party archives the coin master a coin master
-    and it is not the case that the coin master is a coin master with issuer an issuer.
+    and it is not the case that the coin master is active.
 
 % CoinMaster.Invite (nonconsuming): the controller (issuer) must submit it, and the contract must be active
 when a party exercises invite on the coin master a coin master with owner an owner creating a coin issue proposal
@@ -96,7 +182,7 @@ it must not be true that
 
 it must not be true that
     a party exercises invite on the coin master a coin master with owner an owner creating a coin issue proposal
-    and it is not the case that the coin master is a coin master with issuer an issuer.
+    and it is not the case that the coin master is active.
 
 % CoinIssueProposal: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the coin issue proposal a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner
@@ -108,7 +194,7 @@ it must not be true that
 
 it must not be true that
     a party creates the coin issue proposal a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner
-    and the coin issue proposal is a coin issue proposal with coin agreement issuer a second coin agreement issuer and coin agreement owner a second coin agreement owner.
+    and the coin issue proposal is active.
 
 % CoinIssueProposal: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the coin issue proposal a coin issue proposal
@@ -117,12 +203,11 @@ then it is not the case that the coin issue proposal is a coin issue proposal wi
 
 it must not be true that
     a party archives the coin issue proposal a coin issue proposal
-    and the coin issue proposal is a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner
-    and the party is different from the coin agreement issuer.
+    and the party is different from the coin agreement issuer of the coin issue proposal.
 
 it must not be true that
     a party archives the coin issue proposal a coin issue proposal
-    and it is not the case that the coin issue proposal is a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner.
+    and it is not the case that the coin issue proposal is active.
 
 % CoinIssueProposal.AcceptCoinProposal (consuming): the controller (coinAgreement.owner) must submit it, and the contract must be active
 when a party exercises accept coin proposal on the coin issue proposal a coin issue proposal creating a coin issue agreement
@@ -132,12 +217,11 @@ then the coin issue agreement is a coin issue agreement with issuer the coin agr
 
 it must not be true that
     a party exercises accept coin proposal on the coin issue proposal a coin issue proposal creating a coin issue agreement
-    and the coin issue proposal is a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner
-    and the party is different from the coin agreement owner.
+    and the party is different from the coin agreement owner of the coin issue proposal.
 
 it must not be true that
     a party exercises accept coin proposal on the coin issue proposal a coin issue proposal creating a coin issue agreement
-    and it is not the case that the coin issue proposal is a coin issue proposal with coin agreement issuer a coin agreement issuer and coin agreement owner a coin agreement owner.
+    and it is not the case that the coin issue proposal is active.
 
 % CoinIssueAgreement: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the coin issue agreement a coin issue agreement with issuer an issuer and owner an owner
@@ -153,7 +237,7 @@ it must not be true that
 
 it must not be true that
     a party creates the coin issue agreement a coin issue agreement with issuer an issuer and owner an owner
-    and the coin issue agreement is a coin issue agreement with issuer a second issuer and owner a second owner.
+    and the coin issue agreement is active.
 
 % CoinIssueAgreement: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the coin issue agreement a coin issue agreement
@@ -162,17 +246,15 @@ then it is not the case that the coin issue agreement is a coin issue agreement 
 
 it must not be true that
     a party archives the coin issue agreement a coin issue agreement
-    and the coin issue agreement is a coin issue agreement with issuer an issuer and owner an owner
-    and the party is different from the issuer.
+    and the party is different from the issuer of the coin issue agreement.
 
 it must not be true that
     a party archives the coin issue agreement a coin issue agreement
-    and the coin issue agreement is a coin issue agreement with issuer an issuer and owner an owner
-    and the party is different from the owner.
+    and the party is different from the owner of the coin issue agreement.
 
 it must not be true that
     a party archives the coin issue agreement a coin issue agreement
-    and it is not the case that the coin issue agreement is a coin issue agreement with issuer an issuer and owner an owner.
+    and it is not the case that the coin issue agreement is active.
 
 % CoinIssueAgreement.Issue (nonconsuming): the controller (issuer) must submit it, and the contract must be active
 when a party exercises issue on the coin issue agreement a coin issue agreement with amount an amount creating a coin
@@ -181,12 +263,11 @@ then the coin is a coin with owner the owner, issuer the issuer, amount the amou
 
 it must not be true that
     a party exercises issue on the coin issue agreement a coin issue agreement with amount an amount creating a coin
-    and the coin issue agreement is a coin issue agreement with issuer an issuer and owner an owner
-    and the party is different from the issuer.
+    and the party is different from the issuer of the coin issue agreement.
 
 it must not be true that
     a party exercises issue on the coin issue agreement a coin issue agreement with amount an amount creating a coin
-    and it is not the case that the coin issue agreement is a coin issue agreement with issuer an issuer and owner an owner.
+    and it is not the case that the coin issue agreement is active.
 
 % Coin: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the coin a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
@@ -202,7 +283,7 @@ it must not be true that
 
 it must not be true that
     a party creates the coin a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
-    and the coin is a coin with owner a second owner, issuer a second issuer, amount a second amount and delegates party list a second delegates party list.
+    and the coin is active.
 
 % Coin: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the coin a coin
@@ -211,17 +292,15 @@ then it is not the case that the coin is a coin with owner the owner, issuer the
 
 it must not be true that
     a party archives the coin a coin
-    and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
-    and the party is different from the issuer.
+    and the party is different from the issuer of the coin.
 
 it must not be true that
     a party archives the coin a coin
-    and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
-    and the party is different from the owner.
+    and the party is different from the owner of the coin.
 
 it must not be true that
     a party archives the coin a coin
-    and it is not the case that the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list.
+    and it is not the case that the coin is active.
 
 % Coin.Transfer (consuming): the controller (owner) must submit it, and the contract must be active
 when a party exercises transfer on the coin a coin with new owner an owner creating a transfer proposal
@@ -231,12 +310,11 @@ then the transfer proposal is a transfer proposal with coin owner the second own
 
 it must not be true that
     a party exercises transfer on the coin a coin with new owner an owner creating a transfer proposal
-    and the coin is a coin with owner a second owner, issuer an issuer, amount an amount and delegates party list a delegates party list
-    and the party is different from the second owner.
+    and the party is different from the owner of the coin.
 
 it must not be true that
     a party exercises transfer on the coin a coin with new owner an owner creating a transfer proposal
-    and it is not the case that the coin is a coin with owner a second owner, issuer an issuer, amount an amount and delegates party list a delegates party list.
+    and it is not the case that the coin is active.
 
 % Coin.Lock (consuming): the controller (owner) must submit it, and the contract must be active
 when a party exercises lock on the coin a coin with maturity a maturity and locker a locker creating a locked coin
@@ -246,12 +324,11 @@ then the locked coin is a locked coin with coin owner the owner, coin issuer the
 
 it must not be true that
     a party exercises lock on the coin a coin with maturity a maturity and locker a locker creating a locked coin
-    and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
-    and the party is different from the owner.
+    and the party is different from the owner of the coin.
 
 it must not be true that
     a party exercises lock on the coin a coin with maturity a maturity and locker a locker creating a locked coin
-    and it is not the case that the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list.
+    and it is not the case that the coin is active.
 
 % Coin.Archives (consuming): the controller (issuer) must submit it, and the contract must be active
 when a party exercises archives on the coin a coin
@@ -260,12 +337,11 @@ then it is not the case that the coin is a coin with owner the owner, issuer the
 
 it must not be true that
     a party exercises archives on the coin a coin
-    and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
-    and the party is different from the issuer.
+    and the party is different from the issuer of the coin.
 
 it must not be true that
     a party exercises archives on the coin a coin
-    and it is not the case that the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list.
+    and it is not the case that the coin is active.
 
 it must not be true that
     a party exercises archives on the coin a coin
@@ -291,7 +367,7 @@ it must not be true that
 
 it must not be true that
     a party creates the locked coin a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker
-    and the locked coin is a locked coin with coin owner a second coin owner, coin issuer a second coin issuer, coin amount a second coin amount, coin delegates party list a second coin delegates party list, maturity a second maturity and locker a second locker.
+    and the locked coin is active.
 
 % LockedCoin: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the locked coin a locked coin
@@ -300,17 +376,15 @@ then it is not the case that the locked coin is a locked coin with coin owner th
 
 it must not be true that
     a party archives the locked coin a locked coin
-    and the locked coin is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker
-    and the party is different from the coin issuer.
+    and the party is different from the coin issuer of the locked coin.
 
 it must not be true that
     a party archives the locked coin a locked coin
-    and the locked coin is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker
-    and the party is different from the coin owner.
+    and the party is different from the coin owner of the locked coin.
 
 it must not be true that
     a party archives the locked coin a locked coin
-    and it is not the case that the locked coin is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker.
+    and it is not the case that the locked coin is active.
 
 % LockedCoin.Unlock (consuming): the controller (locker) must submit it, and the contract must be active
 when a party exercises unlock on the locked coin a locked coin creating a coin
@@ -320,12 +394,11 @@ then the coin is a coin with owner the coin owner, issuer the coin issuer, amoun
 
 it must not be true that
     a party exercises unlock on the locked coin a locked coin creating a coin
-    and the locked coin is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker
-    and the party is different from the locker.
+    and the party is different from the locker of the locked coin.
 
 it must not be true that
     a party exercises unlock on the locked coin a locked coin creating a coin
-    and it is not the case that the locked coin is a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker.
+    and it is not the case that the locked coin is active.
 
 % RESIDUE locked_coin_clawback BEGIN: choice Clawback of LockedCoin
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
@@ -346,7 +419,7 @@ it must not be true that
 
 it must not be true that
     a party creates the transfer proposal a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner
-    and the transfer proposal is a transfer proposal with coin owner a second coin owner, coin issuer a second coin issuer, coin amount a second coin amount, coin delegates party list a second coin delegates party list and new owner a second owner.
+    and the transfer proposal is active.
 
 % TransferProposal: archiving one (Daml's Archive choice) is for its signatories, and it must be active
 when a party archives the transfer proposal a transfer proposal
@@ -355,17 +428,15 @@ then it is not the case that the transfer proposal is a transfer proposal with c
 
 it must not be true that
     a party archives the transfer proposal a transfer proposal
-    and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner
-    and the party is different from the coin owner.
+    and the party is different from the coin owner of the transfer proposal.
 
 it must not be true that
     a party archives the transfer proposal a transfer proposal
-    and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner
-    and the party is different from the coin issuer.
+    and the party is different from the coin issuer of the transfer proposal.
 
 it must not be true that
     a party archives the transfer proposal a transfer proposal
-    and it is not the case that the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner.
+    and it is not the case that the transfer proposal is active.
 
 % TransferProposal.WithdrawProposal (consuming): the controller (coin.owner) must submit it, and the contract must be active
 when a party exercises withdraw proposal on the transfer proposal a transfer proposal creating a coin
@@ -375,12 +446,11 @@ then the coin is a coin with owner the coin owner, issuer the coin issuer, amoun
 
 it must not be true that
     a party exercises withdraw proposal on the transfer proposal a transfer proposal creating a coin
-    and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner
-    and the party is different from the coin owner.
+    and the party is different from the coin owner of the transfer proposal.
 
 it must not be true that
     a party exercises withdraw proposal on the transfer proposal a transfer proposal creating a coin
-    and it is not the case that the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner.
+    and it is not the case that the transfer proposal is active.
 
 % TransferProposal.AcceptTransfer (consuming): the controller (newOwner) must submit it, and the contract must be active
 when a party exercises accept transfer on the transfer proposal a transfer proposal creating a coin
@@ -390,12 +460,11 @@ then the coin is a coin with owner the owner, issuer the coin issuer, amount the
 
 it must not be true that
     a party exercises accept transfer on the transfer proposal a transfer proposal creating a coin
-    and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner
-    and the party is different from the owner.
+    and the party is different from the new owner of the transfer proposal.
 
 it must not be true that
     a party exercises accept transfer on the transfer proposal a transfer proposal creating a coin
-    and it is not the case that the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner.
+    and it is not the case that the transfer proposal is active.
 
 % TransferProposal.RejectTransfer (consuming): the controller (newOwner) must submit it, and the contract must be active
 when a party exercises reject transfer on the transfer proposal a transfer proposal
@@ -404,12 +473,11 @@ then it is not the case that the transfer proposal is a transfer proposal with c
 
 it must not be true that
     a party exercises reject transfer on the transfer proposal a transfer proposal
-    and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner
-    and the party is different from the owner.
+    and the party is different from the new owner of the transfer proposal.
 
 it must not be true that
     a party exercises reject transfer on the transfer proposal a transfer proposal
-    and it is not the case that the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list and new owner an owner.
+    and it is not the case that the transfer proposal is active.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):
