@@ -257,7 +257,7 @@ of type "room"`), so that it cannot be read as a variable named after the same
 type. Without a wording file the words come from the names. Each example domain
 has a wording file. `tools/pddl_le_test.pl` writes the story of every problem
 but `logistics-p1`, runs it as Logical English and gives its actions to the same
-simulator: on 14 December 2026 all 13 plans were valid, of the same lengths as
+simulator: on 13 December 2026 all 13 plans were valid, of the same lengths as
 the `auto` column of the table in
 [How the translation was checked](#how-the-translation-was-checked).
 
