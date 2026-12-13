@@ -6,52 +6,52 @@ the target language is: lps.
 the maximum time is 8.
 
 the events are:
-    *a thing* forecast says.
-    *a thing* goes out.
+    the forecast says *a forecast*; known as forecast_says.
+    *a person* goes out.
     it rains.
 
 the actions are:
-    *a thing* takes *a second thing*; known as take.
-    *a thing* leaves *a second thing*; known as leave.
-    *a thing* shelters; known as shelter.
+    *a person* takes *a thing*; known as take.
+    *a person* leaves *a thing* behind; known as leave.
+    *a person* shelters; known as shelter.
 
 the fluents are:
-    the forecast is *a thing*; known as forecast.
+    the forecast is *a forecast*; known as forecast.
     *a thing* is carrying; known as carrying.
-    the wet is *a thing*; known as wet.
-    the outside is *a thing*; known as outside.
-    *a thing* is carrying *a second thing*; known as carrying.
+    *a person* is wet; known as wet.
+    *a person* is outside; known as outside.
+    *a person* is carrying *a thing*; known as carrying.
 
 the knowledge base umbrella includes:
 
 initially the forecast is unknown.
 
-when a thing forecast says
-then the forecast that is a second thing becomes the thing.
+when the forecast says a forecast
+then the forecast that is a second forecast becomes the forecast.
 
-when a thing goes out
-then the outside is the thing.
+when a person goes out
+then the person is outside.
 
-when a thing takes a second thing
-then the thing is carrying the second thing.
+when a person takes a thing
+then the person is carrying the thing.
 
-when a thing leaves a second thing
-then it is not the case that the thing is carrying the second thing.
+when a person leaves a thing behind
+then it is not the case that the person is carrying the thing.
 
 when it rains
-    and the outside is a thing at a time
-    and it is not the case that the thing is carrying umbrella at a second time
-then the wet is the thing.
+    and a person is outside at a time
+    and it is not the case that the person is carrying umbrella at a second time
+then the person is wet.
 
 if the forecast is rain
     and it is not the case that me is carrying umbrella
 then me takes umbrella.
 
 it must not be true that
-    the wet is me.
+    me is wet.
 
 
 scenario one is:
-    rain forecast says from 2 to 3.
+    the forecast says rain from 2 to 3.
     me goes out from 3 to 4.
     it rains from 5 to 6.

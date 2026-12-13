@@ -6,55 +6,55 @@ the target language is: lps.
 the maximum time is 10.
 
 the events are:
-    *a thing* becomes hungry.
-    *a thing* wanders near *a second thing*.
+    *an agent* becomes hungry.
+    *an agent* wanders near *a thing*.
 
 the actions are:
-    *a thing* picks up *a second thing*; known as pick_up.
-    *a thing* eats *a second thing*; known as eat.
+    *an agent* picks up *a thing*; known as pick_up.
+    *an agent* eats *a thing*; known as eat.
 
 the fluents are:
-    the hungry is *a thing*; known as hungry.
-    *a thing* is near *a second thing*; known as near.
-    *a thing* has *a second thing*.
+    *an agent* is hungry; known as hungry.
+    *an agent* is near *a thing*; known as near.
+    *an agent* has *a thing*.
 
 the templates are:
-    the food is *a thing*; known as food.
+    *a thing* is food; known as food.
 
 the knowledge base hunger includes:
 
 initially me is near apple.
 
-when a thing becomes hungry
-then the hungry is the thing.
+when an agent becomes hungry
+then the agent is hungry.
 
-when a thing wanders near a second thing
-then the thing is near the second thing.
+when an agent wanders near a thing
+then the agent is near the thing.
 
-when a thing picks up a second thing
-then the thing has the second thing.
+when an agent picks up a thing
+then the agent has the thing.
 
-when a thing eats a second thing
-then it is not the case that the thing has the second thing
-    and it is not the case that the hungry is the thing.
+when an agent eats a thing
+then it is not the case that the agent has the thing
+    and it is not the case that the agent is hungry.
 
-the food is apple.
-the food is bread.
+apple is food.
+bread is food.
 
-if the hungry is a thing at a time
-then the thing has a second thing at a second time
-    and the food is the second thing
-    and the thing eats the second thing from the second time.
+if an agent is hungry at a time
+then the agent has a thing at a second time
+    and the thing is food
+    and the agent eats the thing from the second time.
 
-if the hungry is a thing
-    and the thing is near a second thing
-    and the food is the second thing
-    and it is not the case that the thing has the second thing
-then the thing picks up the second thing.
+if an agent is hungry
+    and the agent is near a thing
+    and the thing is food
+    and it is not the case that the agent has the thing
+then the agent picks up the thing.
 
 it must not be true that
-    a thing picks up a second thing
-    and it is not the case that the thing is near the second thing.
+    an agent picks up a thing
+    and it is not the case that the agent is near the thing.
 
 
 scenario one is:

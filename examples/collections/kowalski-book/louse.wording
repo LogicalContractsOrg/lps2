@@ -1,0 +1,9 @@
+% louse.wording: how the predicates of louse.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+tired: the louse is tired
+ahead: what the louse sees ahead is *a sight*
+sees: the louse catches sight of *a sight*
+gets_tired: the louse gets tired
+move_forward: the louse moves forward
+turn_right: the louse turns right
+stop: the louse stops

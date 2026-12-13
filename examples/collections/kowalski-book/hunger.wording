@@ -1,0 +1,10 @@
+% hunger.wording: how the predicates of hunger.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+hungry: *an agent* is hungry
+near: *an agent* is near *a thing*
+has: *an agent* has *a thing*
+becomes_hungry: *an agent* becomes hungry
+wanders_near: *an agent* wanders near *a thing*
+pick_up: *an agent* picks up *a thing*
+eat: *an agent* eats *a thing*
+food: *a thing* is food

@@ -1,0 +1,10 @@
+% violations.wording: how the predicates of violations.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+parked: *a driver* is parked in *a place*
+fined: *a driver* is fined *an amount*
+permit: *a driver* has a permit
+parks: *a driver* parks in *a place*
+observed_violation: *a driver* is seen breaking the rule at *a place*
+issue_fine: the warden fines *a driver* the sum of *an amount*
+tow: the warden tows the car of *a driver*
+warn: the warden warns *a driver*

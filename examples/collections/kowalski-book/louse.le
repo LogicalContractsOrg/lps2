@@ -6,45 +6,45 @@ the target language is: lps.
 the maximum time is 6.
 
 the events are:
-    *a thing* sees.
-    gets tired.
+    the louse catches sight of *a sight*; known as sees.
+    the louse gets tired; known as gets_tired.
 
 the actions are:
-    move forward.
-    turn right.
-    stop.
+    the louse moves forward; known as move_forward.
+    the louse turns right; known as turn_right.
+    the louse stops; known as stop.
 
 the fluents are:
-    tired.
-    the ahead is *a thing*; known as ahead.
+    the louse is tired; known as tired.
+    what the louse sees ahead is *a sight*; known as ahead.
 
 the knowledge base louse includes:
 
-initially the ahead is clear.
+initially what the louse sees ahead is clear.
 
-when a thing sees
-then the ahead that is a second thing becomes the thing.
+when the louse catches sight of a sight
+then what the louse sees ahead that is a second sight becomes the sight.
 
-when gets tired
-then tired.
+when the louse gets tired
+then the louse is tired.
 
-if the ahead is clear
-    and it is not the case that tired
-then move forward.
+if what the louse sees ahead is clear
+    and it is not the case that the louse is tired
+then the louse moves forward.
 
-if the ahead is obstacle
-then turn right.
+if what the louse sees ahead is obstacle
+then the louse turns right.
 
-if tired
-then stop.
+if the louse is tired
+then the louse stops.
 
 it must not be true that
-    move forward from a time to a second time
-    and stop from the time to the second time.
+    the louse moves forward from a time to a second time
+    and the louse stops from the time to the second time.
 
 
 scenario one is:
-    clear sees from 1 to 2.
-    obstacle sees from 2 to 3.
-    clear sees from 3 to 4.
-    gets tired from 3 to 4.
+    the louse catches sight of clear from 1 to 2.
+    the louse catches sight of obstacle from 2 to 3.
+    the louse catches sight of clear from 3 to 4.
+    the louse gets tired from 3 to 4.

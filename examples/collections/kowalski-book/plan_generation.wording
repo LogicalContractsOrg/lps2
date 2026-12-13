@@ -1,0 +1,7 @@
+% plan_generation.wording: how the predicates of plan_generation.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+has: *a person* has *a thing*
+at: the location of *a thing* is *a place*
+walk: *a person* walks to *a place*
+take: *a person* takes *a thing*
+give: *a person* gives *a second person* possession of *a thing*

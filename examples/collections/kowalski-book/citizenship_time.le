@@ -6,64 +6,64 @@ the target language is: lps.
 the maximum time is 12.
 
 the events are:
-    *a thing* borns *a second thing* with *a third thing*; known as born.
-    *a thing* settles.
-    *a thing* naturalises.
-    *a thing* renounces.
-    *a thing* birthdays; known as birthday.
+    *a child* is born in *a place* to *a parent*; known as born.
+    *a person* settles.
+    *a person* naturalises.
+    *a person* renounces citizenship; known as renounces.
+    *a person* has a birthday; known as birthday.
 
 the actions are:
-    *a thing* registers; known as register.
-    *a thing* records; known as record.
+    *a person* is registered as a citizen; known as register.
+    *a person* is recorded; known as record.
 
 the fluents are:
-    the citizen is *a thing*; known as citizen.
-    *a thing* is settled; known as settled.
-    *a thing* is the born in *a second thing*; known as born_in.
-    *a thing* is parent *a second thing*; known as parent.
-    the age of *a thing* is *a second thing*; known as age.
+    *a person* has citizenship; known as citizen.
+    *a person* is settled; known as settled.
+    *a person* was born in *a place*; known as born_in.
+    *a person* is a parent of *a second person*; known as parent.
+    the age of *a person* is *a number*; known as age.
 
 the knowledge base citizenship_time includes:
 
 initially mary is settled
-    and the citizen is mary.
+    and mary has citizenship.
 
-when a thing borns a second thing with a third thing
-then the thing is the born in the second thing
-    and the third thing is parent the thing
-    and the age of the thing is 0.
+when a child is born in a place to a parent
+then the child was born in the place
+    and the parent is a parent of the child
+    and the age of the child is 0.
 
-when a thing settles
-then the thing is settled.
+when a person settles
+then the person is settled.
 
-when a thing naturalises
-then the citizen is the thing.
+when a person naturalises
+then the person has citizenship.
 
-when a thing renounces
-then it is not the case that the citizen is the thing.
+when a person renounces citizenship
+then it is not the case that the person has citizenship.
 
-when a thing birthdays
-then the age of the thing that is a second thing becomes second thing + 1.
+when a person has a birthday
+then the age of the person that is a number becomes number + 1.
 
-when a thing borns uk with a second thing
-    and the citizen is the second thing
-then the citizen is the thing.
+when a child is born in uk to a parent
+    and the parent has citizenship
+then the child has citizenship.
 
-when a thing borns uk with a second thing
-    and the second thing is settled
-then the citizen is the thing.
+when a child is born in uk to a parent
+    and the parent is settled
+then the child has citizenship.
 
-if a thing is the born in uk
-    and it is not the case that the citizen is the thing
-    and the age of the thing is a second thing
-    and the second thing >= 1
-then the thing registers.
+if a person was born in uk
+    and it is not the case that the person has citizenship
+    and the age of the person is a number
+    and the number >= 1
+then the person is registered as a citizen.
 
-when a thing registers
-then the citizen is the thing.
+when a person is registered as a citizen
+then the person has citizenship.
 
 
 scenario one is:
-    john borns uk with mary from 2 to 3.
-    pat borns uk with stranger from 3 to 4.
-    pat birthdays from 5 to 6.
+    john is born in uk to mary from 2 to 3.
+    pat is born in uk to stranger from 3 to 4.
+    pat has a birthday from 5 to 6.

@@ -1,0 +1,12 @@
+% trolley.wording: how the predicates of trolley.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+trolley_on: the track of the trolley is *a track*
+people_on: there are people on *a track*
+alive: *a group* is alive
+dead: *a group* is dead
+runaway: the trolley runs away
+notices: the bystander notices
+divert: the bystander diverts the trolley
+push: the bystander pushes *a person* onto the track
+do_nothing: the bystander does nothing
+save_the_five: the bystander saves the five

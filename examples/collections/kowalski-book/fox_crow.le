@@ -6,38 +6,38 @@ the target language is: lps.
 the maximum time is 10.
 
 the events are:
-    *a thing* sees *a second thing*.
+    *an animal* sees *a thing*.
 
 the actions are:
-    *a thing* praises *a second thing*; known as praise.
-    *a thing* picks up *a second thing*; known as pick_up.
-    *a thing* drops *a second thing*; known as drop.
-    *a thing* does sing; known as sing.
+    *an animal* praises *a second animal*; known as praise.
+    *an animal* picks up *a thing*; known as pick_up.
+    *an animal* drops *a thing*; known as drop.
+    *an animal* starts to sing; known as sing.
 
 the fluents are:
-    *a thing* has *a second thing*.
+    *an animal* has *a thing*.
     *a thing* is near *a second thing*; known as near.
-    *a thing* sings.
-    *a thing* is fooled; known as fooled.
+    *an animal* sings.
+    *an animal* has been fooled; known as fooled.
 
 the knowledge base fox_crow includes:
 
 initially crow has cheese
     and fox is near crow.
 
-when a thing praises a second thing
-then the second thing sings.
+when an animal praises a second animal
+then the second animal sings.
 
-when a thing does sing
-then the thing sings.
+when an animal starts to sing
+then the animal sings.
 
-when a thing drops a second thing
-then ground is near the second thing
-    and it is not the case that the thing has the second thing.
+when an animal drops a thing
+then ground is near the thing
+    and it is not the case that the animal has the thing.
 
-when a thing picks up a second thing
-then the thing has the second thing
-    and it is not the case that ground is near the second thing.
+when an animal picks up a thing
+then the animal has the thing
+    and it is not the case that ground is near the thing.
 
 if crow has cheese at a time
     and fox is near crow at the time
@@ -46,14 +46,14 @@ then fox praises crow from the time
     and ground is near cheese at a second time
     and fox picks up cheese from the second time.
 
-if a thing sings
-    and the thing has a second thing
-then the thing drops the second thing.
+if an animal sings
+    and the animal has a thing
+then the animal drops the thing.
 
 when crow sees a thing
-then crow is fooled.
+then crow has been fooled.
 
 it must not be true that
-    crow does sing
-    and crow is fooled.
+    crow starts to sing
+    and crow has been fooled.
 

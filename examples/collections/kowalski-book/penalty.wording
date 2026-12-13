@@ -1,0 +1,9 @@
+% penalty.wording: how the predicates of penalty.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+emergency: there is an emergency of *a kind*
+fined: *a person* is fined *an amount*
+emergency_occurs: an emergency of *a kind* occurs
+press: *a person* presses the alarm
+fine: *a person* gets a fine of *an amount*
+warn: *a person* is warned
+offender: *a person* is an offender

@@ -1,0 +1,12 @@
+% umbrella.wording: how the predicates of umbrella.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+forecast: the forecast is *a forecast*
+carrying: *a person* is carrying *a thing*
+wet: *a person* is wet
+outside: *a person* is outside
+forecast_says: the forecast says *a forecast*
+goes_out: *a person* goes out
+it_rains: it rains
+take: *a person* takes *a thing*
+leave: *a person* leaves *a thing* behind
+shelter: *a person* shelters

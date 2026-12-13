@@ -1,0 +1,11 @@
+% fox_crow.wording: how the predicates of fox_crow.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+has: *an animal* has *a thing*
+near: *a thing* is near *a second thing*
+sings: *an animal* sings
+fooled: *an animal* has been fooled
+sees: *an animal* sees *a thing*
+praise: *an animal* praises *a second animal*
+pick_up: *an animal* picks up *a thing*
+drop: *an animal* drops *a thing*
+sing: *an animal* starts to sing

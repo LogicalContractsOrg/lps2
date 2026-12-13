@@ -6,61 +6,61 @@ the target language is: lps.
 the maximum time is 8.
 
 the events are:
-    *a thing* emergency occurs.
-    *a thing* improper use.
-    arrive station.
+    an emergency of *a kind* occurs; known as emergency_occurs.
+    *a person* uses the alarm improperly; known as improper_use.
+    the train arrives at the station; known as arrive_station.
 
 the actions are:
-    press alarm.
-    alert driver.
-    stop train.
-    continue to next station.
-    *a thing* fines *a second thing*; known as fine.
+    the passenger presses the alarm; known as press_alarm.
+    the passenger alerts the driver; known as alert_driver.
+    the driver stops the train; known as stop_train.
+    the driver continues to the next station; known as continue_to_next_station.
+    *a person* is fined *an amount*; known as fine.
 
 the fluents are:
-    the emergency is *a thing*; known as emergency.
-    alerted.
-    in station.
-    stopped.
-    the penalty is *a thing*; known as penalty.
+    there is an emergency of *a kind*; known as emergency.
+    the driver is alerted; known as alerted.
+    the train is at the station; known as in_station.
+    the train is stopped; known as stopped.
+    a penalty of *an amount* is due; known as penalty.
 
 the knowledge base underground includes:
 
-initially in station.
+initially the train is at the station.
 
-when a thing emergency occurs
-then the emergency is the thing.
+when an emergency of a kind occurs
+then there is an emergency of the kind.
 
-when press alarm
-then alerted.
+when the passenger presses the alarm
+then the driver is alerted.
 
-when stop train
-then stopped.
+when the driver stops the train
+then the train is stopped.
 
-when arrive station
-then in station.
+when the train arrives at the station
+then the train is at the station.
 
-when continue to next station
-then it is not the case that in station.
+when the driver continues to the next station
+then it is not the case that the train is at the station.
 
-if the emergency is a thing
-then press alarm.
+if there is an emergency of a kind
+then the passenger presses the alarm.
 
-when press alarm
-then alerted.
+when the passenger presses the alarm
+then the driver is alerted.
 
-if alerted
-    and in station
-then stop train.
+if the driver is alerted
+    and the train is at the station
+then the driver stops the train.
 
-if alerted
-    and it is not the case that in station
-then continue to next station.
+if the driver is alerted
+    and it is not the case that the train is at the station
+then the driver continues to the next station.
 
 it must not be true that
-    press alarm
-    and it is not the case that the emergency is a thing.
+    the passenger presses the alarm
+    and it is not the case that there is an emergency of a kind.
 
 
 scenario one is:
-    fire emergency occurs from 2 to 3.
+    an emergency of fire occurs from 2 to 3.

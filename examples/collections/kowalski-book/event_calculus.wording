@@ -1,0 +1,9 @@
+% event_calculus.wording: how the predicates of event_calculus.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+has: *a person* has *a thing*
+at: the location of *a person* is *a place*
+gives: *a person* gives *a second person* possession of *a thing*
+takes: *a person* takes *a thing*
+drops: *a person* drops *a thing*
+walks: *a person* walks to *a place*
+none_needed: nothing needs doing

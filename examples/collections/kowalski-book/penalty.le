@@ -6,38 +6,38 @@ the target language is: lps.
 the maximum time is 6.
 
 the events are:
-    *a thing* emergency occurs.
-    *a thing* presses; known as press.
+    an emergency of *a kind* occurs; known as emergency_occurs.
+    *a person* presses the alarm; known as press.
 
 the actions are:
-    *a thing* fines *a second thing*; known as fine.
-    *a thing* warns; known as warn.
+    *a person* gets a fine of *an amount*; known as fine.
+    *a person* is warned; known as warn.
 
 the fluents are:
-    the emergency is *a thing*; known as emergency.
-    *a thing* is fined *a second thing*; known as fined.
+    there is an emergency of *a kind*; known as emergency.
+    *a person* is fined *an amount*; known as fined.
 
 the templates are:
-    the offender is *a thing*; known as offender.
+    *a person* is an offender; known as offender.
 
 the knowledge base penalty includes:
 
-when a thing emergency occurs
-then the emergency is the thing.
+when an emergency of a kind occurs
+then there is an emergency of the kind.
 
-when a thing fines a second thing
-then the thing is fined the second thing.
+when a person gets a fine of an amount
+then the person is fined the amount.
 
-if a thing presses to a time
-    and it is not the case that the emergency is a second thing at the time
-then the thing fines 50 from the time.
+if a person presses the alarm to a time
+    and it is not the case that there is an emergency of a kind at the time
+then the person gets a fine of 50 from the time.
 
 it must not be true that
-    a thing is fined a second thing
-    and it is not the case that the offender is the thing.
+    a person is fined an amount
+    and it is not the case that the person is an offender.
 
-the offender is vandal.
+vandal is an offender.
 
 
 scenario one is:
-    vandal presses from 2 to 3.
+    vandal presses the alarm from 2 to 3.

@@ -1,0 +1,14 @@
+% mars_explorer.wording: how the predicates of mars_explorer.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+at: the position of the explorer is *a place*
+sample_taken: the explorer has a sample of *a rock*
+knows_rock: the explorer knows of *a rock*
+battery: the battery charge is *a number*
+arrives: the explorer arrives at *a place*
+spots_rock: the explorer spots *a rock*
+sunrise: the sun rises
+sunset: the sun sets
+drive_to: the explorer drives to *a place*
+take_sample: the explorer takes a sample of *a rock*
+recharge: the explorer recharges its battery
+transmit: the explorer transmits its findings on *a rock*

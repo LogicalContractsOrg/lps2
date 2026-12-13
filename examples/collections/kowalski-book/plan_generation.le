@@ -6,13 +6,13 @@ the target language is: lps.
 the maximum time is 12.
 
 the actions are:
-    *a thing* walks *a second thing*; known as walk.
-    *a thing* takes *a second thing*; known as take.
-    *a thing* gives *a second thing* with *a third thing*; known as give.
+    *a person* walks to *a place*; known as walk.
+    *a person* takes *a thing*; known as take.
+    *a person* gives *a second person* possession of *a thing*; known as give.
 
 the fluents are:
-    *a thing* has *a second thing*.
-    the at of *a thing* is *a second thing*; known as at.
+    *a person* has *a thing*.
+    the location of *a thing* is *a place*; known as at.
 
 the knowledge base plan_generation includes:
 
@@ -20,42 +20,42 @@ the planning search is auto.
 the planning horizon is 10.
 the maximum number of planned actions in a cycle is 1.
 
-initially the at of john is home
-    and the at of book is library
-    and the at of mary is library
+initially the location of john is home
+    and the location of book is library
+    and the location of mary is library
     and mary has book.
 
-when a thing walks a second thing
-then the at of the thing that is a third thing becomes the second thing.
+when a person walks to a place
+then the location of the person that is a second place becomes the place.
 
-when a thing takes a second thing
-then the thing has the second thing.
+when a person takes a thing
+then the person has the thing.
 
-when a thing gives a second thing with a third thing
-then the second thing has the third thing
-    and it is not the case that the thing has the third thing.
-
-it must not be true that
-    a thing walks a second thing
-    and the at of the thing is the second thing.
+when a person gives a second person possession of a thing
+then the second person has the thing
+    and it is not the case that the person has the thing.
 
 it must not be true that
-    a thing takes a second thing
-    and the at of the thing is a third thing
-    and it is not the case that the at of the second thing is the third thing.
+    a person walks to a place
+    and the location of the person is the place.
 
 it must not be true that
-    a thing takes a second thing
-    and a third thing has the second thing.
+    a person takes a thing
+    and the location of the person is a place
+    and it is not the case that the location of the thing is the place.
 
 it must not be true that
-    a thing gives a second thing with a third thing
-    and it is not the case that the thing has the third thing.
+    a person takes a thing
+    and a second person has the thing.
 
 it must not be true that
-    a thing gives a second thing with a third thing
-    and the at of the thing is a fourth thing
-    and it is not the case that the at of the second thing is the fourth thing.
+    a person gives a second person possession of a thing
+    and it is not the case that the person has the thing.
+
+it must not be true that
+    a person gives a second person possession of a thing
+    and the location of the person is a place
+    and it is not the case that the location of the second person is the place.
 
 the goal is that john has book.
 

@@ -6,61 +6,61 @@ the target language is: lps.
 the maximum time is 8.
 
 the events are:
-    runaway.
-    notices.
-    save the five.
+    the trolley runs away; known as runaway.
+    the bystander notices; known as notices.
+    the bystander saves the five; known as save_the_five.
 
 the actions are:
-    divert.
-    *a thing* pushes; known as push.
-    do nothing.
+    the bystander diverts the trolley; known as divert.
+    the bystander pushes *a person* onto the track; known as push.
+    the bystander does nothing; known as do_nothing.
 
 the fluents are:
-    the trolley on is *a thing*; known as trolley_on.
-    *a thing* is people on; known as people_on.
-    *a thing* is alive; known as alive.
-    the dead is *a thing*; known as dead.
+    the track of the trolley is *a track*; known as trolley_on.
+    there are people on *a track*; known as people_on.
+    *a group* is alive; known as alive.
+    *a group* is dead; known as dead.
 
 the knowledge base trolley includes:
 
-initially the trolley on is main
-    and main is people on
-    and side is people on
+initially the track of the trolley is main
+    and there are people on main
+    and there are people on side
     and five is alive
     and one is alive
     and bystander is alive.
 
-when divert
-then the trolley on that is a thing becomes side.
+when the bystander diverts the trolley
+then the track of the trolley that is a track becomes side.
 
-when a thing pushes
-then the trolley on that is a second thing becomes side.
+when the bystander pushes a person onto the track
+then the track of the trolley that is a track becomes side.
 
-when divert
-then the dead is one
+when the bystander diverts the trolley
+then one is dead
     and it is not the case that one is alive.
 
-when do nothing
-then the dead is five
+when the bystander does nothing
+then five is dead
     and it is not the case that five is alive.
 
-when a thing pushes
-then the dead is the thing
-    and it is not the case that the thing is alive.
+when the bystander pushes a person onto the track
+then the person is dead
+    and it is not the case that the person is alive.
 
-save the five from a time to a second time if
-    bystander pushes from the time to the second time.
+the bystander saves the five from a time to a second time if
+    the bystander pushes bystander onto the track from the time to the second time.
 
-save the five from a time to a second time if
-    divert from the time to the second time.
+the bystander saves the five from a time to a second time if
+    the bystander diverts the trolley from the time to the second time.
 
-if the trolley on is main
+if the track of the trolley is main
     and five is alive
-then save the five.
+then the bystander saves the five.
 
 it must not be true that
-    a thing pushes.
+    the bystander pushes a person onto the track.
 
 
 scenario one is:
-    runaway from 2 to 3.
+    the trolley runs away from 2 to 3.

@@ -97,7 +97,8 @@ lps_to_le_ready(Status) :-
 lps_to_le_file(File, Options, LEText, Diags) :-
 	file_base_name(File, Base),
 	file_name_extension(Name, _, Base),
-	default_options(Base, Name, Options, Options1),
+	default_options(Base, Name, Options, Options0),
+	with_wording(File, Options0, Options1),
 	(   companion_of(File, LE)
 	->  LEText = "",
 	    file_base_name(LE, LEBase),
@@ -117,6 +118,17 @@ lps_to_le_file(File, Options, LEText, Diags) :-
 	).
 
 read_ok(Diags) :- \+ ( member(D, Diags), D = diag(error, _, _, _, _) ).
+
+%	The author's words for the predicates, beside the source
+%	(`underground.wording` for `underground.lps`; LE2's le_wording.pl
+%	format), when there are some: the converter invents no words for a
+%	predicate the file words (review 5, C1).
+with_wording(File, Options0, Options) :-
+	(   memberchk(wording_file(_), Options0) -> Options = Options0
+	;   file_name_extension(StemPath, _, File), atom_concat(StemPath, '.wording', WF), exists_file(WF)
+	->  Options = [wording_file(WF)|Options0]
+	;   Options = Options0
+	).
 
 default_options(Base, Name, Options, Options1) :-
 	(   memberchk(kb(_), Options) -> O1 = Options ; O1 = [kb(Name)|Options] ),
@@ -180,7 +192,8 @@ converted_from_text(LEText, LpsName) :-
 lps_to_le_text(Text, Name, Options, LEText, Diags) :-
 	file_base_name(Name, Base),
 	(   file_name_extension(Stem, _, Base) -> true ; Stem = Base ),
-	default_options(Base, Stem, Options, Options1),
+	default_options(Base, Stem, Options, Options0),
+	with_wording(Name, Options0, Options1),
 	(   current_predicate(lps_source:lps_read_terms_string/4)
 	->  lps_source:lps_read_terms_string(Text, Name, Raw, ReadDiags)
 	;   Raw = [], ReadDiags = []

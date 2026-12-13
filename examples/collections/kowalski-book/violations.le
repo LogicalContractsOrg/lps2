@@ -6,41 +6,41 @@ the target language is: lps.
 the maximum time is 10.
 
 the events are:
-    *a thing* parks *a second thing*.
-    *a thing* observeds violation *a second thing*; known as observed_violation.
+    *a driver* parks in *a place*; known as parks.
+    *a driver* is seen breaking the rule at *a place*; known as observed_violation.
 
 the actions are:
-    *a thing* issues fine *a second thing*; known as issue_fine.
-    *a thing* tows; known as tow.
-    *a thing* warns; known as warn.
+    the warden fines *a driver* the sum of *an amount*; known as issue_fine.
+    the warden tows the car of *a driver*; known as tow.
+    the warden warns *a driver*; known as warn.
 
 the fluents are:
-    *a thing* is parked *a second thing*; known as parked.
-    *a thing* is fined *a second thing*; known as fined.
-    the permit is *a thing*; known as permit.
+    *a driver* is parked in *a place*; known as parked.
+    *a driver* is fined *an amount*; known as fined.
+    *a driver* has a permit; known as permit.
 
 the knowledge base violations includes:
 
-initially the permit is resident.
+initially resident has a permit.
 
-when a thing parks a second thing
-then the thing is parked the second thing.
+when a driver parks in a place
+then the driver is parked in the place.
 
-when a thing issues fine a second thing
-then the thing is fined the second thing.
+when the warden fines a driver the sum of an amount
+then the driver is fined the amount.
 
 it must not be true that
-    me parks disabled_bay.
+    me parks in disabled_bay.
 
-if a thing is parked disabled_bay at a time
-    and it is not the case that the permit is the thing at the time
-then the thing issues fine 70 from the time to a second time
-    and the thing warns from the second time.
+if a driver is parked in disabled_bay at a time
+    and it is not the case that the driver has a permit at the time
+then the warden fines the driver the sum of 70 from the time to a second time
+    and the warden warns the driver from the second time.
 
-if a thing is fined a second thing
-    and the thing is parked disabled_bay
-then the thing tows.
+if a driver is fined an amount
+    and the driver is parked in disabled_bay
+then the warden tows the car of the driver.
 
 
 scenario one is:
-    visitor parks disabled_bay from 2 to 3.
+    visitor parks in disabled_bay from 2 to 3.

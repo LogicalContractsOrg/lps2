@@ -1,0 +1,15 @@
+% underground.wording: how the predicates of underground.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+emergency: there is an emergency of *a kind*
+alerted: the driver is alerted
+in_station: the train is at the station
+stopped: the train is stopped
+penalty: a penalty of *an amount* is due
+emergency_occurs: an emergency of *a kind* occurs
+improper_use: *a person* uses the alarm improperly
+arrive_station: the train arrives at the station
+press_alarm: the passenger presses the alarm
+alert_driver: the passenger alerts the driver
+stop_train: the driver stops the train
+continue_to_next_station: the driver continues to the next station
+fine: *a person* is fined *an amount*

@@ -1,0 +1,14 @@
+% citizenship_time.wording: how the predicates of citizenship_time.lps read in English
+% (the LPS-to-Logical-English converter reads it; LE2 le_wording.pl).
+citizen: *a person* has citizenship
+settled: *a person* is settled
+born_in: *a person* was born in *a place*
+parent: *a person* is a parent of *a second person*
+age: the age of *a person* is *a number*
+born: *a child* is born in *a place* to *a parent*
+settles: *a person* settles
+naturalises: *a person* naturalises
+renounces: *a person* renounces citizenship
+birthday: *a person* has a birthday
+register: *a person* is registered as a citizen
+record: *a person* is recorded

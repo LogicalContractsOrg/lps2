@@ -6,70 +6,70 @@ the target language is: lps.
 the maximum time is 12.
 
 the events are:
-    *a thing* arrives.
-    *a thing* spots rock.
-    sunrise.
-    sunset.
+    the explorer arrives at *a place*; known as arrives.
+    the explorer spots *a rock*; known as spots_rock.
+    the sun rises; known as sunrise.
+    the sun sets; known as sunset.
 
 the actions are:
-    *a thing* drives to; known as drive_to.
-    *a thing* takes sample; known as take_sample.
-    recharge.
-    *a thing* transmits; known as transmit.
+    the explorer drives to *a place*; known as drive_to.
+    the explorer takes a sample of *a rock*; known as take_sample.
+    the explorer recharges its battery; known as recharge.
+    the explorer transmits its findings on *a rock*; known as transmit.
 
 the fluents are:
-    the at is *a thing*; known as at.
-    *a thing* is sample taken; known as sample_taken.
-    *a thing* is knows rock; known as knows_rock.
-    the battery is *a thing*; known as battery.
+    the position of the explorer is *a place*; known as at.
+    the explorer has a sample of *a rock*; known as sample_taken.
+    the explorer knows of *a rock*; known as knows_rock.
+    the battery charge is *a number*; known as battery.
 
 the knowledge base mars_explorer includes:
 
-initially the at is base
-    and the battery is 100.
+initially the position of the explorer is base
+    and the battery charge is 100.
 
-when a thing arrives
-then the at that is a second thing becomes the thing.
+when the explorer arrives at a place
+then the position of the explorer that is a second place becomes the place.
 
-when a thing drives to
-then the at that is a second thing becomes the thing.
+when the explorer drives to a place
+then the position of the explorer that is a second place becomes the place.
 
-when a thing spots rock
-then the thing is knows rock.
+when the explorer spots a rock
+then the explorer knows of the rock.
 
-when a thing takes sample
-then the thing is sample taken.
+when the explorer takes a sample of a rock
+then the explorer has a sample of the rock.
 
-when recharge
-then the battery that is a thing becomes 100.
+when the explorer recharges its battery
+then the battery charge that is a number becomes 100.
 
-when a thing drives to
-then the battery that is a second thing becomes second thing - 10.
+when the explorer drives to a place
+then the battery charge that is a number becomes number - 10.
 
-if a thing is knows rock at a time
-    and it is not the case that the thing is sample taken at the time
-    and the battery is a second thing at the time
-    and the second thing > 30
-then the thing drives to from the time to a second time
-    and the thing takes sample from the second time to a third time
-    and the thing transmits from the third time.
-
-it must not be true that
-    a thing drives to from a time to a second time
-    and a second thing drives to from the time to the second time
-    and the thing is different from the second thing.
-
-if the battery is a thing at a time
-    and the thing <= 30
-then base drives to from the time to a second time
-    and recharge from the second time.
+if the explorer knows of a rock at a time
+    and it is not the case that the explorer has a sample of the rock at the time
+    and the battery charge is a number at the time
+    and the number > 30
+then the explorer drives to the rock from the time to a second time
+    and the explorer takes a sample of the rock from the second time to a third time
+    and the explorer transmits its findings on the rock from the third time.
 
 it must not be true that
-    a thing drives to
-    and the battery is a second thing
-    and the second thing < 15.
+    the explorer drives to a place from a time to a second time
+    and the explorer drives to a second place from the time to the second time
+    and the place is different from the second place.
+
+if the battery charge is a number at a time
+    and the number <= 30
+then the explorer drives to base from the time to a second time
+    and the explorer recharges its battery from the second time.
+
+it must not be true that
+    the explorer drives to a place
+    and the battery charge is a number
+    and the number < 15.
 
 
 scenario one is:
-    ridge spots rock from 2 to 3.
-    crater spots rock from 5 to 6.
+    the explorer spots ridge from 2 to 3.
+    the explorer spots crater from 5 to 6.
