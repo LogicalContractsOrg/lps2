@@ -1,0 +1,7 @@
+% simple_iou.wording: how the twin of SimpleIou.daml says its sentences
+% (the Daml translator reads it; LE2 le_wording.pl). Places in the order of
+% the template's fields.
+simple_iou: *a simple iou* is an IOU from *an issuer* to *an owner* in *a cash currency* for *a cash amount*
+create_simple_iou: *a party* issues the IOU *a simple iou* from *an issuer* to *an owner* in *a cash currency* for *a cash amount*
+archive_simple_iou: *a party* cancels the IOU *a simple iou*
+transfer: *a party* transfers the IOU *a simple iou* to *a new owner*, which becomes *a second simple iou*

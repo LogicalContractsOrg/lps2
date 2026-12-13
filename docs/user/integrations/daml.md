@@ -322,6 +322,14 @@ the choice changes.
 
 ## How Daml maps to Logical English for LPS
 
+The translator makes up the words of each sentence from the names in the Daml.
+Better words can be given in a *wording file* in the twin's folder, named after
+the project (`simple_iou.wording`): one line for each template or action, its
+name, a colon and its sentence, with the places in the order of the template's
+fields. The line `transfer: *a party* transfers the IOU *a simple iou* to *a new
+owner*, which becomes *a second simple iou*` makes the scenario read `alice
+transfers the IOU iou to bob, which becomes iou2`. The `simple_iou` twin has one.
+
 | Daml | Logical English for LPS | Note |
 |---|---|---|
 | `template Asset with issuer, owner, name` | A fluent keyed by the contract id: `*an asset* is an asset with issuer *an issuer*, owner *an owner* and name *a name*` | A field of a record type is flattened: `iou : Iou` gives `iou issuer`, `iou owner`, … |

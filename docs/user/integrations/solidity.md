@@ -264,6 +264,12 @@ path that ends in a revert becomes an integrity constraint; a path that succeeds
 becomes one causal law for each storage write, each law carrying the conditions
 of its path. Paths whose conditions contradict each other are dropped.
 
+The words of each sentence come from the names in the contract. A *wording file*
+beside the contract, named after it (`Vault.wording`), gives better ones: one
+line for each state variable or function, its name in the twin (`call_deposit`),
+a colon and its sentence, with the places in the order of the arguments, as in
+`call_deposit: *a caller* deposits *an amount* in the vault`.
+
 | Solidity | Logical English for LPS | Verdict |
 |---|---|---|
 | `uint256 x` | `the total supply is *an amount*; known as total_supply; 0 by default.` | encoded |
