@@ -1,5 +1,17 @@
 % lps-converted-from: violations.lps
 % This document was written from the LPS program violations.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% violations.lps — Kowalski, ch. 12 §12.4: what to do about violations.
+% 
+% A constraint says a thing must not happen. Real institutions need the other
+% half: what happens when it does anyway, because the constraint was on *our*
+% agent and the world contains others.
+% 
+% The pattern, and it is the one every contract in the corpus uses: the
+% prohibition is a `false` clause over the agent's own actions, and the
+% *sanction* is an ordinary reactive rule triggered by the observed violation.
+% One is about what the agent may do; the other is about what the institution
+% does about anyone.
 
 the target language is: lps.
 
@@ -29,14 +41,18 @@ then the driver is parked in the place.
 when the warden fines a driver the sum of an amount
 then the driver is fined the amount.
 
+% The prohibition, on our own agent.
 it must not be true that
     me parks in disabled_bay.
 
+% The sanction, on anyone.
 if a driver is parked in disabled_bay at a time
     and it is not the case that the driver has a permit at the time
 then the warden fines the driver the sum of 70 from the time to a second time
     and the warden warns the driver from the second time.
 
+% Repeat offence escalates — the institution has a memory, which is what a
+% fluent is for.
 if a driver is fined an amount
     and the driver is parked in disabled_bay
 then the warden tows the car of the driver.

@@ -1,5 +1,23 @@
 % lps-converted-from: event_calculus.lps
 % This document was written from the LPS program event_calculus.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% event_calculus.lps — Kowalski, ch. 13 §13.3–13.4: the simplified calculus
+% of events, and using it to predict the consequences of events.
+% 
+% This is the chapter where the book builds the machinery LPS is made of, so
+% the LPS version is nearly a tautology — and that is the interesting part.
+% Where the book writes
+% 
+% a fluent holds at a time
+% if an event happens at an earlier time
+% and the event initiates the fluent
+% and nothing terminates the fluent in between
+% 
+% LPS writes `initiates` and stops: persistence is not a belief the program
+% states, it is what the engine does. The frame axiom the chapter spends
+% pages on has no representation here at all.
+% 
+% The example is the book's own: possession changing hands.
 
 the target language is: lps.
 
@@ -37,6 +55,8 @@ then it is not the case that the person has the thing.
 when a person walks to a place
 then the location of the person that is a second place becomes the place.
 
+% Giving requires having, and being in the same place — the preconditions the
+% chapter states as separate axioms.
 it must not be true that
     a person gives a second person possession of a thing
     and it is not the case that the person has the thing.

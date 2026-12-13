@@ -1,5 +1,17 @@
 % lps-converted-from: fox_crow.lps
 % This document was written from the LPS program fox_crow.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% fox_crow.lps — Kowalski, ch. 3: the fox and the crow.
+% 
+% examples/moreExamples/collections/kowalski-book/fox_and_crow.le has the fox's *beliefs* — LE
+% can say that praising an animal makes it sing, and that a singing animal
+% drops what it is holding. What LE cannot say is the part that makes it a
+% story: the fox has a goal, it acts, time passes, and the world changes as a
+% result.
+% 
+% §3.4 asks "the end of the story?" — the crow could learn. The last rule is
+% that, and it is a maintenance goal on the crow's side: once fooled, refuse
+% to sing. Two agents' goals in one program, which is what a cycle buys.
 
 the target language is: lps.
 
@@ -39,6 +51,12 @@ when an animal picks up a thing
 then the animal has the thing
     and it is not the case that ground is near the thing.
 
+% The fox's goal, and its plan: praise, wait for the cheese to fall, take it.
+% It waits for the cheese, not for the song: the crow drops the cheese in
+% the cycle after it starts singing, and a fox that picked up on the song
+% would pick up in that same cycle — and a fluent initiated and terminated
+% in one cycle stays initiated, so the cheese would lie on the ground for
+% the rest of the story while in the fox's mouth.
 if crow has cheese at a time
     and fox is near crow at the time
     and it is not the case that fox has cheese at the time
@@ -46,10 +64,14 @@ then fox praises crow from the time
     and ground is near cheese at a second time
     and fox picks up cheese from the second time.
 
+% Singing with your mouth full is how the story works.
 if an animal sings
     and the animal has a thing
 then the animal drops the thing.
 
+% §3.4: the crow, having been fooled once, stops singing when praised. A
+% constraint on the crow rather than a belief about it.
+% TODO: this is still half baked
 when crow sees a thing
 then crow has been fooled.
 
@@ -57,3 +79,4 @@ it must not be true that
     crow starts to sing
     and crow has been fooled.
 
+% observe sees(crow, fox_taking_cheese) from 6 to 7.

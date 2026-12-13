@@ -1,5 +1,19 @@
 % lps-converted-from: umbrella.lps
 % This document was written from the LPS program umbrella.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% umbrella.lps — Kowalski, ch. 11 §11.2: should you carry an umbrella?
+% 
+% The chapter uses this to introduce decision theory: outcomes weighed by
+% probability and utility. LPS has neither, and bookExamples.md marks the
+% decision-theoretic parts "not yet" for both LE and — honestly — for us.
+% 
+% What survives the translation is the part that is not about numbers: the
+% *constraint* form of the same advice. "Do not get wet" is a maintenance goal
+% with a prohibition behind it, and an agent with that goal carries an umbrella
+% without anyone having to say how much dryness is worth.
+% 
+% This is the honest half of a book example whose other half is out of scope,
+% and saying which half is which is the point of the coverage map.
 
 the target language is: lps.
 
@@ -38,15 +52,18 @@ then the person is carrying the thing.
 when a person leaves a thing behind
 then it is not the case that the person is carrying the thing.
 
+% Rain plus outside plus no umbrella means wet.
 when it rains
     and a person is outside at a time
     and it is not the case that the person is carrying umbrella at a second time
 then the person is wet.
 
+% The maintenance goal.
 if the forecast is rain
     and it is not the case that me is carrying umbrella
 then me takes umbrella.
 
+% The constraint that makes it a goal rather than a preference.
 it must not be true that
     me is wet.
 

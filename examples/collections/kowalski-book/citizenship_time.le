@@ -1,5 +1,18 @@
 % lps-converted-from: citizenship_time.lps
 % This document was written from the LPS program citizenship_time.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% citizenship_time.lps — Kowalski, ch. 6 §6.3: representation of time and
+% causality in the British Nationality Act.
+% 
+% examples/moreExamples/collections/kowalski-book/bna_citizenship_1_1.le has the *rule* — who is
+% a citizen — and that is the half LE does well. §6.3 is about the other half:
+% citizenship is acquired at a moment, by an event, and holds from then on.
+% That is `initiates`, and it is the chapter bookExamples.md marks "not yet"
+% five times over.
+% 
+% The point of writing it in LPS is that the *same* rule now answers a
+% question LE cannot ask: not "is X a citizen" but "was X a citizen on the
+% fourth of July".
 
 the target language is: lps.
 
@@ -45,6 +58,11 @@ then it is not the case that the person has citizenship.
 when a person has a birthday
 then the age of the person that is a number becomes number + 1.
 
+% BNA 1981 §1.1, with the time made explicit: a person born in the UK is a
+% citizen *from birth* if a parent was a citizen or settled *at that time*.
+% The "at that time" is the whole of §6.3, and in LPS it is the ordinary
+% reading of a causal law's conditions — they are evaluated in the state the
+% event started from.
 when a child is born in uk to a parent
     and the parent has citizenship
 then the child has citizenship.
@@ -53,6 +71,8 @@ when a child is born in uk to a parent
     and the parent is settled
 then the child has citizenship.
 
+% Registration, for the ones the rule missed — an action, so it is a thing the
+% agent does rather than a fact that is true.
 if a person was born in uk
     and it is not the case that the person has citizenship
     and the age of the person is a number

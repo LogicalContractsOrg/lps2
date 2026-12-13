@@ -1,5 +1,20 @@
 % lps-converted-from: underground.lps
 % This document was written from the LPS program underground.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% underground.lps — Kowalski, ch. 1: the London Underground Emergency Notice.
+% 
+% Emergencies
+% Press the alarm signal button to alert the driver.
+% The driver will stop if any part of the train is in a station.
+% If not, the train will continue to the next station, where help can
+% more easily be given.
+% There is a 50 pound penalty for improper use.
+% 
+% bookExamples.md calls this the book's flagship example and marks it "fits LE
+% *partially*": the conditionals of sentences two and three are LE rules, but
+% sentence one is a goal-reduction procedure, sentence four is a prohibition
+% whose conclusion is `false`, and the notice as a whole is meant to drive the
+% agent cycle. All three of those are what LPS is.
 
 the target language is: lps.
 
@@ -43,12 +58,18 @@ then the train is at the station.
 when the driver continues to the next station
 then it is not the case that the train is at the station.
 
+% Sentence 1: a *maintenance goal*, not a fact about the world. "Press the
+% button to alert the driver" is an imperative — get the driver alerted — and
+% pressing is how. That is a goal reduced to an action, which is the thing
+% the editor's `why` can walk backwards through afterwards.
 if there is an emergency of a kind
 then the passenger presses the alarm.
 
 when the passenger presses the alarm
 then the driver is alerted.
 
+% Sentences 2 and 3: the driver's behaviour, as ordinary conditionals over
+% time — and the "if not" of the third sentence is what makes them a pair.
 if the driver is alerted
     and the train is at the station
 then the driver stops the train.
@@ -57,6 +78,9 @@ if the driver is alerted
     and it is not the case that the train is at the station
 then the driver continues to the next station.
 
+% Sentence 4: a prohibition. Not "you will be fined", which is a prediction —
+% `false` says the combination must not arise, and the fine is what happens
+% when it does anyway (see violations.lps for the general pattern).
 it must not be true that
     the passenger presses the alarm
     and it is not the case that there is an emergency of a kind.

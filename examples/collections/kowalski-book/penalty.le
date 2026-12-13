@@ -1,5 +1,16 @@
 % lps-converted-from: penalty.lps
 % This document was written from the LPS program penalty.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% penalty.lps — Kowalski, ch. 1 §1.5: the penalty sentence as an inhibitor.
+% 
+% The fourth sentence of the Emergency Notice, on its own, because the book
+% makes a point of it: "There is a 50 pound penalty for improper use" is not a
+% description of a fine schedule. It is there to *stop you pressing the
+% button*, and the logical form that does that is a constraint.
+% 
+% The difference is observable rather than philosophical. As a constraint the
+% improper press never happens; as a belief it happens and then a fine
+% follows. Run this and underground.lps and compare the traces.
 
 the target language is: lps.
 
@@ -28,10 +39,15 @@ then there is an emergency of the kind.
 when a person gets a fine of an amount
 then the person is fined the amount.
 
+% As a *belief*: improper use is followed by a fine.
 if a person presses the alarm to a time
     and it is not the case that there is an emergency of a kind at the time
 then the person gets a fine of 50 from the time.
 
+% As a *constraint*, the same sentence forbids the state instead. An agent
+% that has this cannot press improperly at all — which is what a notice is
+% for. (Both are here so the two readings can be run side by side; a real
+% program would choose.)
 it must not be true that
     a person is fined an amount
     and it is not the case that the person is an offender.

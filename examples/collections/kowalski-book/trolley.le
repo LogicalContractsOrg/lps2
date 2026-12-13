@@ -1,5 +1,18 @@
 % lps-converted-from: trolley.lps
 % This document was written from the LPS program trolley.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% trolley.lps — Kowalski, ch. 12 §12.2–12.3: the runaway trolley, and the
+% computational case for moral constraints.
+% 
+% The book's argument is not about which answer is right. It is that a moral
+% *constraint* does a different computational job from a moral *preference*:
+% a preference is weighed against other things, and a constraint removes the
+% option from consideration entirely — which is why an agent with constraints
+% decides faster and can say what it refused.
+% 
+% LE could express the beliefs (examples/moreExamples/collections/kowalski-book/trolley_problem.le
+% does). What it could not express is the constraint, and the cycle in which
+% the constraint bites before the action happens.
 
 the target language is: lps.
 
@@ -36,6 +49,7 @@ then the track of the trolley that is a track becomes side.
 when the bystander pushes a person onto the track
 then the track of the trolley that is a track becomes side.
 
+% What the trolley does to whoever is on its track.
 when the bystander diverts the trolley
 then one is dead
     and it is not the case that one is alive.
@@ -48,6 +62,11 @@ when the bystander pushes a person onto the track
 then the person is dead
     and it is not the case that the person is alive.
 
+% The agent's goal is an *outcome* — get the trolley off the main line — and
+% there are two ways to reach it. They are written with the forbidden one
+% first, deliberately: the engine tries pushing, the constraint refuses, and
+% it backtracks to diverting. That is the book's argument made operational,
+% and it is why `why_not` has something to say afterwards.
 the bystander saves the five from a time to a second time if
     the bystander pushes bystander onto the track from the time to the second time.
 
@@ -58,9 +77,17 @@ if the track of the trolley is main
     and five is alive
 then the bystander saves the five.
 
+% §12.3's constraint. Diverting kills one as a *side effect*; pushing the
+% bystander kills them as the *means*. The book's point is that the second is
+% what a moral constraint forbids, and that forbidding it is cheap — the
+% option never enters the search.
 it must not be true that
     the bystander pushes a person onto the track.
 
+% …and the explanation is available afterwards:
+% ./lps explain examples/collections/kowalski-book/trolley.lps --ask "why_not(happened(push(bystander)), 2)"
+%
+% [blocked_by_denial] a denial blocked push(bystander) — false [happens(push(bystander),1,2)]
 
 scenario one is:
     the trolley runs away from 2 to 3.

@@ -1,5 +1,21 @@
 % lps-converted-from: louse.lps
 % This document was written from the LPS program louse.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% louse.lps — Kowalski, ch. 7 §7.5: what it is like to be a louse.
+% 
+% If it's clear ahead, then move forward.
+% If there's an obstacle ahead, then turn right.
+% If I am tired, then stop.
+% 
+% Three condition-action rules and no internal state at all — the book's
+% minimal production system, and bookExamples.md's "not yet" for LE because
+% reactive rules are the thing LE has no notion of.
+% 
+% §7.5's second example is the interesting one: a stream of observations in
+% which "clear ahead and tired" matches two rules whose actions conflict, and
+% the production system resolves it by priority. LPS resolves it by a
+% *constraint* instead — the two actions cannot both happen — which says the
+% same thing declaratively and can then explain itself.
 
 the target language is: lps.
 
@@ -38,6 +54,10 @@ then the louse turns right.
 if the louse is tired
 then the louse stops.
 
+% Conflict resolution, as a constraint rather than as a priority: a louse
+% that is tired does not move forward. `why_not(happened(move_forward), T)`
+% then names this clause, where a production system would have named a
+% salience number.
 it must not be true that
     the louse moves forward from a time to a second time
     and the louse stops from the time to the second time.

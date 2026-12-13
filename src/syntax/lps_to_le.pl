@@ -110,14 +110,123 @@ lps_to_le_file(File, Options, LEText, Diags) :-
 	    Diags = [D]
 	;   legacy_to_internal(file(File), [], Ts, ReadDiags),
 	    (	read_ok(ReadDiags)
-	    ->	findall(T, member(t(T, _), Ts), Terms),
-		lps_to_le_terms(Terms, Options1, LEText, ConvDiags),
+	    ->	read_file_to_string(File, Source, []),
+		with_comments(Source, Ts, Options1, Terms, Options2),
+		lps_to_le_terms(Terms, Options2, LEText, ConvDiags),
 		append(ReadDiags, ConvDiags, Diags)
 	    ;	LEText = "", Diags = ReadDiags
 	    )
 	).
 
 read_ok(Diags) :- \+ ( member(D, Diags), D = diag(error, _, _, _, _) ).
+
+%!	with_comments(+Source, +Ts, +Options0, -Terms, -Options) is det.
+%
+%	The source's comments go with the document (review 5, C2): each is
+%	written above the sentence of the first term that follows it in the
+%	source (a term `'$comment'(Text)` before that term, which LE2's
+%	converter writes as comment lines); a comment before the first term is
+%	the document's opening comment, after the converter's note. A comment
+%	inside a term goes before that term's sentence; one after the last term
+%	at the end.
+with_comments(Source, Ts, Options0, Terms, Options) :-
+	source_comments(Source, Cs),
+	(   Ts = [t(_, Src0)|_], src_line(Src0, L0), Cs = [c(S1, _, Head)|Cs1], S1 < L0
+	->  (   select(comment(C0), Options0, Os1)
+	    ->  format(string(C), "~w~n~n~w", [C0, Head]), Options = [comment(C)|Os1]
+	    ;   Options = [comment(Head)|Options0]
+	    ),
+	    Rest = Cs1
+	;   Options = Options0, Rest = Cs
+	),
+	attach_comments(Ts, Rest, Terms).
+
+attach_comments([], Cs, Terms) :-
+	findall('$comment'(T), member(c(_, _, T), Cs), Terms).
+attach_comments([t(T, Src)|Ts], Cs, Terms) :-
+	(   src_line(Src, L)
+	->  partition(starts_by(L), Cs, Before0, Cs1)
+	;   Before0 = [], Cs1 = Cs
+	),
+	findall('$comment'(X), member(c(_, _, X), Before0), Before),
+	append(Before, [T|Terms1], Terms),
+	attach_comments(Ts, Cs1, Terms1).
+
+src_line(L, L) :- integer(L), !, L > 0.
+src_line(src(_, L, _, _), L) :- integer(L), L > 0.
+
+starts_by(L, c(S, _, _)) :- S =< L.
+
+%	The comments of a program in the older syntax, c(StartLine, EndLine,
+%	Text): a block comment `/* ... */` (its leading ` * ` taken off each
+%	line), or a run of `%` lines (the `%` and one space taken off). Quoted
+%	text is skipped.
+source_comments(Source, Cs) :-
+	string_codes(Source, Codes),
+	scan(Codes, 1, Raw),
+	merge_line_comments(Raw, Cs).
+
+scan([], _, []).
+scan([0'/, 0'*|Cs], L, [c(L, L1, T)|R]) :- !,
+	block_end(Cs, L, L1, Body, Rest),
+	block_text(Body, T),
+	scan(Rest, L1, R).
+scan([0'%|Cs], L, [line(L, T)|R]) :- !,
+	line_rest(Cs, Line, Rest),
+	string_codes(S0, Line),
+	( sub_string(S0, 0, 1, _, " ") -> sub_string(S0, 1, _, 0, S) ; S = S0 ),
+	normalize_space(string(T0), S), T = T0,
+	scan(Rest, L, R).
+scan([Q|Cs], L, R) :- memberchk(Q, `'"`), !,
+	quoted(Cs, Q, L, L1, Rest), scan(Rest, L1, R).
+scan([0'\n|Cs], L, R) :- !, L1 is L + 1, scan(Cs, L1, R).
+scan([_|Cs], L, R) :- scan(Cs, L, R).
+
+block_end([0'*, 0'/|Rest], L, L, [], Rest) :- !.
+block_end([0'\n|Cs], L, L1, [0'\n|B], Rest) :- !, L2 is L + 1, block_end(Cs, L2, L1, B, Rest).
+block_end([C|Cs], L, L1, [C|B], Rest) :- !, block_end(Cs, L, L1, B, Rest).
+block_end([], L, L, [], []).
+
+line_rest([], [], []).
+line_rest([0'\n|Cs], [], [0'\n|Cs]) :- !.
+line_rest([C|Cs], [C|L], R) :- line_rest(Cs, L, R).
+
+quoted([], _, L, L, []).
+quoted([0'\\, _|Cs], Q, L, L1, R) :- !, quoted(Cs, Q, L, L1, R).
+quoted([Q|Cs], Q, L, L, Cs) :- !.
+quoted([0'\n|Cs], Q, L, L1, R) :- !, L2 is L + 1, quoted(Cs, Q, L2, L1, R).
+quoted([_|Cs], Q, L, L1, R) :- quoted(Cs, Q, L, L1, R).
+
+block_text(Body, Text) :-
+	string_codes(S, Body),
+	split_string(S, "\n", "", Ls0),
+	maplist(star_off, Ls0, Ls1),
+	drop_blank_ends(Ls1, Ls),
+	atomic_list_concat(Ls, '\n', A), atom_string(A, Text).
+
+star_off(L0, L) :-
+	normalize_space(string(L1), L0),
+	(   sub_string(L1, 0, 2, _, "* ") -> sub_string(L1, 2, _, 0, L)
+	;   L1 == "*" -> L = ""
+	;   L = L1
+	).
+
+drop_blank_ends(Ls0, Ls) :-
+	exclude_leading_blank(Ls0, Ls1), reverse(Ls1, R1),
+	exclude_leading_blank(R1, R2), reverse(R2, Ls).
+exclude_leading_blank([""|Ls], R) :- !, exclude_leading_blank(Ls, R).
+exclude_leading_blank(Ls, Ls).
+
+%	Consecutive `%` lines are one comment.
+merge_line_comments([], []).
+merge_line_comments([line(L, T)|R0], [c(L, E, Text)|R]) :- !,
+	take_lines(R0, L, E, Ts, R1),
+	atomic_list_concat([T|Ts], '\n', A), atom_string(A, Text),
+	merge_line_comments(R1, R).
+merge_line_comments([C|R0], [C|R]) :- merge_line_comments(R0, R).
+
+take_lines([line(L, T)|R0], P, E, [T|Ts], R) :- L =:= P + 1, !, take_lines(R0, L, E, Ts, R).
+take_lines(R, P, P, [], R).
 
 %	The author's words for the predicates, beside the source
 %	(`underground.wording` for `underground.lps`; LE2's le_wording.pl

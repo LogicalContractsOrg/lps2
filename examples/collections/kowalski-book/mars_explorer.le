@@ -1,5 +1,15 @@
 % lps-converted-from: mars_explorer.lps
 % This document was written from the LPS program mars_explorer.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% mars_explorer.lps — Kowalski, ch. 7 §7.7: what it is like to be a Mars explorer.
+% 
+% The louse has no model of the world; the explorer does, and that is the
+% chapter's point. Same reactive shape, but the rules consult a *map* the
+% agent maintains, and the decision about where to go is a goal reduced by
+% beliefs rather than a reflex.
+% 
+% bookExamples.md: "not yet" for LE — condition-action rules with implicit
+% goals (§7.8), which is what a reactive rule with a composite consequent is.
 
 the target language is: lps.
 
@@ -46,6 +56,8 @@ then the battery charge that is a number becomes 100.
 when the explorer drives to a place
 then the battery charge that is a number becomes number - 10.
 
+% The implicit goal of §7.8: a rock worth sampling is a reason to go there
+% and sample it — two actions, in order, from one condition.
 if the explorer knows of a rock at a time
     and it is not the case that the explorer has a sample of the rock at the time
     and the battery charge is a number at the time
@@ -54,16 +66,20 @@ then the explorer drives to the rock from the time to a second time
     and the explorer takes a sample of the rock from the second time to a third time
     and the explorer transmits its findings on the rock from the third time.
 
+% One thing at a time: driving to two places at once is not a plan.
 it must not be true that
     the explorer drives to a place from a time to a second time
     and the explorer drives to a second place from the time to the second time
     and the place is different from the second place.
 
+% A maintenance goal about the explorer itself rather than about its mission.
 if the battery charge is a number at a time
     and the number <= 30
 then the explorer drives to base from the time to a second time
     and the explorer recharges its battery from the second time.
 
+% Never drive on a flat battery: the constraint that stops the mission goal
+% from stranding the explorer.
 it must not be true that
     the explorer drives to a place
     and the battery charge is a number

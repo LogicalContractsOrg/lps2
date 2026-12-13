@@ -1255,6 +1255,25 @@ carries the meaning, so the converted document runs exactly as the program did.
 `tools/lps_to_le_test.pl` checks this by running both and comparing the results
 cycle by cycle.
 
+Better words can be given in a *wording file* beside the program, with the
+program's name and the extension `.wording`: one line for each relation, its
+name, a colon and its template, as in `underground.wording`:
+
+```
+press_alarm: the passenger presses the alarm
+in_station: the train is at the station
+```
+
+The converter then writes `when the passenger presses the alarm then the driver
+is alerted.` A relation that the file does not list gets the guessed words. The
+template of a fluent that an `updates` law changes must end in `is *a value*`,
+the form an update sentence is written in. The twelve programs of
+`examples/collections/kowalski-book/` have wording files.
+
+The comments of the program are kept: each one is written above the sentence of
+the rule or fact that follows it in the program, and a comment at the top of the
+program goes to the top of the document.
+
 The two files can be kept side by side, because the converter's document says
 where it came from on its first line:
 

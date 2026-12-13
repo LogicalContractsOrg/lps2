@@ -1,5 +1,15 @@
 % lps-converted-from: plan_generation.lps
 % This document was written from the LPS program plan_generation.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
+% 
+% plan_generation.lps — Kowalski, ch. 13 §13.6: the event calculus for plan
+% generation.
+% 
+% The chapter's move: the same axioms that *predict* the consequences of
+% events can *generate* the events that would bring a fluent about, by running
+% them backwards. In LPS that is `achieve`, and the axioms do not change —
+% which is the whole claim of LPS2's planner, made by the book twenty years earlier.
+% 
+% ./lps run examples/collections/kowalski-book/plan_generation.lps
 
 the target language is: lps.
 
@@ -57,5 +67,6 @@ it must not be true that
     and the location of the person is a place
     and it is not the case that the location of the second person is the place.
 
+% "Get John to have the book" — and the plan is walk, then be given it.
 the goal is that john has book.
 
