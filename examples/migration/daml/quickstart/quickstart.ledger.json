@@ -1,5 +1,5 @@
 {
-  "counts": {"approximated":11,"encoded":18,"residue":2},
+  "counts": {"approximated":11,"encoded":19,"residue":1},
   "entries": [
     {
       "element":"template Iou",
@@ -122,6 +122,14 @@
       "verdict":"encoded"
     },
     {
+      "element":"consuming choice Iou.Iou_AddObserver",
+      "in_program":"iou_add_observer",
+      "kind":"choice",
+      "mapping":"choice -> an action of its controller: laws for its creates and archives, constraints for its controller, the active contract and its assertions",
+      "note":"",
+      "verdict":"encoded"
+    },
+    {
       "element":"consuming choice IouTransfer.IouTransfer_Cancel",
       "in_program":"iou_transfer_cancel",
       "kind":"choice",
@@ -160,14 +168,6 @@
       "mapping":"choice -> an action of its controller: laws for its creates and archives, constraints for its controller, the active contract and its assertions",
       "note":"",
       "verdict":"encoded"
-    },
-    {
-      "element":"consuming choice Iou.Iou_AddObserver",
-      "in_program":"iou_iou_add_observer",
-      "kind":"choice",
-      "mapping":"a choice outside the subset",
-      "note":"`(newObserver :: observers)` adds to a list held in a place, which LE cannot yet say (a list is a value, not a collection a law changes)",
-      "verdict":"residue"
     },
     {
       "element":"choice Iou_RemoveObserver : IouCid",

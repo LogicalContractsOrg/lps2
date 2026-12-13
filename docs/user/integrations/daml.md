@@ -1,6 +1,6 @@
 # Daml and LPS
 
-*Kind: migration guide · Audience: Daml developers · Status: current (checked 2026-12-08)*
+*Kind: migration guide · Audience: Daml developers · Status: current (checked 2026-12-13)*
 
 This guide is for developers who write Daml and want to run a project's
 templates and its Daml Script as a program of LPS, the Logic Production System.
@@ -11,8 +11,8 @@ each command, ask why a command was refused, and read who may do what as a set
 of rules. In the other direction, **Misc ▸ Export to another system…** writes an
 LPS program as a Daml module with a Daml Script that you build and run on
 Canton. The translator reads source, not DARs: contract keys, interfaces, time,
-`case` and helper functions inside choices are not translated, and Daml Finance
-is out of reach; see [What is not translated](#what-is-not-translated).
+`case` and most helper functions inside choices are not translated, and Daml
+Finance is out of reach; see [What is not translated](#what-is-not-translated).
 
 ## Contents
 
@@ -402,21 +402,16 @@ example, `quickstart_trade_test.le` starts with
 | In the source | What you see in the twin | What to do |
 |---|---|---|
 | Contract keys, interfaces and `implements`, type classes and `instance`, `data` types that are not records | A residue block with the Daml source | Translate it by hand |
-| `case`, text functions (`T.length`), helper functions that a choice calls | The conjunct or the choice as a residue block, or a note in the translation ledger | The same |
-| A choice that adds to a list in a field (`newObserver :: observers`) | A residue block with the reason | The same |
+| `case`, text functions (`T.length`), helper functions that a choice calls | The conjunct or the choice as a residue block, or a note in the translation ledger. A helper function that a membership test calls (``signer `elem` toSign this``, where `toSign` filters a list) is translated: the call is replaced by the function's body | The same |
+| A choice that adds to a list in a field (`newObserver :: observers`) | Translated since 13 December 2026: the law states the new list with the sentence of the library `lists`, `an observers party list is the observer followed by the second observers party list`, and the twin includes that library | |
 | Time: `getTime`, `setTime`, `passTime`, `addRelTime` | Residue, including a choice that reads the ledger's time | Write the time as a fluent that the scenario sets |
 | Daml Finance | Nothing useful: its templates call interfaces that come as built DARs, not as source | Not supported |
 
 A residue block is a comment, so the twin runs as if the choice did not exist.
-In the quickstart's `Iou`, for example, two choices are kept as residue:
+In the quickstart's `Iou`, for example, one choice is kept as residue:
 
-<!-- from: examples/migration/daml/quickstart/quickstart.le lines 259-269 -->
+<!-- from: examples/migration/daml/quickstart/quickstart.le lines 285-290 -->
 ```
-% RESIDUE iou_iou_add_observer BEGIN: choice Iou_AddObserver of Iou
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% `(newObserver :: observers)` adds to a list held in a place, which LE cannot yet say (a list is a value, not a collection a law changes)
-% RESIDUE iou_iou_add_observer END
-
 % RESIDUE iou_choice_1 BEGIN: choice
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
 % inside the template, outside the subset (a key, an interface instance, a choice the reader did not parse)
@@ -425,8 +420,8 @@ In the quickstart's `Iou`, for example, two choices are kept as residue:
 % RESIDUE iou_choice_1 END
 ```
 
-The second block holds only the first line of the choice that the reader could
-not parse; the whole choice is in `sources/`. The *Contract Assistant* that the
+The block holds only the first line of the choice that the reader could not
+parse; the whole choice is in `sources/`. The *Contract Assistant* that the
 blocks mention is an assistant of the hosted service that can propose a
 translation of a residue block.
 
@@ -656,11 +651,11 @@ fail on Canton.
 
 | Check | Against | What was compared | Result |
 |---|---|---|---|
-| Twins against Daml | 22 Daml Scripts of 11 projects from the templates of SDK 3.5.10. 18 ran on a Canton 3.5 sandbox; the 4 that set the time (`test_restrictions`, `coinIssuance`, `locking`, and `simple_iou_test` of `parties`) ran on Daml Script's IDE Ledger, because the sandbox ran on wall-clock time | For each script, the payloads of the active contracts at the end, against the twin's final state in LPS2; contract ids left out | 18 of 22 scripts end with exactly Daml's contracts, among them the quickstart's delivery-versus-payment trade (nested exercises, transient contracts) and every `submitMustFail` as a refused command. The 4 others are below. Daml ran in September 2026; the comparison was repeated on 8 December 2026 with the same result |
-| Twins written back | The same Canton 3.5 sandbox | Each of the 22 twins exported, built with `dpm build`, its script run on Canton; the final `State` against LPS2's final state. A mutant module (no law ends anything) must end elsewhere | 22 of 22 end in LPS2's state; 19 of the 22 mutants end elsewhere (the other three scenarios end no contract). 18 October 2026 |
-| LPS2's own programs written back | The same | The two finance examples, and the Logical English examples that the exporter accepts | Both finance examples, and `token.le` and `fee_token.le`, end in LPS2's state. 18 October 2026 |
+| Twins against Daml | 22 Daml Scripts of 11 projects from the templates of SDK 3.5.10. 18 ran on a Canton 3.5 sandbox; the 4 that set the time (`test_restrictions`, `coinIssuance`, `locking`, and `simple_iou_test` of `parties`) ran on Daml Script's IDE Ledger, because the sandbox ran on wall-clock time | For each script, the payloads of the active contracts at the end, against the twin's final state in LPS2; contract ids left out | 19 of 22 scripts end with exactly Daml's contracts, among them the quickstart's delivery-versus-payment trade (nested exercises, transient contracts), the multi-party agreement, and every `submitMustFail` as a refused command. The 3 others are below. Daml ran in September 2026; the comparison was last repeated on 13 December 2026 |
+| Twins written back | The same Canton 3.5 sandbox | Each of the 22 twins exported, built with `dpm build`, its script run on Canton; the final `State` against LPS2's final state. A mutant module (no law ends anything) must end elsewhere | 22 of 22 end in LPS2's state; 19 of the 22 mutants end elsewhere (the other three scenarios end no contract). Last run on 13 December 2026 (SDK 3.5.10, Canton 3.5.17) |
+| LPS2's own programs written back | The same | The two finance examples, and the Logical English examples that the exporter accepts | Both finance examples, and `token.le` and `fee_token.le`, end in LPS2's state. Last run on 13 December 2026 |
 
-The four scripts that end differently, and why (the comment above each of
+The three scripts that end differently, and why (the comment above each of
 their scenarios holds the contracts that Daml ended with, so you can see the
 difference in LPS2):
 
@@ -671,14 +666,8 @@ difference in LPS2):
   a create.
 - `coin_issuance`: `Lock` takes a maturity time and `Clawback` and `Unlock`
   compare it with `getTime`, so the lock and what follows it are skipped.
-- `multiparty`: `Sign` uses `elem` on a helper function and `Finalize` compares
-  sorted lists. Both are residue, so the twin ends with the `Pending` contract
-  that Daml finalizes into an `Agreement`.
 
-The exporter has changed since the last run on Canton (it now writes line
-comments and simpler conditions, and partial modules), and no module it writes
-today has been built on Canton. The README lists what has changed and which of
-LPS2's examples it accepts today.
+The modules the exporter writes today were built and run on Canton on 13 December 2026, with the results above. The README lists which of LPS2's examples it accepts.
 
 ## The published twins
 

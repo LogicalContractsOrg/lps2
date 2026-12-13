@@ -18,22 +18,29 @@
 
 the target language is: lps.
 
-the maximum time is 4.
+the knowledge base multiparty includes these resources:
+    lists.
+
+the maximum time is 10.
 
 the actions are:
     *a party* creates the agreement *an agreement* with signatories party list *a signatories party list*; known as create_agreement.
     *a party* creates the pending *a pending* with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*; known as create_pending.
     *a party* archives the agreement *an agreement*; known as archive_agreement.
     *a party* archives the pending *a pending*; known as archive_pending.
+    *a party* exercises sign on the pending *a pending* with signer *a signer* creating *a second pending*; known as sign.
+    *a party* exercises finalize on the pending *a pending* with signer *a signer* creating *an agreement*; known as finalize.
 
 the fluents are:
     *an agreement* is an agreement with signatories party list *a signatories party list*; known as agreement.
     *a pending* is a pending with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*; known as pending.
     *an agreement* is active; known as agreement_active.
     *a pending* is active; known as pending_active.
+    the final contract signatories of *a pending* is *a final contract signatories party list*; known as pending_finalcontract_signatories.
     the already signed of *a pending* is *an already signed party list*; known as pending_alreadysigned.
 
 the functions are:
+    the final contract signatories of *a pending* is *a final contract signatories party list*; known as pending_finalcontract_signatories.
     the already signed of *a pending* is *an already signed party list*; known as pending_alreadysigned.
 
 the knowledge base multiparty includes:
@@ -47,6 +54,9 @@ an agreement is active at a time if
 
 an agreement is active at a time if
     the agreement is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list at the time.
+
+the final contract signatories of a pending is a final contract signatories party list at a time if
+    the pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list an already signed party list at the time.
 
 the already signed of a pending is an already signed party list at a time if
     the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list the already signed party list at the time.
@@ -109,15 +119,61 @@ it must not be true that
     a party archives the pending a pending
     and it is not the case that the pending is active.
 
-% RESIDUE pending_sign BEGIN: choice Sign of Pending
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% the condition `elem signer toSign this` has no LE form here
-% RESIDUE pending_sign END
+% Pending.Sign (consuming): the controller (signer) must submit it, and the contract must be active
+when a party exercises sign on the pending a pending with signer a signer creating a second pending
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+then it is not the case that the pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list the already signed party list.
 
-% RESIDUE pending_finalize BEGIN: choice Finalize of Pending
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% `sort alreadySigned` is outside the subset
-% RESIDUE pending_finalize END
+when a party exercises sign on the pending a pending with signer a signer creating a second pending
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list a second already signed party list
+    and an already signed party list is the signer followed by the second already signed party list
+then the second pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list the already signed party list.
+
+it must not be true that
+    a party exercises sign on the pending a pending with signer a signer creating a second pending
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+    and the party is different from the signer.
+
+it must not be true that
+    a party exercises sign on the pending a pending with signer a signer creating a second pending
+    and it is not the case that the pending is active.
+
+it must not be true that
+    a party exercises sign on the pending a pending with signer a signer creating a second pending
+    and the already signed of the pending is an already signed party list
+    and the signer is in the already signed party list.
+
+it must not be true that
+    a party exercises sign on the pending a pending with signer a signer creating a second pending
+    and the final contract signatories of the pending is a final contract signatories party list
+    and it is not the case that the signer is in the final contract signatories party list.
+
+% Pending.Finalize (consuming): the controller (signer) must submit it, and the contract must be active
+when a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+then the agreement is an agreement with signatories party list the final contract signatories party list
+    and it is not the case that the pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list the already signed party list.
+
+it must not be true that
+    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+    and the party is different from the signer.
+
+it must not be true that
+    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    and it is not the case that the pending is active.
+
+it must not be true that
+    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+    and an element is in the final contract signatories party list
+    and it is not the case that the element is in the already signed party list.
+
+it must not be true that
+    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
+    and an element is in the already signed party list
+    and it is not the case that the element is in the final contract signatories party list.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):
@@ -128,4 +184,12 @@ scenario multiple_party_agreement_test is:
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
     alice creates the pending initial_fail_test with final contract signatories party list [alice, bob, clare, dave] and already signed party list [alice, bob] from 1 to 2.
     alice creates the pending pending with final contract signatories party list [alice, bob, clare, dave] and already signed party list [alice] from 2 to 3.
+    bob exercises sign on the pending pending with signer bob creating pending from 3 to 4.
+    clare exercises sign on the pending pending with signer clare creating pending from 4 to 5.
+    dave exercises sign on the pending pending with signer dave creating pending from 5 to 6.
+    % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
+    clare exercises sign on the pending pending with signer clare creating pending_fail_test from 6 to 7.
+    % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
+    clare exercises sign on the pending pending with signer dave creating pending_fail_test from 7 to 8.
+    alice exercises finalize on the pending pending with signer alice creating c1 from 8 to 9.
 

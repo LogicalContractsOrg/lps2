@@ -18,6 +18,9 @@
 
 the target language is: lps.
 
+the knowledge base coin_issuance includes these resources:
+    lists.
+
 the maximum time is 8.
 
 the actions are:
@@ -38,6 +41,7 @@ the actions are:
     *a party* exercises issue on the coin issue agreement *a coin issue agreement* with amount *an amount* creating *a coin*; known as issue.
     *a party* exercises transfer on the coin *a coin* with new owner *a new owner* creating *a transfer proposal*; known as transfer.
     *a party* exercises lock on the coin *a coin* with maturity *a maturity* and locker *a locker* creating *a locked coin*; known as lock.
+    *a party* exercises disclose on the coin *a coin* with p *a p* creating *a second coin*; known as disclose.
     *a party* exercises archives on the coin *a coin*; known as archives.
     *a party* exercises unlock on the locked coin *a locked coin* creating *a coin*; known as unlock.
     *a party* exercises withdraw proposal on the transfer proposal *a transfer proposal* creating *a coin*; known as withdraw_proposal.
@@ -330,6 +334,24 @@ it must not be true that
     a party exercises lock on the coin a coin with maturity a maturity and locker a locker creating a locked coin
     and it is not the case that the coin is active.
 
+% Coin.Disclose (consuming): the controller (owner) must submit it, and the contract must be active
+when a party exercises disclose on the coin a coin with p a p creating a second coin
+    and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
+then it is not the case that the coin is a coin with owner the owner, issuer the issuer, amount the amount and delegates party list the delegates party list.
+
+when a party exercises disclose on the coin a coin with p a p creating a second coin
+    and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a second delegates party list
+    and a delegates party list is the p followed by the second delegates party list
+then the second coin is a coin with owner the owner, issuer the issuer, amount the amount and delegates party list the delegates party list.
+
+it must not be true that
+    a party exercises disclose on the coin a coin with p a p creating a second coin
+    and the party is different from the owner of the coin.
+
+it must not be true that
+    a party exercises disclose on the coin a coin with p a p creating a second coin
+    and it is not the case that the coin is active.
+
 % Coin.Archives (consuming): the controller (issuer) must submit it, and the contract must be active
 when a party exercises archives on the coin a coin
     and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
@@ -347,11 +369,6 @@ it must not be true that
     a party exercises archives on the coin a coin
     and the coin is a coin with owner an owner, issuer an issuer, amount an amount and delegates party list a delegates party list
     and the issuer is different from the owner.
-
-% RESIDUE coin_disclose BEGIN: choice Disclose of Coin
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% `(p :: delegates)` adds to a list held in a place, which LE cannot yet say (a list is a value, not a collection a law changes)
-% RESIDUE coin_disclose END
 
 % LockedCoin: a party creates one; its signatories must be the one who submits (Daml's authorization)
 when a party creates the locked coin a locked coin with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin delegates party list a coin delegates party list, maturity a maturity and locker a locker

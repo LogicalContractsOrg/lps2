@@ -18,6 +18,9 @@
 
 the target language is: lps.
 
+the knowledge base quickstart includes these resources:
+    lists.
+
 the maximum time is 27.
 
 the actions are:
@@ -30,6 +33,7 @@ the actions are:
     *a party* exercises split on the iou *an iou* with split amount *a split amount* creating *a second iou* and *a third iou*; known as iou_split.
     *a party* exercises merge on the iou *an iou* with other cid *an other cid* creating *a second iou*; known as iou_merge.
     *a party* exercises transfer on the iou *an iou* with new owner *a new owner* creating *an iou transfer*; known as iou_transfer.
+    *a party* exercises add observer on the iou *an iou* with new observer *a new observer* creating *a second iou*; known as iou_add_observer.
     *a party* exercises cancel on the iou transfer *an iou transfer* creating *an iou*; known as iou_transfer_cancel.
     *a party* exercises reject on the iou transfer *an iou transfer* creating *an iou*; known as iou_transfer_reject.
     *a party* exercises accept on the iou transfer *an iou transfer* creating *an iou*; known as iou_transfer_accept.
@@ -256,10 +260,27 @@ it must not be true that
     a party exercises transfer on the iou an iou with new owner an owner creating an iou transfer
     and it is not the case that the iou is active.
 
-% RESIDUE iou_iou_add_observer BEGIN: choice Iou_AddObserver of Iou
-% TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically
-% `(newObserver :: observers)` adds to a list held in a place, which LE cannot yet say (a list is a value, not a collection a law changes)
-% RESIDUE iou_iou_add_observer END
+% Iou.Iou_AddObserver (consuming): the controller (owner) must submit it, and the contract must be active
+when a party exercises add observer on the iou an iou with new observer an observer creating a second iou
+    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+then it is not the case that the iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
+
+when a party exercises add observer on the iou an iou with new observer an observer creating a second iou
+    and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list a second observers party list
+    and an observers party list is the observer followed by the second observers party list
+then the second iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
+
+it must not be true that
+    a party exercises add observer on the iou an iou with new observer an observer creating a second iou
+    and the party is different from the owner of the iou.
+
+it must not be true that
+    a party exercises add observer on the iou an iou with new observer an observer creating a second iou
+    and it is not the case that the iou is active.
+
+it must not be true that
+    a party exercises add observer on the iou an iou with new observer an observer creating a second iou
+    and the amount of the iou <= 0.0.
 
 % RESIDUE iou_choice_1 BEGIN: choice
 % TODO: translate the fragment below by hand, or with the Contract Assistant (residue mode); it was not translated automatically

@@ -9,9 +9,9 @@ Date: 2026-12-13
 | Verdict | Source elements |
 |---|---|
 | encoded | 0 |
-| approximated | 11 |
+| approximated | 10 |
 | residue | 0 |
-| **total** | 11 |
+| **total** | 10 |
 
 Fidelity: 0 source test(s) translated to scenarios; not run.
 
@@ -21,7 +21,6 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 | Source element | Kind | Verdict | Mapping | In the program | Note |
 |---|---|---|---|---|---|
-| the script exercises Iou.Iou_AddObserver, a residue choice (`(newObserver :: observers)` adds to a list held in a place, which LE cannot yet say (a list is a value, not a collection a law changes)): the scenario stops there | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | trade_test |  |
 | not observed (a query, an assertion, user management or time): queryContractId alice fst newIous | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | trade_test |  |
 | not observed (a query, an assertion, user management or time): (alice === iou.owner) | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | trade_test |  |
 | not observed (a query, an assertion, user management or time): (usBank === iou.issuer) | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | trade_test |  |
