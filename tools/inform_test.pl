@@ -149,11 +149,20 @@ trace_of(Path, P, Trace, Status) :-
 %	No lambdas here: yall copies a lambda's free variables, and a check
 %	against a copied Init or P is a check against nothing.
 missing_initial(Trace, Fluents, Missing) :-
-	( memberchk(stage(fluents, 0, Init), Trace) -> true ; Init = [] ),
+	( memberchk(stage(fluents, 0, Init0), Trace) -> true ; Init0 = [] ),
+	same_names(Init0, Init),
 	findall(F, ( member(F, Fluents), \+ memberchk(F, Init) ), Missing).
 
+%	A fact read by hand names a thing as `silver_key`; the story may say
+%	`the silver key` (names_as_words): the fact is asked under that name.
 missing_timeless(P, Facts, Missing) :-
-	findall(F, ( member(F, Facts), \+ catch(p_call(P, F), _, fail) ), Missing).
+	findall(F, ( member(F, Facts), story_names(F, F1), \+ catch(p_call(P, F1), _, fail) ), Missing).
+
+story_names(T0, T) :-
+	(   atom(T0), lps_inform:word_name(T0, T1) -> T = T1
+	;   compound(T0) -> T0 =.. [F|As0], maplist(story_names, As0, As), T =.. [F|As]
+	;   T = T0
+	).
 
 %	A thing named the way a hand-written story names it (`'the jewel box'`,
 %	a constant with its article, since 22108df) and the way the Inform front
@@ -235,11 +244,18 @@ regression('a number property is a fluent, its definition an intensional fluent'
 	\+ has_diag(Ds, inform_rule, any, 'hunger') )).
 regression('a serial comma, a name by its first word, a lock by its matching key', (
 	translate(serial, "The Shop is a room. A case is a closed locked lockable openable container in the Shop. The case contains some cake donuts and some apple fritters. The cake donuts, the jelly donuts, and the apple fritters are edible. The matching key of the case is a silver key. The silver key is in a mesh basket. The mesh basket is closed and openable. It is in the Shop.\n\nTest me with \"open mesh / take key / unlock case / lock case\".\n", LE, _, _),
-	sub_string(LE, _, _, _, "apple_fritters is edible."),
+	sub_string(LE, _, _, _, "the apple fritters is edible."),
 	\+ sub_string(LE, _, _, _, "and_the"),
-	sub_string(LE, _, _, _, "the command is to open mesh_basket"),
-	sub_string(LE, _, _, _, "the command is to unlock case with silver_key"),
-	sub_string(LE, _, _, _, "the command is to lock case with silver_key") )).
+	sub_string(LE, _, _, _, "the command is to open the mesh basket"),
+	sub_string(LE, _, _, _, "the command is to unlock case with the silver key"),
+	sub_string(LE, _, _, _, "the command is to lock case with the silver key") )).
+%	A name of several words is written as words (review 5, I3), unless one
+%	of its words is a word of the library's sentences.
+regression('a name of several words is words, unless a word of it is the library\'s', (
+	translate(names, "The Base Camp Larder is a room. A large plate of pasta is here. The silver key is here.\n", LE, _, _),
+	sub_string(LE, _, _, _, "the base camp larder is a room."),
+	sub_string(LE, _, _, _, "large_plate_of_pasta is in the base camp larder"),
+	sub_string(LE, _, _, _, "the silver key is in the base camp larder") )).
 regression('a table is reported as a table', (
 	translate(table, "The Hall is a room.\n\nTable of Answers\nquestion\tanswer\n\"why\"\t\"because\"\n\nTest me with \"look\".\n", _, _, Ds),
 	has_diag(Ds, inform_rule, table, 'Table of Answers') )).

@@ -58,7 +58,7 @@ command; a story must give the pair for each command that it adds (§4).
 |---|---|
 | `The Kitchen is a room.` | `kitchen is a room.` |
 | `The oak door is a locked door. It is east of the Hall and west of the Study.` | `the oak door is a door.` `the oak door leads east from hall to study.` and, in `initially`, `the oak door is closed and the oak door is locked` |
-| `Ogg is a man in the Donut Shop.` | `ogg is a person.` and `initially ogg is in donut_shop` |
+| `Ogg is a man in the Donut Shop.` | `ogg is a person.` and `initially ogg is in the donut shop` |
 | `The case contains some cake donuts.` | `initially donuts is in case` |
 | `The matching key of the case is a silver key.` | `the key of case is the silver key.` |
 | `Carry out eating: now the player is replete.` | `when a person eats a thing then it is not the case that the person is hungry.` |

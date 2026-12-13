@@ -83,31 +83,31 @@ the templates are:
 
 the knowledge base iqtest ni includes:
 
-donut_shop is a room.
+the donut shop is a room.
 ogg is a person.
 case is a container.
 case is openable.
 case is lockable.
 case is transparent.
-cake_donuts is edible.
-the key of case is silver_key.
+the cake donuts is edible.
+the key of case is the silver key.
 
 initially the turn is 0
-    and cake_donuts is in case
     and case is closed
-    and case is in donut_shop
+    and case is in the donut shop
     and case is locked
-    and ogg carries silver_key
-    and ogg is in donut_shop
+    and ogg carries the silver key
+    and ogg is in the donut shop
     and ogg wears nametag
-    and player is in donut_shop.
+    and player is in the donut shop
+    and the cake donuts is in case.
 
 scenario one is:
     the turn begins from 1 to 2.
     the command is to open case from 1 to 2.
     the turn ends from 3 to 4.
     the turn begins from 5 to 6.
-    the command is to take cake_donuts from 5 to 6.
+    the command is to take the cake donuts from 5 to 6.
     the turn ends from 7 to 8.
     % not translated: "og, get donuts" is not a command of the library
     % not translated: "og, give me the donuts" is not a command of the library
@@ -117,7 +117,7 @@ scenario one is:
 The same command writes the companion file, with the three quoted texts:
 
 ```
-description(donut_shop, "Vibrantly decorated in donut colors: pink, brown, and cream.").
+description('the donut shop', "Vibrantly decorated in donut colors: pink, brown, and cream.").
 description(ogg, "Ogg is slumped in the corner[if Ogg carries something] with [a list of things carried by Ogg][end if]. He wears a nametag which says \"HELLO MY NAME IS OG.\"").
 description(nametag, "Sadly misspelled.").
 ```
@@ -145,9 +145,13 @@ Read against the source text, the translated story shows the following.
   [glossary](../reference/glossary.md)), stated after `initially`. A room, a person
   and a container get a sentence that gives their kind; the nametag, the donuts and
   the key are plain things, which need none.
-- Each name has lost its article and become one word: `the Donut Shop` is
-  `donut_shop`, and `some cake donuts` is `cake_donuts`. `The donuts are edible.`
-  found `cake_donuts`, because a later sentence may use the end of a name.
+- A name of several words is written as words with the article `the`, as in a
+  story written by hand: `the Donut Shop` is `the donut shop`, and `some cake
+  donuts` is `the cake donuts`. A name of one word loses its article (`case`).
+  A name that contains a word of the library's sentences, such as `in`, `on`, `of`
+  or `is`, keeps one word joined by underscores (`large_plate_of_pasta`), so that
+  no sentence is read across it. `The donuts are edible.` found `the cake donuts`,
+  because a later sentence may use the end of a name.
 - `edible` and `transparent` are not in the library, so the translated story
   declares a template (a sentence pattern) for each. They hold, but nothing reads
   them yet.
@@ -233,15 +237,15 @@ change; every other sentence is stated once and never changes.
 
 | Inform 7 | LPS (Logical English on `world.le`) | Note |
 |---|---|---|
-| `The Donut Shop is a room.` `X, Y and Z are rooms.` `There is a room called X.` | `donut_shop is a room.` | The narrator prints the name from the word: "Donut shop" |
-| `Ogg is a man in the Donut Shop.` | `ogg is a person.`, and initially `ogg is in donut_shop` | `man`, `woman` and `animal` become `person`, so a man is no longer male unless the source says `male` |
+| `The Donut Shop is a room.` `X, Y and Z are rooms.` `There is a room called X.` | `the donut shop is a room.` | A name of several words is written as words; one with a word of the library's sentences (`in`, `of`, ...) keeps underscores |
+| `Ogg is a man in the Donut Shop.` | `ogg is a person.`, and initially `ogg is in the donut shop` | `man`, `woman` and `animal` become `person`, so a man is no longer male unless the source says `male` |
 | `… a transparent closed openable locked lockable container called a case` | `case is a container.` `case is openable.` `case is lockable.` `case is transparent.`; initially `case is closed`, `case is locked` | See [Kinds and properties](#kinds-and-properties) |
 | `A box is a kind of container which is closed and openable.` | no sentence of its own: each box becomes a container with these properties, which a sentence about one box can change | |
 | `A box is usually closed.` | nothing: reported | The usual way to give a kind its defaults is not read |
-| `The donuts are edible.` | the template `*a thing* is edible.` and `cake_donuts is edible.` | No effect until a rule of yours reads it |
+| `The donuts are edible.` | the template `*a thing* is edible.` and `the cake donuts is edible.` | No effect until a rule of yours reads it |
 | `X is in Y`, `X is on Y`, `In Y is X`, `Y contains X and Z`, `X is here` | initially `X is in Y`, `X is on Y` | What holds something becomes a container, what supports something a supporter, unless it is a room or already has a kind |
 | `X is carried by P`, `P carries X`, `X is worn by P`, `P wears X` | initially `P carries X`, `P wears X` | |
-| `The matching key of the case is a silver key.` | `the key of case is silver_key.` | |
+| `The matching key of the case is a silver key.` | `the key of case is the silver key.` | |
 | `Ogg has a number called hunger.` and `The hunger of Ogg is 0.` | the fluent `the hunger of *a thing* is *a number*; 0 by default.` and initially `the hunger of ogg is 0` | A number property of one object. The rules that change it (`increment the hunger of Ogg`) are reported |
 | `Definition: Ogg is hungry if the hunger of Ogg is greater than 2.` | the fluent `*a thing* is hungry.` and the rule `ogg is hungry at a time if the hunger of ogg > 2.` | A definition of one object by a comparison of one of its number properties (`greater than`, `less than`, `at least`, `at most`, or equality). Other definitions are reported |
 | `The Twisty Passage is east of the Twisted Passage.` and its variants | `east from twisted_passage goes to twisty_passage.` | The library makes each connection run both ways |
@@ -259,9 +263,9 @@ change; every other sentence is stated once and never changes.
 An object's name is its words in lower case, joined by underscores, without the
 article. A later sentence may name an object by the last words of its name; the
 script is read the same way, so `get donuts` becomes
-`the command is to take cake_donuts`. The script may also name an object by the
+`the command is to take the cake donuts`. The script may also name an object by the
 first words of its name when no other object's name starts with them, so
-`open mesh` becomes `the command is to open mesh_basket`. Where two names end in the same words
+`open mesh` becomes `the command is to open the mesh basket`. Where two names end in the same words
 (`silver key`, `brass key`), the short form `key` takes the first one declared.
 `It` is the last object declared, and `here` the last room.
 

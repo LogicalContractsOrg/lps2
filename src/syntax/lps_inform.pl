@@ -167,8 +167,50 @@ inform_to_le(File, LEText, Companion, Diags) :-
 	append(D0, D1, Diags),
 	file_base_name(File, Base), file_name_extension(Stem, _, Base),
 	story_name(Stem, Name),
+	names_as_words,
 	emit_le(File, Name, LEText),
 	emit_companion(File, Companion).
+
+%!	names_as_words is det.
+%
+%	A thing's name of several words is written as words, with its article,
+%	as a hand-written story names it: `the silver key`, not `silver_key`
+%	(MigrationsRenewalPlan, review 5, I3). A name with a word the library's
+%	sentences use (`in`, `on`, `of`, `is`, ...) keeps its underscores, so
+%	that no sentence is read across it. Every fact of the world and every
+%	description is renamed; a command of the script finds the thing by its
+%	words (noun/2, name_key/2).
+names_as_words :-
+	findall(N-T, ( setof(K, known_object(K), Ks), member(N, Ks), word_name(N, T) ), Map),
+	(   Map == [] -> true
+	;   findall(F, w(F), Fs),
+	    retractall(w(_)),
+	    forall(member(F0, Fs), ( rename_term(Map, F0, F1), assertz(w(F1)) ))
+	).
+
+word_name(N, T) :-
+	atom(N), sub_atom(N, _, _, _, '_'),
+	atomic_list_concat(Ws, '_', N), Ws = [_, _|_],
+	\+ ( member(W, Ws), ( W == '' ; protected_name_word(W) ; atom_number(W, _) ) ),
+	atomic_list_concat(Ws, ' ', T0),
+	atom_concat('the ', T0, T).
+
+protected_name_word(W) :-
+	memberchk(W, [in, on, of, is, are, to, from, into, onto, with, by, at, and, or, not, a, an, the,
+		      if, then, goes, leads, carries, wears, closed, locked, open, nowhere, turn, command,
+		      that, it, for, as, be, has, have]).
+
+rename_term(Map, T0, T) :-
+	(   atom(T0), memberchk(T0-T1, Map) -> T = T1
+	;   compound(T0) -> T0 =.. [F|As0], maplist(rename_term(Map), As0, As), T =.. [F|As]
+	;   T = T0
+	).
+
+%	The underscore form of a name, as the script's words make it.
+name_key(K, Key) :-
+	(   atom_concat('the ', Rest, K) -> atomic_list_concat(Ws, ' ', Rest), atomic_list_concat(Ws, '_', Key)
+	;   Key = K
+	).
 
 %	The story is named after its source, with `_ni` after it: `IQTest.ni`
 %	gives `iqtest_ni`. The suffix is what keeps a converted story from
@@ -771,7 +813,7 @@ door_link(Door, Dir, From, To) :-
 	%  `beyond_<door>`.
 	w(door_side(Door, From, Back)), opposite(Back, Dir),
 	\+ ( w(door_side(Door, Other, _)), Other \== From ),
-	( w(door_through(Door, To)) -> true ; atom_concat(beyond_, Door, To) ).
+	( w(door_through(Door, To)) -> true ; name_key(Door, DK), atom_concat(beyond_, DK, To) ).
 
 %	Properties that are fluents of the library, stated in `initially`.
 state_prop(closed). state_prop(locked). state_prop(open). state_prop(unlocked).
@@ -847,12 +889,12 @@ dir_word(D, D) :- memberchk(D, [north, south, east, west, up, down, northeast, n
 %	words joined.
 noun(Ws, N) :-
 	atomic_list_concat(Ws, '_', Joined),
-	(   known_object(Joined) -> N = Joined
-	;   known_object(K), atom_concat(_, Joined, K), atom_concat(_, Suffix, K), atom_concat('_', Joined, Suffix) -> N = K
+	(   known_object(K), name_key(K, Joined) -> N = K
+	;   known_object(K), name_key(K, KK), atom_concat(_, Suffix, KK), atom_concat('_', Joined, Suffix) -> N = K
 	;   %  the first words of one object's name ("mesh" for mesh_basket),
 	    %  as Inform's parser reads them, when no other object starts so
 	    atom_concat(Joined, '_', Prefix),
-	    setof(K, ( known_object(K), atom_concat(Prefix, _, K) ), [K1]) -> N = K1
+	    setof(K, KK^( known_object(K), name_key(K, KK), atom_concat(Prefix, _, KK) ), [K1]) -> N = K1
 	;   N = Joined
 	).
 
