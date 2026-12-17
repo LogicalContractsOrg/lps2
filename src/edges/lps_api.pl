@@ -732,6 +732,7 @@ example_list_(Mode, Examples) :-
 		  ( Mode == all -> true ; example_dir_visible(Dir) ),
 		  example_dir_full(Dir, Full),
 		  exists_directory(Full),
+		  ( noting_example_folders -> assertz(example_folder_read(Full)) ; true ),
 		  directory_files(Full, Files),
 		  member(F, Files),
 		  file_name_extension(_, Ext, F),
@@ -762,6 +763,23 @@ example_list_(Mode, Examples) :-
 		  ) ),
 		Examples0),
 	sort(name, @<, Examples0, Examples).
+
+%!	example_list_all_and_folders(-Examples, -Folders) is det.
+%
+%	example_list_all/1, and the folders it read (absolute paths, sorted). A
+%	file added to, removed from or renamed in one of them changes its
+%	modification time, so the folders' times and the programs' tell the
+%	examples' search whether its index still describes the files without
+%	listing them again (lps_examples_search.pl, quick_stamp/3).
+:- thread_local noting_example_folders/0, example_folder_read/1.
+
+example_list_all_and_folders(Examples, Folders) :-
+	retractall(example_folder_read(_)),
+	setup_call_cleanup(assertz(noting_example_folders),
+			   example_list_all(Examples),
+			   retractall(noting_example_folders)),
+	findall(D, retract(example_folder_read(D)), Folders0),
+	sort(Folders0, Folders).
 
 %	LPS2's own examples: examples/ and every folder under it that holds
 %	programs, labelled by its README (examples/README.md). A new folder needs

@@ -21,7 +21,11 @@
     fast-term file that is not committed), and the first search reads it in
     a few milliseconds, provided the files it was built from are the ones
     present (their paths, relative to this repository, and their sizes are
-    its stamp). Without the file it is built on the spot, in a few seconds,
+    its stamp). Listing the files to compute the stamp is the slow part of
+    a search, so the index also carries the modification times of the
+    programs and of the folders listed: while they are unchanged, a search
+    uses the index without listing anything (index/1). Without the file it
+    is built on the spot, in a few seconds,
     and kept in the process; either way it is rebuilt when a file changes.
     Phrases and the line shown with a hit are read from the hit's own file.
     Paths in the index are relative to the repository, so an index written
@@ -43,7 +47,7 @@
 :- use_module(library(readutil)).
 :- use_module(lps_docs_search, [words/2, parse_query/3]).
 
-:- dynamic index_cache/2.       % Stamp, Index
+:- dynamic index_cache/3.       % Stamp, QuickStamp, Index
 
 %!  examples_search(+Query, +Options, -Hits) is det.
 %
@@ -222,17 +226,34 @@ examples_index_size(N) :-
 index_file(File) :-
     absolute_of('examples/search-index.fast', File).
 
+%   The index of the files present. Listing the examples to compute the
+%   stamp reads every folder of examples/ and the other trees and the head of
+%   every program (about a second, more on a network file system), so a
+%   quick stamp stands in for it: the modification times of the folders the
+%   listing read and of the programs it found. While those are unchanged no
+%   program was added, removed, renamed or edited, and the index in the
+%   process, or the one the build wrote, is still right. When any changed,
+%   the listing is made again and decides, by the stamp, as before.
 index(Index) :-
-    example_files(Triples),
-    stamp(Triples, Stamp),
-    (   index_cache(Stamp, Index)
-    ->  true
-    ;   (   prebuilt_index(Stamp, Index0) -> Index = Index0
+    (   index_cache(_, Quick, Index0), quick_fresh(Quick)
+    ->  Index = Index0
+    ;   \+ index_cache(_, _, _),
+        prebuilt_index(Stamp0, Quick0, Index0),
+        quick_fresh(Quick0)
+    ->  cache_index(Stamp0, Quick0, Index0), Index = Index0
+    ;   example_files(Triples, Folders),
+        stamp(Triples, Stamp),
+        quick_stamp(Triples, Folders, Quick),
+        (   index_cache(Stamp, _, Index0) -> Index = Index0
+        ;   prebuilt_index(Stamp1, _, Index0), Stamp1 == Stamp -> Index = Index0
         ;   build_index(Triples, Index)
         ),
-        retractall(index_cache(_, _)),
-        assertz(index_cache(Stamp, Index))
+        cache_index(Stamp, Quick, Index)
     ).
+
+cache_index(Stamp, Quick, Index) :-
+    retractall(index_cache(_, _, _)),
+    assertz(index_cache(Stamp, Quick, Index)).
 
 %   The files the index describes (relative to the repository) with their
 %   sizes: the same list where the index was written and where it is read
@@ -242,15 +263,30 @@ stamp(Triples, Stamp) :-
                      ( exists_file(F) -> size_file(F, S) ; S = 0 ) ), Stamp0),
     sort(Stamp0, Stamp).
 
-prebuilt_index(Stamp, Index) :-
+%   quick(FolderTimes, FileTimes), with absolute paths, or none (never
+%   fresh: an index written for another file system, the browser's).
+quick_stamp(Triples, Folders, quick(FolderTimes, FileTimes)) :-
+    findall(D-T, ( member(D, Folders), modified(D, T) ), FolderTimes),
+    findall(F-T, ( member(_-_-Rel, Triples), absolute_of(Rel, F), modified(F, T) ), FileTimes).
+
+modified(Path, T) :-
+    catch(time_file(Path, T), _, T = 0).
+
+quick_fresh(quick(FolderTimes, FileTimes)) :-
+    forall(member(D-T, FolderTimes), modified(D, T)),
+    forall(member(F-T, FileTimes), modified(F, T)).
+
+%   The index the build wrote: its stamp, its quick stamp and the index.
+prebuilt_index(Stamp, Quick, Index) :-
     index_file(File),
     exists_file(File),
     catch(setup_call_cleanup(open(File, read, In, [type(binary)]),
                              fast_read(In, Term),
                              close(In)),
           _, fail),
-    Term = search_index(Stamp0, Index),
-    Stamp0 == Stamp.
+    (   Term = search_index(Stamp, Quick, Index) -> true
+    ;   Term = search_index(Stamp, Index), Quick = none
+    ).
 
 %!  write_index is det.
 %!  write_index(+File, +Options) is det.
@@ -264,7 +300,12 @@ write_index :-
     index_file(File),
     write_index(File, []).
 write_index(File, Options) :-
-    example_files(Triples0),
+    %   the file is made first: making it changes its folder's time, which
+    %   the quick stamp records; writing over it later does not
+    (   exists_file(File) -> true
+    ;   setup_call_cleanup(open(File, write, Out0), true, close(Out0))
+    ),
+    example_files(Triples0, Folders),
     (   memberchk(only_list(ListFile), Options)
     ->  read_file_to_string(ListFile, S, []),
         split_string(S, "\n", " \t\r", Lines0),
@@ -273,9 +314,12 @@ write_index(File, Options) :-
     ;   Triples = Triples0
     ),
     stamp(Triples, Stamp),
+    (   memberchk(only_list(_), Options) -> Quick = none
+    ;   quick_stamp(Triples, Folders, Quick)
+    ),
     build_index(Triples, Index),
     setup_call_cleanup(open(File, write, Out, [type(binary)]),
-                       fast_write(Out, search_index(Stamp, Index)),
+                       fast_write(Out, search_index(Stamp, Quick, Index)),
                        close(Out)),
     Index = index(N, _, _),
     print_message(informational, format("examples' search index: ~w programs written to ~w", [N, File])).
@@ -284,10 +328,11 @@ write_index(File, Options) :-
 %   the repository: lps_api's own listing, read with every door open so that
 %   the names are the ones the picker opens (listable/1 decides at search
 %   time what a visitor sees).
-example_files(Triples) :-
+%   Folders: the folders read to find them (quick_stamp/3).
+example_files(Triples, Folders) :-
+    lps_api:example_list_all_and_folders(Examples, Folders),
     findall(Name-Title-Rel,
-            ( lps_api:example_list_all(Examples),
-              member(E, Examples),
+            ( member(E, Examples),
               get_dict(name, E, Name),
               ( get_dict(title, E, Title) -> true ; Title = "" ),
               (   lps_api:example_path(Name, File0), exists_file(File0)

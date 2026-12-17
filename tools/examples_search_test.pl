@@ -73,13 +73,33 @@ test(prebuilt_index_is_read, [setup(( lps_examples_search:index_file(F), ( exist
     write_index,
     lps_examples_search:index_file(File),
     assertion(exists_file(File)),
-    retractall(lps_examples_search:index_cache(_, _)),
+    retractall(lps_examples_search:index_cache(_, _, _)),
     statistics(cputime, T0),
     examples_search("goat", [scope(name)], Hits),
     statistics(cputime, T1),
     names(Hits, Names),
     assertion(memberchk('start/goat_declarative', Names)),
-    assertion(T1 - T0 < 1.5).
+    % the build's quick stamp still holds: the search listed nothing
+    assertion(( lps_examples_search:prebuilt_index(_, Quick0, _), lps_examples_search:quick_fresh(Quick0) )),
+    assertion(T1 - T0 < 1.5),
+    lps_examples_search:index_cache(_, Quick, _),
+    assertion(Quick = quick(_, _)),
+    % the next search lists nothing either
+    statistics(cputime, T2),
+    examples_search("goat", [scope(name)], _),
+    statistics(cputime, T3),
+    assertion(T3 - T2 < 0.3).
+
+%   The quick stamp is stale when a program's time, or a folder's, changes.
+test(quick_stamp_sees_a_change, [setup(tmp_file_stream(text, F, S)), cleanup(delete_file(F))]) :-
+    format(S, "a program~n", []), close(S),
+    file_directory_name(F, D),
+    lps_examples_search:modified(F, T0),
+    Quick = quick([D-TD], [F-T0]), lps_examples_search:modified(D, TD),
+    assertion(lps_examples_search:quick_fresh(Quick)),
+    T1 is T0 + 10,
+    set_time_file(F, [], [modified(T1)]),
+    assertion(\+ lps_examples_search:quick_fresh(Quick)).
 
 %   The start page carries the search panel's code, read from the built IDE
 %   (src/ide/dist/), which is what a deployed image has: it has no ui/. Until
