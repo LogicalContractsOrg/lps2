@@ -1,6 +1,6 @@
 # Logical English for LPS — the surface language
 
-*Kind: reference · Audience: users, developers · Status: current (2026-11-18)*
+*Kind: reference · Audience: users, developers · Status: current (2026-12-20)*
 
 This document describes the language in which the programs of `examples/le/`
 are written. Those programs belong to LPS2, the second version of LPS (Logic
@@ -40,6 +40,7 @@ by a program in `examples/le/`.
     - [3.11 `display`](#311-display)
     - [3.12 Programs that react to real time](#312-programs-that-react-to-real-time)
   - [4. Conditions](#4-conditions)
+    - [4.1 The constructs from the wordings of policies and laws](#41-the-constructs-from-the-wordings-of-policies-and-laws)
   - [5. The prospective form](#5-the-prospective-form)
   - [6. The programs](#6-the-programs)
   - [7. What is out of scope, and why](#7-what-is-out-of-scope-and-why)
@@ -1138,6 +1139,39 @@ the time of the other conditions; a sentence in a `when` law gets the times of
 the event that triggers the law.
 
 ---
+
+### 4.1 The constructs from the wordings of policies and laws
+
+LE2's language reference §18 has five short forms of ordinary Logical English,
+taken from the way insurance policies and laws are written, and §7 has the
+arithmetic functions `min` and `max`. Four of them work in LE for LPS:
+
+| Construct (LE2 language.md) | In LE for LPS |
+|---|---|
+| Lists of values, `the cause is any of the following:` (§18.1) | As in LE: a list membership, which LPS reads (`member/2`). A list with a name is a constant. |
+| Conditions of a section, `section during the term applies where:` (§18.2) | In each law and reactive rule of the section, after the rule's own conditions, so that a law's trigger stays its only event. A condition of the section that is an event or an action is an error (`section_conditions_event`). |
+| Write-backs, `rule default does not apply if …` (§18.3) | For a labelled law, reactive rule or constraint (§3.4): its conditions are added, denied, after the law's own. `rule default does not apply.` removes the law, as an amendment that deletes a clause. |
+| Amount phrases, `up to`, `less`, `whichever is the less` (§18.4) | In conditions, and in the value of an update: `then the reserve that is a reserve becomes reserve less amount`. They are written as `min` and `max`, which LPS evaluates. |
+| Causal chains, `; chain of:` (§18.5) | For timeless templates only. A chain of fluents or events is refused (`chain_in_time`): the causal laws of §3.4 say in which order events cause each other. |
+
+`the minimum of A and B is C` (a condition of LE) has no LPS reading and is
+refused (§8); write `C = min(A, B)`. A loan agreement with a section during its
+term and a payment holiday that is a write-back:
+
+```
+section during the term applies where:
+    the term has started.
+
+rule default:
+    when a borrower misses a payment
+    then the borrower is in default.
+
+rule holiday:
+rule default does not apply if the borrower has a payment holiday.
+```
+
+The law `default` is translated as
+`initiated(happens(misses_a_payment(A),B,C), is_in_default(A), [holds(the_term_has_started,B), holds(not(has_a_payment_holiday(A)),B)])`.
 
 ## 5. The prospective form
 
