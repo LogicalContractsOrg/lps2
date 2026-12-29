@@ -496,6 +496,11 @@ observe request(bob) to 5.
 observe tick, tock from 4 to 5.
 ```
 
+A run observes its first event at cycle 2, because it starts from the state at
+cycle 1. An observation `from 0 to 1` is therefore never in the run, as in LPS1,
+and LPS2 reports it with the warning `observed_too_early`. To say what is true
+when the run starts, use `initially`.
+
 An observation is the only way for a predicate declared with `events` to come
 into a run. The program selects its `actions`, and the world gives its `events`.
 

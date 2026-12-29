@@ -978,6 +978,17 @@ program_diag(P, D) :-
 	\+ p_observe(P, _, _),
 	( prog_setting(P, origin, O) -> Src = src(O, 1, 0, program) ; Src = unknown ),
 	diag(warning, no_reactive_rules, Src, 'no reactive rules are present, and no scenario or goal: the program will do nothing when run', D).
+%	An observation that the run cannot make. The first step goes from the
+%	state at cycle 1 to cycle 2, so an event observed `from 0 to 1` is never
+%	in the run. LPS1 leaves it out too, and programs of its corpus have one
+%	(forTesting/bankDoubleTransfer.pl): the run stays as it is, and the
+%	program is told. In a Logical English document it is an error (LE2's
+%	le_lps.pl, lps_observed_too_early).
+program_diag(P, D) :-
+	p_clause_src(P, observe, _, observe(Evs, T), Src),
+	integer(T), T < 2,
+	format(atom(M), 'the observation of ~w ends at cycle ~w, and a run observes its first event at cycle 2: it is left out of the run. Write it `from 1 to 2` or later, or say what holds at the start with `initially`', [Evs, T]),
+	diag(warning, observed_too_early, Src, M, D).
 %	A name in a condition that nothing declares and nothing defines. The
 %	engine reads `holds(transprot(farmer,_,_), T)` as an external fluent
 %	with no clauses, which is simply false — so a misspelt name in a

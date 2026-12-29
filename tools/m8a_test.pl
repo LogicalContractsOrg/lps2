@@ -50,6 +50,7 @@ run_test(Name, Goal) :-
 
 test('a diagnostic lands on the .le line it came from', t_diag_line).
 test('a term without provenance keeps its own line', t_mixed).
+test('an observation before cycle 2 is reported, and the run is as before', t_observed_too_early).
 test('/lpsapi compile accepts a provenance array', t_http_prov).
 test('/lpsapi refuses a request with no operation, and does not fail', t_http_no_op).
 test('/lpsapi refuses an operation it does not have', t_http_unknown_op).
@@ -71,6 +72,17 @@ test('English with no LPS reading is refused, at its line', t_not_lps).
 test('an export the target cannot write is refused, with its lines', t_export_refused).
 test('a Solidity refusal says at once that no partial export is possible', t_solidity_no_partial).
 test('the toolbar maxTime overrides a .le document\'s own', t_le_max_time).
+
+%	The older syntax: LPS1 leaves such an observation out of the run, so a
+%	warning and not an error, and only for the early one.
+t_observed_too_early :-
+	Terms = [t(maxTime(4), unknown), t(fluents([f]), unknown), t(events([e]), unknown),
+		 t(initiated(happens(e,_,_), f, []), unknown),
+		 t(observe([e], 1), src('x.lps', 5, 0, program)),
+		 t(observe([e], 3), src('x.lps', 6, 0, program))],
+	lps_compile(terms(Terms), internal, [dc], _, Diags),
+	findall(S-Src, member(diag(S, observed_too_early, Src, _, _), Diags), Found),
+	Found = [warning-src('x.lps', 5, 0, program)].
 
 %	The program: a fluent, an intensional fluent, and an `achieve` that the
 %	reactive engine rejects — chosen because its diagnostic is derived from

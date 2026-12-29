@@ -67,7 +67,7 @@ it must not be true that
     and it is not the case that the balance of an entity is the value at the first time.
 
 % The first observation arrives at cycle 2: an event observed "from 0 to 1"
-% falls before the first cycle the engine runs, and this scenario did nothing.
+% falls before the first cycle the engine runs, and is an error.
 scenario one is:
     bob opens an escrow with miguel for 1600 from 1 to 2.
     bob deposits 1600 from 2 to 3.

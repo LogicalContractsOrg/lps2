@@ -836,6 +836,13 @@ starts. A scenario sentence without a time is an error, not a fact at time 0: an
 observation without a time has no meaning in LPS, and placing it silently at the
 start of the run would be worse than an error.
 
+An event must end at time 2 or later. A run starts from the state at time 1, so
+it can never observe an event written `from 0 to 1` or `at 0`. Such a sentence is
+an error, `lps_observed_too_early`; to say what is true when the run starts, use
+`initially` (§3.2). (Before 29 December 2026, the run left the event out and said
+nothing. A program in the older syntax still runs without it, as in LPS1, with
+the warning `observed_too_early`.)
+
 A run observes **one** scenario. A document can have several, to try the same
 rules on different histories; it then runs the first, and a warning names the
 others. To select another scenario, give its name:
@@ -1124,6 +1131,39 @@ sentence:
 bob, who is in the list twice, makes one instance of the law and receives 10: an
 update law of a fluent with a default runs once for each *distinct* answer.)
 
+**`or` between conditions.** An `or` can join conditions of a law, a reactive
+rule, a constraint, a composite event, an intensional fluent or a timeless rule:
+
+```
+    when a person is born in the uk to a parent
+        and the act is in force
+        and the parent is a british citizen
+            or the parent is settled in the uk
+    then the person is a british citizen.
+```
+
+LPS has no `or` of its own between fluents or events, so the system writes one
+law (rule, constraint or definition) for each alternative: here one for a parent
+who is a citizen and one for a parent who is settled. Four points follow:
+
+- **Indentation says what the `or` joins**, as in the rest of Logical English:
+  above, only the two sentences about the parent. In a `when` law each
+  alternative needs its one event, so `when the bell rings or bob speaks` is
+  correct, and `when bob speaks and bob is cold or bob is hot`, on lines of the
+  same level, is an error.
+- **`it is not the case that` over an `or`** denies each alternative.
+- **An update is made once.** When both alternatives of `… then the count that is
+  a number becomes number + 1` are true of one event, the count goes up by 1. Two
+  different events that both happen are two updates.
+- **In other places, an `or` of fluents or events is an error** (`not_lps`, §8):
+  after `then`, in `initially`, in `the goal is that …`, and inside an aggregate.
+  For two ways to do something, write a composite event with two rules (§3.6).
+
+An `or` of comparisons only, such as `the amount < 0 or the amount > 10`, stays
+one condition. (Before 29 December 2026, an `or` of fluents stopped the run with
+an error about `holds/2`, a constraint with one never applied, and an `or` after
+an event with written times was read as `and`.)
+
 §3.1 adds the time ending. `le_lps.pl` also decides, for each condition
 separately, whether it becomes `holds/2`, `happens/3` or an ordinary Prolog
 goal:
@@ -1395,6 +1435,7 @@ Logical English before it writes anything, and reports it as the error `not_lps`
 - `for all cases in which … it is the case that …`, which says something about
   all cases together, and any other condition that could not be turned into an
   LPS form;
+- an `or` of fluents or events in a place where LPS cannot read it (§4);
 - the built-in conditions of Logical English that LPS cannot use, such as
   arithmetic on dates (`… days after …`), decision tables and `the minimum of …`:
   that is, any remaining `le_` goal;

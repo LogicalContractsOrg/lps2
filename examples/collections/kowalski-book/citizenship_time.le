@@ -29,7 +29,6 @@ the fluents are:
     the act is in force.
     *a person* is a british citizen.
     *a person* is settled in the uk.
-    *a person* is a british citizen or settled.
     *a person* was born in *a place*.
     *a person* is a parent of *a second person*.
 
@@ -40,14 +39,9 @@ the knowledge base citizenship over time includes:
 
 when a person is born in the uk to a parent
     and the act is in force
-    and the parent is a british citizen or settled
+    and the parent is a british citizen
+        or the parent is settled in the uk
 then the person is a british citizen.
-
-a person is a british citizen or settled at a time
-    if the person is a british citizen at the time.
-
-a person is a british citizen or settled at a time
-    if the person is settled in the uk at the time.
 
 % Section 1(3), simplified: a child whose parent qualifies only later can be
 % registered on application. This part of the Act is not in the book.
@@ -56,7 +50,8 @@ if a person applies for registration from a first time to a second time
     and the person was born in the uk at the second time
     and it is not the case that the person is a british citizen at the second time
     and a parent is a parent of the person at the second time
-    and the parent is a british citizen or settled at the second time
+    and the parent is a british citizen at the second time
+        or the parent is settled in the uk at the second time
 then the secretary of state registers the person from the second time.
 
 % What each event changes.
