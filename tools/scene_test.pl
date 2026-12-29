@@ -105,7 +105,7 @@ test('a 3D scene leaves a grid out and says so', t_grid_3d).
     missing from a picture that does not.
 */
 t_discriminating :-
-	example_run('examples/collections/kowalski-book/underground.lps', S),
+	example_run('tools/kowalski_fixtures/underground.lps', S),
 	lps_session_focus(S, focus(Disc, _, _)),
 	forall(member(K, [alerted/0, emergency/1, stopped/0]),
 	       memberchk(disc(K, _, _, _), Disc)),
@@ -117,7 +117,7 @@ t_discriminating :-
     the start and four times at the end.
 */
 t_keyframes :-
-	example_run('examples/collections/kowalski-book/underground.lps', S),
+	example_run('tools/kowalski_fixtures/underground.lps', S),
 	lps_session_focus(S, focus(_, KFs, _)),
 	findall(C, member(kf(C, _, _), KFs), Cs),
 	Cs == [0, 3, 4, 5],
@@ -126,7 +126,7 @@ t_keyframes :-
 	memberchk(kf(0, _, []), KFs).
 
 t_loops :-
-	example_run('examples/collections/kowalski-book/underground.lps', S),
+	example_run('tools/kowalski_fixtures/underground.lps', S),
 	lps_session_focus(S, focus(_, KFs, Loops)),
 	%  the opening state holds for three cycles and the closing one for four
 	memberchk([0, 1, 2], Loops),

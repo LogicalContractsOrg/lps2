@@ -1,74 +1,65 @@
-% lps-converted-from: umbrella.lps
-% This document was written from the LPS program umbrella.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% umbrella.lps — Kowalski, ch. 11 §11.2: should you carry an umbrella?
-% 
-% The chapter uses this to introduce decision theory: outcomes weighed by
-% probability and utility. LPS has neither, and bookExamples.md marks the
-% decision-theoretic parts "not yet" for both LE and — honestly — for us.
-% 
-% What survives the translation is the part that is not about numbers: the
-% *constraint* form of the same advice. "Do not get wet" is a maintenance goal
-% with a prohibition behind it, and an agent with that goal carries an umbrella
-% without anyone having to say how much dryness is worth.
-% 
-% This is the honest half of a book example whose other half is out of scope,
-% and saying which half is which is the point of the coverage map.
+% Should you carry an umbrella?
+% Kowalski, Computational Logic and Human Thinking, section 11.2.
+%
+%     if I go outside, then I take an umbrella or I leave without an umbrella.
+%     I get wet if I leave without an umbrella and it rains.
+%
+% The book goes on to weigh the two actions by probability and usefulness,
+% which LPS cannot do. This program replaces the weighing with a prohibition:
+% I must not get wet.
 
 the target language is: lps.
 
-the maximum time is 8.
+the maximum time is 6.
 
 the events are:
-    the forecast says *a forecast*; known as forecast_says.
-    *a person* goes out.
-    it rains.
+    it starts to rain.
+    I want to go outside.
+    I go outside.
 
 the actions are:
-    *a person* takes *a thing*; known as take.
-    *a person* leaves *a thing* behind; known as leave.
-    *a person* shelters; known as shelter.
+    I take an umbrella.
+    I leave without an umbrella.
 
 the fluents are:
-    the forecast is *a forecast*; known as forecast.
-    *a thing* is carrying; known as carrying.
-    *a person* is wet; known as wet.
-    *a person* is outside; known as outside.
-    *a person* is carrying *a thing*; known as carrying.
+    it is raining.
+    I am outside.
+    I carry an umbrella.
+    I am wet.
 
 the knowledge base umbrella includes:
 
-initially the forecast is unknown.
+if I want to go outside
+then I go outside.
 
-when the forecast says a forecast
-then the forecast that is a second forecast becomes the forecast.
+% The two ways to go outside. An umbrella is a nuisance to carry, so leaving
+% without one comes first, and is what I do when nothing forbids it.
 
-when a person goes out
-then the person is outside.
+I go outside from a time to a second time
+    if I leave without an umbrella from the time to the second time.
 
-when a person takes a thing
-then the person is carrying the thing.
+I go outside from a time to a second time
+    if I take an umbrella from the time to the second time.
 
-when a person leaves a thing behind
-then it is not the case that the person is carrying the thing.
+it must not be true that I am wet.
 
-% Rain plus outside plus no umbrella means wet.
-when it rains
-    and a person is outside at a time
-    and it is not the case that the person is carrying umbrella at a second time
-then the person is wet.
+% What each event changes.
 
-% The maintenance goal.
-if the forecast is rain
-    and it is not the case that me is carrying umbrella
-then me takes umbrella.
+when it starts to rain then it is raining.
 
-% The constraint that makes it a goal rather than a preference.
-it must not be true that
-    me is wet.
+when I take an umbrella
+then I am outside
+    and I carry an umbrella.
 
+when I leave without an umbrella then I am outside.
 
-scenario one is:
-    the forecast says rain from 2 to 3.
-    me goes out from 3 to 4.
-    it rains from 5 to 6.
+when I leave without an umbrella
+    and it is raining
+then I am wet.
+
+scenario rain is:
+    it starts to rain from 1 to 2.
+    I want to go outside from 2 to 3.
+
+scenario no rain is:
+    I want to go outside from 2 to 3.

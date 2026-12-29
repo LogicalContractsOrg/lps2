@@ -1,35 +1,38 @@
-# Kowalski's book — the chapters on time, agents and the event calculus, in LPS
+# Kowalski's book — the chapters on time, agents and the event calculus
 
 Twelve examples from Robert Kowalski's book *Computational Logic and Human
 Thinking* (Cambridge University Press, 2011): the chapters in which an agent
-acts over time. Each example is here twice: `<name>.lps` in the older,
-Prolog-like syntax, and `<name>.le`, the same program written in Logical
-English. The two run alike.
+acts over time. Each is a document in Logical English for LPS, written from
+the book's own sentences.
 
 ## Start here
-- [The London Underground notice](underground.lps): the book's first
-  example. A notice read as goals and rules drives an agent. Its
-  [Logical English version](underground.le) reads like the notice.
-- [The runaway trolley](trolley.lps): a moral constraint that stops an
+- [The London Underground notice](underground.le): the book's first
+  example. A notice, read as goals and rules, drives a passenger, a driver
+  and a train.
+- [The fox and the crow](fox_crow.le): the fox gets the cheese by praising
+  the crow. In the second scenario, the crow is wise.
+- [The runaway trolley](trolley.le): a moral constraint that stops an
   action.
-- [The fox and the crow](fox_crow.lps): a story with goals, actions and a
-  crow that learns.
-- [The event calculus](event_calculus.lps): the book's calculus of events,
-  which LPS makes almost trivial.
+- [The Mars explorer](mars_explorer.le): the book's four rules and its map,
+  with the book's run as the result.
 
 ## Try this
-1. Open [the Underground notice](underground.lps) and press **Run**. On the
-   **Timeline**, the fire is observed, the alarm is pressed and the train stops.
-2. Open [its Logical English version](underground.le) in a second tab and
-   run it too. Switch between the two tabs: the runs are the same.
-3. Open [the trolley](trolley.lps) and press **Run**. The trolley goes onto
-   the side track, and the bystander is never pushed.
-4. Right-click anything on the timeline, and ask in the **why not** box:
-   `why_not(happened(push(bystander)), 2)`. The answer is
-   *blocked_by_denial*, and it names the rule that forbids the push.
+1. Open [the Underground notice](underground.le) and press **Run**. On the
+   **Timeline**, a fire breaks out, I press the button and the driver stops
+   the train.
+2. In the list next to **Run**, choose the scenario `between stations` and
+   run again. The train now continues to the next station and stops there.
+3. Choose `no emergency`. The button is pressed without a reason, and the
+   program refuses it: the driver is never alerted.
+4. Open [the trolley](trolley.le) and press **Run**. Mary diverts the train.
+   Ask in the **why not** box:
+   `why_not(happened(throws_in_front_of_the_train(bob,john)), 2)`. The answer
+   gives the constraint that forbids it, and the reason: John threatens
+   nobody.
+5. Choose the scenario `threatening john` and run again. Now Bob throws John.
 
 ## More
-- [Details](DETAILS.md): which chapter each program comes from, and which
+- [Details](DETAILS.md): the chapter and the idea of each program, and which
   examples of the book LPS cannot express, and why.
 - [Logical English for LPS](/docs/user/reference/le-for-lps): the language of
-  the `.le` versions.
+  these documents.

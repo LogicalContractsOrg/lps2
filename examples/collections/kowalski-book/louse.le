@@ -1,70 +1,59 @@
-% lps-converted-from: louse.lps
-% This document was written from the LPS program louse.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% louse.lps — Kowalski, ch. 7 §7.5: what it is like to be a louse.
-% 
-% If it's clear ahead, then move forward.
-% If there's an obstacle ahead, then turn right.
-% If I am tired, then stop.
-% 
-% Three condition-action rules and no internal state at all — the book's
-% minimal production system, and bookExamples.md's "not yet" for LE because
-% reactive rules are the thing LE has no notion of.
-% 
-% §7.5's second example is the interesting one: a stream of observations in
-% which "clear ahead and tired" matches two rules whose actions conflict, and
-% the production system resolves it by priority. LPS resolves it by a
-% *constraint* instead — the two actions cannot both happen — which says the
-% same thing declaratively and can then explain itself.
+% What it is like to be a louse.
+% Kowalski, Computational Logic and Human Thinking, section 7.5.
+%
+%     If it's clear ahead, then move forward.
+%     If there's an obstacle ahead, then turn right.
+%     If I am tired, then stop.
+%
+% Three rules are the whole of a wood louse's behaviour. The scenario is the
+% book's stream of observations: clear, clear, obstacle, then clear and tired.
 
 the target language is: lps.
 
 the maximum time is 6.
 
 the events are:
-    the louse catches sight of *a sight*; known as sees.
-    the louse gets tired; known as gets_tired.
+    the louse sees *a view*.
+    the louse gets tired.
 
 the actions are:
-    the louse moves forward; known as move_forward.
-    the louse turns right; known as turn_right.
-    the louse stops; known as stop.
+    the louse moves forward.
+    the louse turns right.
+    the louse stops.
 
 the fluents are:
-    the louse is tired; known as tired.
-    what the louse sees ahead is *a sight*; known as ahead.
+    the view ahead is *a view*.
+    the louse is tired.
 
 the knowledge base louse includes:
 
-initially what the louse sees ahead is clear.
-
-when the louse catches sight of a sight
-then what the louse sees ahead that is a second sight becomes the sight.
-
-when the louse gets tired
-then the louse is tired.
-
-if what the louse sees ahead is clear
-    and it is not the case that the louse is tired
+rule forward:
+if the view ahead is clear
 then the louse moves forward.
 
-if what the louse sees ahead is obstacle
+if the view ahead is blocked
 then the louse turns right.
 
 if the louse is tired
 then the louse stops.
 
-% Conflict resolution, as a constraint rather than as a priority: a louse
-% that is tired does not move forward. `why_not(happened(move_forward), T)`
-% then names this clause, where a production system would have named a
-% salience number.
-it must not be true that
-    the louse moves forward from a time to a second time
-    and the louse stops from the time to the second time.
+% When it is clear ahead and the louse is tired, two rules disagree. The book's
+% production system gives one of them priority. Here the exception says so.
 
+rule forward does not apply if the louse is tired.
 
-scenario one is:
-    the louse catches sight of clear from 1 to 2.
-    the louse catches sight of obstacle from 2 to 3.
-    the louse catches sight of clear from 3 to 4.
-    the louse gets tired from 3 to 4.
+% What each event changes.
+
+when the louse sees a view
+then the view ahead that is a second view becomes the view.
+
+when the louse gets tired then the louse is tired.
+
+initially the view ahead is unknown.
+
+scenario the stream of observations is:
+    the louse sees clear from 1 to 2.
+    the louse sees clear from 2 to 3.
+    the louse sees blocked from 3 to 4.
+    the louse sees clear from 4 to 5.
+    the louse gets tired from 4 to 5.

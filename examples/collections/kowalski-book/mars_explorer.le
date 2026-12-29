@@ -1,91 +1,105 @@
-% lps-converted-from: mars_explorer.lps
-% This document was written from the LPS program mars_explorer.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% mars_explorer.lps — Kowalski, ch. 7 §7.7: what it is like to be a Mars explorer.
-% 
-% The louse has no model of the world; the explorer does, and that is the
-% chapter's point. Same reactive shape, but the rules consult a *map* the
-% agent maintains, and the decision about where to go is a goal reduced by
-% beliefs rather than a reflex.
-% 
-% bookExamples.md: "not yet" for LE — condition-action rules with implicit
-% goals (§7.8), which is what a reactive rule with a composite consequent is.
+% What it is like to be a Mars explorer.
+% Kowalski, Computational Logic and Human Thinking, section 7.7.
+%
+%     If the place ahead is clear and I haven't gone to the place before,
+%     then go to the place.
+%     If the place ahead is clear and I have gone to the place before,
+%     then turn right.
+%     If there's an obstacle ahead and it doesn't show signs of life,
+%     then turn right.
+%     If there's an obstacle ahead and it shows signs of life,
+%     then report it to mission control and turn right.
+%
+% Unlike the louse, the explorer remembers where it has been. A place is a pair
+% of numbers, [East, North], as on the book's map.
 
 the target language is: lps.
 
-the maximum time is 12.
-
-the events are:
-    the explorer arrives at *a place*; known as arrives.
-    the explorer spots *a rock*; known as spots_rock.
-    the sun rises; known as sunrise.
-    the sun sets; known as sunset.
+the maximum time is 7.
 
 the actions are:
-    the explorer drives to *a place*; known as drive_to.
-    the explorer takes a sample of *a rock*; known as take_sample.
-    the explorer recharges its battery; known as recharge.
-    the explorer transmits its findings on *a rock*; known as transmit.
+    I go to *a place*.
+    I turn right.
+    I report life at *a place*.
 
 the fluents are:
-    the position of the explorer is *a place*; known as at.
-    the explorer has a sample of *a rock*; known as sample_taken.
-    the explorer knows of *a rock*; known as knows_rock.
-    the battery charge is *a number*; known as battery.
+    my place is *a place*.
+    my direction is *a direction*.
+    I have gone to *a place*.
+    the place ahead is *a place*.
 
-the knowledge base mars_explorer includes:
+the templates are:
+    *a place* is clear.
+    *a place* has an obstacle.
+    *a place* shows signs of life.
+    right of *a direction* is *a second direction*.
+    one step *a direction* adds *a number* east and *a second number* north.
 
-initially the position of the explorer is base
-    and the battery charge is 100.
+the knowledge base mars explorer includes:
 
-when the explorer arrives at a place
-then the position of the explorer that is a second place becomes the place.
+% The four rules.
 
-when the explorer drives to a place
-then the position of the explorer that is a second place becomes the place.
+if the place ahead is a place
+    and the place is clear
+    and it is not the case that I have gone to the place
+then I go to the place.
 
-when the explorer spots a rock
-then the explorer knows of the rock.
+if the place ahead is a place
+    and the place is clear
+    and I have gone to the place
+then I turn right.
 
-when the explorer takes a sample of a rock
-then the explorer has a sample of the rock.
+if the place ahead is a place
+    and the place has an obstacle
+    and it is not the case that the place shows signs of life
+then I turn right.
 
-when the explorer recharges its battery
-then the battery charge that is a number becomes 100.
+if the place ahead is a place
+    and the place has an obstacle
+    and the place shows signs of life
+then I report life at the place
+    and I turn right.
 
-when the explorer drives to a place
-then the battery charge that is a number becomes number - 10.
+% The place ahead.
 
-% The implicit goal of §7.8: a rock worth sampling is a reason to go there
-% and sample it — two actions, in order, from one condition.
-if the explorer knows of a rock at a time
-    and it is not the case that the explorer has a sample of the rock at the time
-    and the battery charge is a number at the time
-    and the number > 30
-then the explorer drives to the rock from the time to a second time
-    and the explorer takes a sample of the rock from the second time to a third time
-    and the explorer transmits its findings on the rock from the third time.
+the place ahead is a place at a time
+    if my place is [E, N] at the time
+    and my direction is a direction at the time
+    and one step the direction adds DE east and DN north
+    and E2 = E + DE
+    and N2 = N + DN
+    and the place = [E2, N2].
 
-% One thing at a time: driving to two places at once is not a plan.
-it must not be true that
-    the explorer drives to a place from a time to a second time
-    and the explorer drives to a second place from the time to the second time
-    and the place is different from the second place.
+one step east adds 1 east and 0 north.
+one step south adds 0 east and -1 north.
+one step west adds -1 east and 0 north.
+one step north adds 0 east and 1 north.
 
-% A maintenance goal about the explorer itself rather than about its mission.
-if the battery charge is a number at a time
-    and the number <= 30
-then the explorer drives to base from the time to a second time
-    and the explorer recharges its battery from the second time.
+right of east is south.
+right of south is west.
+right of west is north.
+right of north is east.
 
-% Never drive on a flat battery: the constraint that stops the mission goal
-% from stranding the explorer.
-it must not be true that
-    the explorer drives to a place
-    and the battery charge is a number
-    and the number < 15.
+% What each action changes.
 
+when I go to a place
+then my place that is a second place becomes the place
+    and I have gone to the place.
 
-scenario one is:
-    the explorer spots ridge from 2 to 3.
-    the explorer spots crater from 5 to 6.
+when I turn right
+    and my direction is a direction
+    and right of the direction is a second direction
+then my direction that is a third direction becomes the second direction.
+
+% The book's map.
+
+[1, 0] is clear.
+[2, 0] is clear.
+[3, 0] has an obstacle.
+[2, -1] has an obstacle.
+[2, 1] has an obstacle.
+[2, 1] shows signs of life.
+
+initially my place is [0, 0]
+    and I have gone to [0, 0]
+    and my direction is east.

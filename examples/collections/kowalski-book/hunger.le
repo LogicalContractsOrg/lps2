@@ -1,85 +1,71 @@
-% lps-converted-from: hunger.lps
-% This document was written from the LPS program hunger.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% hunger.lps — Kowalski, ch. 8 §8.3: the time factor.
-% 
-% if I become hungry at a time
-% then I have some food at a later time
-% and I eat the food at the later time.
-% 
-% and the causal belief that goes with it:
-% 
-% an animal has an object at a time
-% if the animal is near the object at an earlier time
-% and the animal picks up the object at the earlier time
-% and nothing terminates the animal having the object between the two times.
-% 
-% bookExamples.md marks this "not yet" for LE on two counts: the maintenance
-% goal, and the temporal-persistence belief with its "nothing terminates …
-% between the two times". In LPS the second one is not a belief you write at
-% all — persistence is what a fluent *is*, and the frame problem the sentence
-% is working around does not arise.
+% Hunger, and the time it takes to eat.
+% Kowalski, Computational Logic and Human Thinking, section 8.3.
+%
+%     if I become hungry at a time
+%     then I have some food at a later time
+%     and I eat the food at the later time.
+%
+% The book also needs a belief that says how long an animal keeps an object:
+% until something ends its having it. No sentence below says so, because in
+% LPS every fluent lasts until an event ends it.
 
 the target language is: lps.
 
 the maximum time is 10.
 
 the events are:
-    *an agent* becomes hungry.
-    *an agent* wanders near *a thing*.
+    *an animal* becomes hungry.
+    *an animal* comes near *an object*.
+    *an animal* gets *an object*.
 
 the actions are:
-    *an agent* picks up *a thing*; known as pick_up.
-    *an agent* eats *a thing*; known as eat.
+    *an animal* picks up *an object*.
+    *an animal* eats *an object*.
 
 the fluents are:
-    *an agent* is hungry; known as hungry.
-    *an agent* is near *a thing*; known as near.
-    *an agent* has *a thing*.
+    *an animal* is hungry.
+    *an animal* is near *an object*.
+    *an animal* has *an object*.
 
 the templates are:
-    *a thing* is food; known as food.
+    *an object* is food.
 
 the knowledge base hunger includes:
 
-initially me is near apple.
+the apple is food.
+the bread is food.
 
-when an agent becomes hungry
-then the agent is hungry.
+% The goal. The food can come at any later time.
 
-when an agent wanders near a thing
-then the agent is near the thing.
+if an animal becomes hungry from a first time to a second time
+then an object is food
+    and the animal gets the object from a third time to a fourth time
+    and the animal eats the object from the fourth time.
 
-when an agent picks up a thing
-then the agent has the thing.
+% How to get an object.
 
-when an agent eats a thing
-then it is not the case that the agent has the thing
-    and it is not the case that the agent is hungry.
+an animal gets an object from a first time to a second time
+    if the animal is near the object at the first time
+    and the animal picks up the object from the first time to the second time.
 
-apple is food.
-bread is food.
+% What each event changes.
 
-% The maintenance goal, with the book's temporal structure intact: the having
-% and the eating are at a *later* time than the hunger, and the engine is what
-% keeps them in that order.
-if an agent is hungry at a time
-then the agent has a thing at a second time
-    and the thing is food
-    and the agent eats the thing from the second time.
+when an animal becomes hungry then the animal is hungry.
 
-% Getting to have something: near it, then pick it up. The persistence the
-% book has to state explicitly is free here.
-if an agent is hungry
-    and the agent is near a thing
-    and the thing is food
-    and it is not the case that the agent has the thing
-then the agent picks up the thing.
+when an animal comes near an object then the animal is near the object.
 
-it must not be true that
-    an agent picks up a thing
-    and it is not the case that the agent is near the thing.
+when an animal picks up an object then the animal has the object.
 
+when an animal eats an object
+then it is not the case that the animal has the object
+    and it is not the case that the animal is near the object
+    and it is not the case that the animal is hungry.
 
-scenario one is:
-    me becomes hungry from 2 to 3.
+scenario food at hand is:
+    initially mary is near the stone and mary is near the apple.
+    mary becomes hungry from 2 to 3.
+
+scenario food comes later is:
+    initially mary is near the stone.
+    mary becomes hungry from 2 to 3.
+    mary comes near the bread from 5 to 6.

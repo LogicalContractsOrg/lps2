@@ -3,7 +3,7 @@
 
    Two halves, and neither calls a language model:
 
-     1. the story computed from the trace of examples/collections/kowalski-book/fox_crow.lps:
+     1. the story computed from the trace of tools/kowalski_fixtures/fox_crow.lps:
         its panels, the rule behind each action, the fluents that each event
         starts and ends, the latent actors, what did not happen;
      2. the check that a caption of a model must pass before the pane shows
@@ -100,7 +100,7 @@ events_at(S, C, Es) :-
 	member(stage(events, C, Es), Trace).
 
 board(Mode, Board) :-
-	lps_cli:compile_source(legacy, 'examples/collections/kowalski-book/fox_crow.lps', [], P, _),
+	lps_cli:compile_source(legacy, 'tools/kowalski_fixtures/fox_crow.lps', [], P, _),
 	lps_session_new(P, [], S0),
 	lps_session_run(S0, end, S, _),
 	lps_session_actions(S, Lane),

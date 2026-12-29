@@ -75,7 +75,8 @@ lps_root_dir(Dir) :-
 		 *	     the gate		*
 		 *******************************/
 
-main :- main(['examples']).
+%	tools/kowalski_fixtures/ has the programs with a `.wording` file beside them.
+main :- main(['examples', 'tools/kowalski_fixtures']).
 
 main(Roots) :-
 	format('~n=== the converter to Logical English: same program, same run ===~n~n', []),

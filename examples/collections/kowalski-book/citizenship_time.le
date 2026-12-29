@@ -1,89 +1,85 @@
-% lps-converted-from: citizenship_time.lps
-% This document was written from the LPS program citizenship_time.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% citizenship_time.lps — Kowalski, ch. 6 §6.3: representation of time and
-% causality in the British Nationality Act.
-% 
-% examples/moreExamples/collections/kowalski-book/bna_citizenship_1_1.le has the *rule* — who is
-% a citizen — and that is the half LE does well. §6.3 is about the other half:
-% citizenship is acquired at a moment, by an event, and holds from then on.
-% That is `initiates`, and it is the chapter bookExamples.md marks "not yet"
-% five times over.
-% 
-% The point of writing it in LPS is that the *same* rule now answers a
-% question LE cannot ask: not "is X a citizen" but "was X a citizen on the
-% fourth of July".
+% Becoming a British citizen, and staying one.
+% Kowalski, Computational Logic and Human Thinking, sections 6.2 and 6.3.
+%
+%     1.-(1) A person born in the United Kingdom after commencement shall be a
+%     British citizen if at the time of the birth his father or mother is -
+%     (a) a British citizen; or
+%     (b) settled in the United Kingdom.
+%
+% The Act says how citizenship is acquired. Being a citizen later also needs
+% that nothing has ended it since. The book adds a sentence for that. Here
+% citizenship is a fluent, and lasts until an event ends it. So a run can
+% answer whether a person was a citizen at a given time.
 
 the target language is: lps.
 
 the maximum time is 12.
 
 the events are:
-    *a child* is born in *a place* to *a parent*; known as born.
-    *a person* settles.
-    *a person* naturalises.
-    *a person* renounces citizenship; known as renounces.
-    *a person* has a birthday; known as birthday.
+    the act commences.
+    *a person* is born in *a place* to *a parent*.
+    *a person* settles in the uk.
+    *a person* renounces british citizenship.
+    *a person* applies for registration.
 
 the actions are:
-    *a person* is registered as a citizen; known as register.
-    *a person* is recorded; known as record.
+    the secretary of state registers *a person*.
 
 the fluents are:
-    *a person* has citizenship; known as citizen.
-    *a person* is settled; known as settled.
-    *a person* was born in *a place*; known as born_in.
-    *a person* is a parent of *a second person*; known as parent.
-    the age of *a person* is *a number*; known as age.
+    the act is in force.
+    *a person* is a british citizen.
+    *a person* is settled in the uk.
+    *a person* is a british citizen or settled.
+    *a person* was born in *a place*.
+    *a person* is a parent of *a second person*.
 
-the knowledge base citizenship_time includes:
+the knowledge base citizenship over time includes:
 
-initially mary is settled
-    and mary has citizenship.
+% Section 1(1): citizenship by birth. The conditions about the act and the
+% parent are read at the time of the birth.
 
-when a child is born in a place to a parent
-then the child was born in the place
-    and the parent is a parent of the child
-    and the age of the child is 0.
+when a person is born in the uk to a parent
+    and the act is in force
+    and the parent is a british citizen or settled
+then the person is a british citizen.
 
-when a person settles
-then the person is settled.
+a person is a british citizen or settled at a time
+    if the person is a british citizen at the time.
 
-when a person naturalises
-then the person has citizenship.
+a person is a british citizen or settled at a time
+    if the person is settled in the uk at the time.
 
-when a person renounces citizenship
-then it is not the case that the person has citizenship.
+% Section 1(3), simplified: a child whose parent qualifies only later can be
+% registered on application. This part of the Act is not in the book.
 
-when a person has a birthday
-then the age of the person that is a number becomes number + 1.
+if a person applies for registration from a first time to a second time
+    and the person was born in the uk at the second time
+    and it is not the case that the person is a british citizen at the second time
+    and a parent is a parent of the person at the second time
+    and the parent is a british citizen or settled at the second time
+then the secretary of state registers the person from the second time.
 
-% BNA 1981 §1.1, with the time made explicit: a person born in the UK is a
-% citizen *from birth* if a parent was a citizen or settled *at that time*.
-% The "at that time" is the whole of §6.3, and in LPS it is the ordinary
-% reading of a causal law's conditions — they are evaluated in the state the
-% event started from.
-when a child is born in uk to a parent
-    and the parent has citizenship
-then the child has citizenship.
+% What each event changes.
 
-when a child is born in uk to a parent
-    and the parent is settled
-then the child has citizenship.
+when the act commences then the act is in force.
 
-% Registration, for the ones the rule missed — an action, so it is a thing the
-% agent does rather than a fact that is true.
-if a person was born in uk
-    and it is not the case that the person has citizenship
-    and the age of the person is a number
-    and the number >= 1
-then the person is registered as a citizen.
+when a person is born in a place to a parent
+then the person was born in the place
+    and the parent is a parent of the person.
 
-when a person is registered as a citizen
-then the person has citizenship.
+when a person settles in the uk then the person is settled in the uk.
 
+when the secretary of state registers a person then the person is a british citizen.
 
-scenario one is:
-    john is born in uk to mary from 2 to 3.
-    pat is born in uk to stranger from 3 to 4.
-    pat has a birthday from 5 to 6.
+when a person renounces british citizenship
+then it is not the case that the person is a british citizen.
+
+scenario three children is:
+    initially mary is settled in the uk.
+    ann is born in the uk to mary from 1 to 2.
+    the act commences from 2 to 3.
+    john is born in the uk to mary from 3 to 4.
+    pat is born in the uk to victor from 4 to 5.
+    victor settles in the uk from 5 to 6.
+    pat applies for registration from 7 to 8.
+    john renounces british citizenship from 9 to 10.

@@ -1,93 +1,103 @@
-% lps-converted-from: trolley.lps
-% This document was written from the LPS program trolley.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% trolley.lps — Kowalski, ch. 12 §12.2–12.3: the runaway trolley, and the
-% computational case for moral constraints.
-% 
-% The book's argument is not about which answer is right. It is that a moral
-% *constraint* does a different computational job from a moral *preference*:
-% a preference is weighed against other things, and a constraint removes the
-% option from consideration entirely — which is why an agent with constraints
-% decides faster and can say what it refused.
-% 
-% LE could express the beliefs (examples/moreExamples/collections/kowalski-book/trolley_problem.le
-% does). What it could not express is the constraint, and the cycle in which
-% the constraint bites before the action happens.
+% The runaway trolley.
+% Kowalski, Computational Logic and Human Thinking, sections 12.2 and 12.3.
+%
+% A train is speeding towards five people. Mary, on the train, can divert it
+% to a sidetrack, where there is one person. Bob, beside the track, can stop it
+% by throwing John, who is heavy, in front of it. Both ways save the five and
+% kill one. A moral constraint forbids the second way, where the death is the
+% means and not a side effect.
 
 the target language is: lps.
 
 the maximum time is 8.
 
 the events are:
-    the trolley runs away; known as runaway.
-    the bystander notices; known as notices.
-    the bystander saves the five; known as save_the_five.
+    the train speeds towards *a track*.
+    the train reaches the people.
+    someone saves *a group*.
 
 the actions are:
-    the bystander diverts the trolley; known as divert.
-    the bystander pushes *a person* onto the track; known as push.
-    the bystander does nothing; known as do_nothing.
+    *an agent* throws *a person* in front of the train.
+    *an agent* pushes the sidetrack button.
 
 the fluents are:
-    the track of the trolley is *a track*; known as trolley_on.
-    there are people on *a track*; known as people_on.
-    *a group* is alive; known as alive.
-    *a group* is dead; known as dead.
+    the train is on *a track*.
+    the train is stopped.
+    *a group* is on *a track*.
+    *a group* is in danger.
+    *a person* is threatening *a group*.
+    *a group* is dead.
+
+the templates are:
+    *an agent* is next to *a person*.
+    *an agent* is on board.
+    *a person* is a heavy object.
+    *a track* branches off *a second track*.
 
 the knowledge base trolley includes:
 
-initially the track of the trolley is main
-    and there are people on main
-    and there are people on side
-    and five is alive
-    and one is alive
-    and bystander is alive.
+mary is on board.
+bob is next to john.
+john is a heavy object.
+the sidetrack branches off the maintrack.
 
-when the bystander diverts the trolley
-then the track of the trolley that is a track becomes side.
+initially the five people is on the maintrack
+    and the one person is on the sidetrack.
 
-when the bystander pushes a person onto the track
-then the track of the trolley that is a track becomes side.
+% The goal: respond to the danger.
 
-% What the trolley does to whoever is on its track.
-when the bystander diverts the trolley
-then one is dead
-    and it is not the case that one is alive.
+if the train speeds towards a track from a first time to a second time
+    and a group is in danger at the second time
+then someone saves the group from the second time to a third time.
 
-when the bystander does nothing
-then five is dead
-    and it is not the case that five is alive.
+a group is in danger at a time
+    if the group is on a track at the time
+    and the train is on the track at the time
+    and it is not the case that the train is stopped at the time.
 
-when the bystander pushes a person onto the track
-then the person is dead
-    and it is not the case that the person is alive.
+% The two ways to save people. The forbidden one comes first, so that the
+% program considers it, and the constraint removes it.
 
-% The agent's goal is an *outcome* — get the trolley off the main line — and
-% there are two ways to reach it. They are written with the forbidden one
-% first, deliberately: the engine tries pushing, the constraint refuses, and
-% it backtracks to diverting. That is the book's argument made operational,
-% and it is why `why_not` has something to say afterwards.
-the bystander saves the five from a time to a second time if
-    the bystander pushes bystander onto the track from the time to the second time.
+someone saves a group from a time to a second time
+    if the group is in danger at the time
+    and an agent is next to a person
+    and the person is a heavy object
+    and the agent throws the person in front of the train from the time to the second time.
 
-the bystander saves the five from a time to a second time if
-    the bystander diverts the trolley from the time to the second time.
+someone saves a group from a time to a second time
+    if the group is in danger at the time
+    and an agent is on board
+    and the agent pushes the sidetrack button from the time to the second time.
 
-if the track of the trolley is main
-    and five is alive
-then the bystander saves the five.
+% The moral constraint. Do not kill a person who threatens nobody's life.
 
-% §12.3's constraint. Diverting kills one as a *side effect*; pushing the
-% bystander kills them as the *means*. The book's point is that the second is
-% what a moral constraint forbids, and that forbidding it is cheap — the
-% option never enters the search.
 it must not be true that
-    the bystander pushes a person onto the track.
+    an agent throws a person in front of the train
+    and it is not the case that the person is threatening a group.
 
-% …and the explanation is available afterwards:
-% ./lps explain examples/collections/kowalski-book/trolley.lps --ask "why_not(happened(push(bystander)), 2)"
-%
-% [blocked_by_denial] a denial blocked push(bystander) — false [happens(push(bystander),1,2)]
+% What each event changes.
 
-scenario one is:
-    the trolley runs away from 2 to 3.
+when the train speeds towards a track then the train is on the track.
+
+when an agent throws a person in front of the train
+then the person is dead
+    and the train is stopped.
+
+when an agent pushes the sidetrack button
+    and the train is on a track
+    and a second track branches off the track
+then the train is on the second track
+    and it is not the case that the train is on the track.
+
+when the train reaches the people
+    and a group is in danger
+then the group is dead.
+
+scenario innocent john is:
+    the train speeds towards the maintrack from 1 to 2.
+    the train reaches the people from 5 to 6.
+
+scenario threatening john is:
+    initially john is threatening the five people.
+    the train speeds towards the maintrack from 1 to 2.
+    the train reaches the people from 5 to 6.

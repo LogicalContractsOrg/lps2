@@ -92,7 +92,7 @@ click that number, and the editor goes to the first one.
 section.
 
 You do not have to start with an empty file. **File ▸ Open example from server**
-shows a list of all 423 programs. 158 of the programs are from LPS1, and the others
+shows a list of all 445 programs. 158 of the programs are from LPS1, and the others
 are from this project. The list shows the first line of each program's comment as its
 description.
 
@@ -710,7 +710,7 @@ click on its picture has no effect.
   action will make, and `achieve`), `blocks.lps` and `blocks3d.lps` (planning, in two
   dimensions and in three dimensions), and `thermostat.lps` (a session that does not
   stop). Also `collections/kowalski-book/` (twelve programs from *Computational Logic
-  and Human Thinking*), and `planning/`, `agents/llm/`, `agents/minecraft/`, `le/`,
+  and Human Thinking*, in Logical English), and `planning/`, `agents/llm/`, `agents/minecraft/`, `le/`,
   `if/` and `migration/`.
 - `legacy_lps1/examples/` holds the examples of LPS1. All of them run here, and each
   opens with two clicks in the list of examples.

@@ -687,7 +687,19 @@ example_dir_alias(drools, 'migration/drools/drl').
 example_dir_alias('doors/pddl', planning).
 example_dir_alias('doors/drools', 'migration/drools/drl').
 
+%!	example_now_le(?Dir) is nondet.
+%
+%	A folder whose programs were in the older syntax and are now Logical
+%	English documents: `Dir/x.lps` opens `Dir/x.le`.
+example_now_le('collections/kowalski-book').
+
 %!	example_current_name(+Name, -Current) is det.
+example_current_name(Name, Current) :-
+	example_now_le(Dir),
+	atom_concat(Dir, '/', DirSlash),
+	atom_concat(DirSlash, _, Name),
+	file_name_extension(Base, lps, Name), !,
+	file_name_extension(Base, le, Current).
 example_current_name(Name, Current) :-
 	(   file_name_extension(Base, Ext, Name), Ext \== '',
 	    example_alias(Base, New)

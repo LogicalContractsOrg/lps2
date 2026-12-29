@@ -1,82 +1,92 @@
-% lps-converted-from: fox_crow.lps
-% This document was written from the LPS program fox_crow.lps, which says the same thing in the older syntax. The two run alike, and tools/lps_to_le_test.pl checks that they do. The first line above is what keeps the older file from being read as this document's companion, which would run every rule twice.
-% 
-% fox_crow.lps — Kowalski, ch. 3: the fox and the crow.
-% 
-% examples/moreExamples/collections/kowalski-book/fox_and_crow.le has the fox's *beliefs* — LE
-% can say that praising an animal makes it sing, and that a singing animal
-% drops what it is holding. What LE cannot say is the part that makes it a
-% story: the fox has a goal, it acts, time passes, and the world changes as a
-% result.
-% 
-% §3.4 asks "the end of the story?" — the crow could learn. The last rule is
-% that, and it is a maintenance goal on the crow's side: once fooled, refuse
-% to sing. Two agents' goals in one program, which is what a cycle buys.
+% The fox and the crow.
+% Kowalski, Computational Logic and Human Thinking, chapter 3 and section 8.5.
+%
+% The crow has the cheese, and the hungry fox is under the tree. The fox
+% knows that a praised crow sings, and that a singing crow lets the cheese
+% fall. Section 3.4 asks how the story ends if the crow knows this too: that
+% is the second scenario.
 
 the target language is: lps.
 
 the maximum time is 10.
 
 the events are:
-    *an animal* sees *a thing*.
+    *an animal* becomes hungry.
+    *an animal* tricks *a second animal* out of *an object*.
 
 the actions are:
-    *an animal* praises *a second animal*; known as praise.
-    *an animal* picks up *a thing*; known as pick_up.
-    *an animal* drops *a thing*; known as drop.
-    *an animal* starts to sing; known as sing.
+    *an animal* praises *a second animal*.
+    *an animal* sings.
+    *an animal* picks up *an object*.
+    *an animal* eats *an object*.
 
 the fluents are:
-    *an animal* has *a thing*.
-    *a thing* is near *a second thing*; known as near.
-    *an animal* sings.
-    *an animal* has been fooled; known as fooled.
+    *an animal* is hungry.
+    *an animal* has *an object*.
+    *an animal* is near *an object*.
+    *an animal* is under the tree.
+    *an animal* is wise.
+    *an animal* would lose *an object* by singing.
 
-the knowledge base fox_crow includes:
+the knowledge base fox and crow includes:
 
-initially crow has cheese
-    and fox is near crow.
+initially the crow has the cheese
+    and the fox is under the tree.
 
-when an animal praises a second animal
-then the second animal sings.
+% The fox's goal: when hungry, get the cheese and eat it.
 
-when an animal starts to sing
-then the animal sings.
+if the fox becomes hungry from a first time to a second time
+    and the crow has the cheese at the second time
+then the fox tricks the crow out of the cheese from the second time to a third time
+    and the fox eats the cheese from the third time.
 
-when an animal drops a thing
-then ground is near the thing
-    and it is not the case that the animal has the thing.
+% The fox's plan.
 
-when an animal picks up a thing
-then the animal has the thing
-    and it is not the case that ground is near the thing.
+an animal tricks a second animal out of an object from a first time to a fourth time
+    if the animal praises the second animal from the first time to a second time
+    and the animal is near the object at a third time
+    and the animal picks up the object from the third time to the fourth time.
 
-% The fox's goal, and its plan: praise, wait for the cheese to fall, take it.
-% It waits for the cheese, not for the song: the crow drops the cheese in
-% the cycle after it starts singing, and a fox that picked up on the song
-% would pick up in that same cycle — and a fluent initiated and terminated
-% in one cycle stays initiated, so the cheese would lie on the ground for
-% the rest of the story while in the fox's mouth.
-if crow has cheese at a time
-    and fox is near crow at the time
-    and it is not the case that fox has cheese at the time
-then fox praises crow from the time
-    and ground is near cheese at a second time
-    and fox picks up cheese from the second time.
+% The crow likes praise, and sings, unless it is wise enough to see what it
+% would lose.
 
-% Singing with your mouth full is how the story works.
-if an animal sings
-    and the animal has a thing
-then the animal drops the thing.
+if an animal praises the crow from a first time to a second time
+    and it is not the case that the crow would lose an object by singing at the second time
+then the crow sings from the second time.
 
-% §3.4: the crow, having been fooled once, stops singing when praised. A
-% constraint on the crow rather than a belief about it.
-% TODO: this is still half baked
-when crow sees a thing
-then crow has been fooled.
+an animal would lose an object by singing at a time
+    if the animal is wise at the time
+    and the animal has the object at the time.
+
+% What each event changes.
+
+when an animal becomes hungry then the animal is hungry.
+
+when an animal sings
+    and the animal has an object
+then it is not the case that the animal has the object.
+
+when an animal sings
+    and the animal has an object
+    and a second animal is under the tree
+then the second animal is near the object.
+
+when an animal picks up an object then the animal has the object.
+
+when an animal eats an object
+then it is not the case that the animal has the object
+    and it is not the case that the animal is near the object
+    and it is not the case that the animal is hungry.
+
+% Only something near can be picked up.
 
 it must not be true that
-    crow starts to sing
-    and crow has been fooled.
+    an animal picks up an object
+    and it is not the case that the animal is near the object.
 
-% observe sees(crow, fox_taking_cheese) from 6 to 7.
+scenario the vain crow is:
+    the fox becomes hungry from 1 to 2.
+
+scenario the wise crow is:
+    initially the crow is wise.
+    the fox becomes hungry from 1 to 2.
