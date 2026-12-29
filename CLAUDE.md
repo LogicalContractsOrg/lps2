@@ -118,7 +118,7 @@ LPS_LE2_LIB=/LogicalEnglish2 ./myswipl.sh -q -g "consult('tools/languages_test.p
 LPS_LE2_LIB=/path/to/LogicalEnglish2 ./myswipl.sh -q -g run_tests -t halt tools/assistant_prompt_test.pl  # what the assistant's prompt holds: the LPS reference for an LPS program, the Logical English references for a .le document
 ./myswipl.sh -q -g "consult('tools/telemetry_test.pl')" -g "tel:main"       -t halt  # Sentry/Cloudflare Web Analytics, off unless LPS_SENTRY_DSN/LPS_CLOUDFLARE_ANALYTICS_TOKEN (docs/dev/telemetry.md)
 ./myswipl.sh -q -g "consult('tools/sector_page_test.pl')" -g "sector_test:main" -t halt  # the sector pages (/insurance): route, drawing, links
-./myswipl.sh -q -g "consult('tools/rkbook_test.pl')"   -g "rkbook_test:main" -t halt
+LPS_LE2_LIB=/LogicalEnglish2 ./myswipl.sh -q -g "consult('tools/rkbook_test.pl')" -g "rkbook_test:main" -t halt  # Kowalski's book in Logical English for LPS: every scenario
 ./myswipl.sh -q -g "consult('tools/story_test.pl')"   -g "story_test:main"  -t halt  # the Comics pane's story (src/edges/lps_story.pl): panels, latent actors, the check of a model's captions
 ./myswipl.sh -q -g "consult('tools/scene_test.pl')"    -g "scene_test:main"  -t halt  # the pictures: the focus (§5), spans/derived/order (§6), the scene strip (§7), the fill and object libraries
 LPS_LE2_LIB=/LogicalEnglish2 ./myswipl.sh -q -g "consult('tools/wording_test.pl')" -g "wording_test:main" -t halt  # the timeline's labels in Logical English (src/edges/lps_wording.pl, `english` in the `timeline` reply)

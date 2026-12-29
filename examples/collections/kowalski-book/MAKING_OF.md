@@ -36,4 +36,4 @@ agent says so in its message, with a line `Co-Authored-By: Claude …`.
 
 - commit `f1491fe` (2026-08-04) "M19: Kowalski's book examples, in the language they were waiting for": adds the first `.lps` programs, `README.md` and `DETAILS.md`; agent commit.
 - commit `493fca6` (2026-09-23) "LPS syntax to LE converter; conversion of Bob's book LPS examples": adds the converter and the converted `.le` files.
-- commit "Kowalski's book: the twelve examples written directly in Logical English for LPS" (2026-12-29): replaces them; agent commit.
+- commit `2df3df9` (2026-12-29) "Kowalski's book: the twelve examples written directly in Logical English for LPS": replaces them; agent commit.

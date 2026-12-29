@@ -256,9 +256,9 @@ Nothing in the engine needs to change for IF, and it is worth being precise abou
 - **The world is the causal theory.** `take(P, X) initiates carries(P, X)` and
   `take(P, X) terminates in(X, _)` are Inform's carry-out rules with the frame axiom
   supplied by the engine rather than by the author.
-- **Characters are reactive rules.** `examples/collections/kowalski-book/fox_crow.lps` is already a story
-  with two agents' goals in one program; `mars_explorer.lps` is condition–action rules
-  over a world model; `louse.lps` resolves a rule conflict by a constraint where a
+- **Characters are reactive rules.** `examples/collections/kowalski-book/fox_crow.le` is already a story
+  with two agents' goals in one program; `mars_explorer.le` is condition–action rules
+  over a world model; `louse.le` resolves a rule conflict by an exception where a
   production system used priority — which is exactly the question Inform's sorting laws
   answer procedurally.
 - **Inform's "map of time" is the state-transitions diagram.** The scene index Nelson
