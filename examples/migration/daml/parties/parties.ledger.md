@@ -65,7 +65,7 @@ A source element is **encoded** when a documented mapping rule translated it wit
 - `the party a of *a non transitive* is *a party*`
 - `the party b of *a non transitive* is *a party*`
 - `*a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*`
-- `*a party* creates *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*`
+- `*a party* creates the iou *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*`
 - `*a party* creates *an iou proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency* and iou cash amount *an amount*`
 - `*a party* creates *an iou transfer proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency*, iou cash amount *an amount* and new owner *a new owner*`
 - `*a party* creates *an iou sender* with sender *a sender* and receiver *a receiver*`

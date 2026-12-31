@@ -176,16 +176,15 @@
   "wording_to_review": [
     "*a party* creates *a lockable coin* with owner *an owner*, issuer *an issuer*, amount *an amount* and locker *a locker*",
     "*a party* creates *a transfer proposal* with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *an amount*, coin locker *a coin locker* and new owner *a new owner*",
-    "*a party* creates the coin proposal *a coin proposal* with owner *an owner*, issuer *an issuer* and amount *an amount*",
+    "*a party* creates *a coin proposal* with owner *an owner*, issuer *an issuer* and amount *an amount*",
     "*a party* archives the lockable coin *a lockable coin*",
     "*a party* archives the transfer proposal *a transfer proposal*",
     "*a party* archives the coin proposal *a coin proposal*",
-    "*a party* exercises transfer on the lockable coin *a lockable coin* with new owner *a value* creating *a transfer proposal*",
-    "*a party* exercises lock on the lockable coin *a lockable coin* with new locker *a value* creating *a second lockable coin*",
-    "*a party* exercises unlock on the lockable coin *a lockable coin* creating *a second lockable coin*",
+    "*a party* exercises transfer on *a lockable coin* with new owner *a value* creating *a transfer proposal*",
+    "*a party* exercises lock on *a lockable coin* with new locker *a value* creating *a second lockable coin*",
     "*a party* exercises withdraw transfer on *a transfer proposal* creating *a lockable coin*",
-    "*a party* exercises accept transfer on the transfer proposal *a transfer proposal* creating *a lockable coin*",
+    "*a party* exercises accept transfer on *a transfer proposal* creating *a lockable coin*",
     "*a party* exercises reject transfer on *a transfer proposal*",
-    "*a party* exercises accept proposal on the coin proposal *a coin proposal* creating *a lockable coin*"
+    "*a party* exercises accept proposal on *a coin proposal* creating *a lockable coin*"
   ]
 }

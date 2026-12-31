@@ -21,8 +21,8 @@ the target language is: lps.
 the maximum time is 8.
 
 the actions are:
-    *a party* creates the token *a token* with owner *a value*; known as create_token.
-    *a party* archives the token *a token*; known as archive_token.
+    *a party* creates *a token* with owner *a value*; known as create_token.
+    *a party* archives *a token*; known as archive_token.
 
 the fluents are:
     *a token* is a token with owner *an owner*; known as token.
@@ -36,29 +36,29 @@ a token is active at a time if
     the token is a token with owner an owner at the time.
 
 % Token: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the token a token with owner a value
+when a party creates a token with owner a value
 then the token is a token with owner the value.
 
 it must not be true that
-    a party creates the token a token with owner a value
+    a party creates a token with owner a value
     and the party is different from the value.
 
 it must not be true that
-    a party creates the token a token with owner a value
+    a party creates a token with owner a value
     and the token is active.
 
 % Token: archiving one (Daml's Archive choice) is for its signatories, and it must be active
-when a party archives the token a token
+when a party archives a token
     and the token is a token with owner an owner
 then it is not the case that the token is a token with owner the owner.
 
 it must not be true that
-    a party archives the token a token
+    a party archives a token
     and the token is a token with owner an owner
     and the party is different from the owner.
 
 it must not be true that
-    a party archives the token a token
+    a party archives a token
     and it is not the case that the token is active.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
@@ -67,13 +67,13 @@ it must not be true that
 % The twin's final state under LPS2 (`lps state`) is compared with it by test_daml.pl.
 scenario token_test is:
     % the Daml Script token_test
-    alice creates the token c1 with owner alice from 1 to 2.
-    bob creates the token bob_token with owner bob from 2 to 3.
+    alice creates c1 with owner alice from 1 to 2.
+    bob creates bob_token with owner bob from 2 to 3.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice creates the token c2 with owner bob from 3 to 4.
+    alice creates c2 with owner bob from 3 to 4.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    bob creates the token c3 with owner alice from 4 to 5.
+    bob creates c3 with owner alice from 4 to 5.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice archives the token bob_token from 5 to 6.
-    bob archives the token bob_token from 6 to 7.
+    alice archives bob_token from 5 to 6.
+    bob archives bob_token from 6 to 7.
 

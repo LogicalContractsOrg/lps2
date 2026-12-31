@@ -37,7 +37,7 @@ A source element is **encoded** when a documented mapping rule translated it wit
 4 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
 
 - `the party of *a contact* is *a party*`
-- `*a party* creates the contact *a contact* with owner *an owner*, party *a party*, address *an address* and telephone *a telephone*`
-- `*a party* exercises update telephone on the contact *a contact* with new telephone *a value* creating *a second contact*`
-- `*a party* exercises update address on the contact *a contact* with new address *a value* creating *a second contact*`
+- `*a party* creates *a contact* with owner *an owner*, party *a party*, address *an address* and telephone *a telephone*`
+- `*a party* exercises update telephone on *a contact* with new telephone *a value* creating *a second contact*`
+- `*a party* exercises update address on *a contact* with new address *a value* creating *a second contact*`
 

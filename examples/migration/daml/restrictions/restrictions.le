@@ -21,9 +21,9 @@ the target language is: lps.
 the maximum time is 9.
 
 the actions are:
-    *a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_simple_iou.
+    *a party* creates *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_simple_iou.
     *a party* archives *a simple iou*; known as archive_simple_iou.
-    *a party* exercises transfer on the simple iou *a simple iou* with new owner *a value* creating *a second simple iou*; known as transfer.
+    *a party* exercises transfer on *a simple iou* with new owner *a value* creating *a second simple iou*; known as transfer.
 
 the fluents are:
     *a simple iou* is a simple iou with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as simple_iou.
@@ -54,21 +54,21 @@ the cash amount of a simple iou is an amount at a time if
     the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount the amount at the time.
 
 % SimpleIou: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+when a party creates a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
 then the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the amount.
 
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    a party creates a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    a party creates a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the amount <= 0.0.
 
 % ensure of SimpleIou not stated: `T.length cash.currency` is outside the subset
 % ensure of SimpleIou not stated: the condition `T.isUpper cash.currency` has no LE form here
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    a party creates a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the simple iou is active.
 
 % SimpleIou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -85,26 +85,26 @@ it must not be true that
     and it is not the case that the simple iou is active.
 
 % SimpleIou.Transfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
+when a party exercises transfer on a simple iou with new owner a value creating a second simple iou
     and the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
 then the second simple iou is a simple iou with issuer the issuer, owner the value, cash currency the cash currency and cash amount the cash amount
     and it is not the case that the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
+    a party exercises transfer on a simple iou with new owner a value creating a second simple iou
     and the party is different from the owner of the simple iou.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
+    a party exercises transfer on a simple iou with new owner a value creating a second simple iou
     and it is not the case that the simple iou is active.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
+    a party exercises transfer on a simple iou with new owner a value creating a second simple iou
     and the owner of the simple iou is a second party
     and the second party is equal to the value.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
+    a party exercises transfer on a simple iou with new owner a value creating a second simple iou
     and the cash amount of the simple iou <= 0.0.
 
 % RESIDUE simple_iou_choice_1 BEGIN: choice
@@ -157,14 +157,14 @@ it must not be true that
 scenario test_restrictions is:
     % the Daml Script test_restrictions
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    dora creates the simple iou c1 with issuer dora, owner alice, cash currency "USD" and cash amount -100.0 from 1 to 2.
+    dora creates c1 with issuer dora, owner alice, cash currency "USD" and cash amount -100.0 from 1 to 2.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    dora creates the simple iou c2 with issuer dora, owner alice, cash currency "USD" and cash amount 0.0 from 2 to 3.
+    dora creates c2 with issuer dora, owner alice, cash currency "USD" and cash amount 0.0 from 2 to 3.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    dora creates the simple iou c3 with issuer dora, owner alice, cash currency "Swiss Francs" and cash amount 100.0 from 3 to 4.
-    dora creates the simple iou iou with issuer dora, owner alice, cash currency "USD" and cash amount 100.0 from 4 to 5.
+    dora creates c3 with issuer dora, owner alice, cash currency "Swiss Francs" and cash amount 100.0 from 3 to 4.
+    dora creates iou with issuer dora, owner alice, cash currency "USD" and cash amount 100.0 from 4 to 5.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice exercises transfer on the simple iou iou with new owner alice creating c4 from 5 to 6.
-    alice exercises transfer on the simple iou iou with new owner bob creating iou2 from 6 to 7.
-    dora creates the simple iou iou3 with issuer dora, owner alice, cash currency "USD" and cash amount 100.0 from 7 to 8.
+    alice exercises transfer on iou with new owner alice creating c4 from 5 to 6.
+    alice exercises transfer on iou with new owner bob creating iou2 from 6 to 7.
+    dora creates iou3 with issuer dora, owner alice, cash currency "USD" and cash amount 100.0 from 7 to 8.
 

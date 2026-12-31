@@ -22,5 +22,5 @@ the knowledge base token_token_test_1 includes:
 % The twin's final state under LPS2 (`lps state`) is compared with it by test_daml.pl.
 scenario token_test_1 is:
     % the Daml Script token_test_1
-    alice creates the token c1 with owner alice from 1 to 2.
+    alice creates c1 with owner alice from 1 to 2.
 

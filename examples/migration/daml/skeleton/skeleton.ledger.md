@@ -37,6 +37,6 @@ A source element is **encoded** when a documented mapping rule translated it wit
 3 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
 
 - `the name of *an asset* is *a value*`
-- `*a party* creates the asset *an asset* with issuer *an issuer*, owner *an owner* and name *a name*`
-- `*a party* exercises give on the asset *an asset* with new owner *a value* creating *a second asset*`
+- `*a party* creates *an asset* with issuer *an issuer*, owner *an owner* and name *a name*`
+- `*a party* exercises give on *an asset* with new owner *a value* creating *a second asset*`
 

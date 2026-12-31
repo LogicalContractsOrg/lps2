@@ -27,8 +27,7 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 ## Wording to review
 
-2 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+1 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
 
-- `*a party* creates the token *a token* with owner *a value*`
-- `*a party* archives the token *a token*`
+- `*a party* creates *a token* with owner *a value*`
 

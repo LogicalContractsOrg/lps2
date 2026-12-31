@@ -40,9 +40,9 @@ A source element is **encoded** when a documented mapping rule translated it wit
 - `the final contract signatories of *a pending* is *a value*`
 - `the already signed of *a pending* is *a value*`
 - `*a party* creates *an agreement* with signatories party list *a value*`
-- `*a party* creates the pending *a pending* with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*`
+- `*a party* creates *a pending* with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*`
 - `*a party* archives the agreement *an agreement*`
 - `*a party* archives the pending *a pending*`
-- `*a party* exercises sign on the pending *a pending* with signer *a value* creating *a second pending*`
-- `*a party* exercises finalize on the pending *a pending* with signer *a value* creating *an agreement*`
+- `*a party* exercises sign on *a pending* with signer *a value* creating *a second pending*`
+- `*a party* exercises finalize on *a pending* with signer *a value* creating *an agreement*`
 

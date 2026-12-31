@@ -124,9 +124,9 @@ the target language is: lps.
 the maximum time is 5.
 
 the actions are:
-    *a party* creates the asset *an asset* with issuer *an issuer*, owner *an owner* and name *a name*; known as create_asset.
+    *a party* creates *an asset* with issuer *an issuer*, owner *an owner* and name *a name*; known as create_asset.
     *a party* archives *an asset*; known as archive_asset.
-    *a party* exercises give on the asset *an asset* with new owner *a value* creating *a second asset*; known as give.
+    *a party* exercises give on *an asset* with new owner *a value* creating *a second asset*; known as give.
 
 the fluents are:
     *an asset* is an asset with issuer *an issuer*, owner *an owner* and name *a name*; known as asset.
@@ -159,19 +159,19 @@ the name of an asset is a value at a time if
     the asset is an asset with issuer an issuer, owner an owner and name the value at the time.
 
 % Asset: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+when a party creates an asset with issuer an issuer, owner an owner and name a name
 then the asset is an asset with issuer the issuer, owner the owner and name the name.
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+    a party creates an asset with issuer an issuer, owner an owner and name a name
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+    a party creates an asset with issuer an issuer, owner an owner and name a name
     and the name is equal to "".
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner and name a name
+    a party creates an asset with issuer an issuer, owner an owner and name a name
     and the asset is active.
 
 % Asset: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -336,7 +336,7 @@ transfers the IOU iou to bob, which becomes iou2`. The `simple_iou` twin has one
 | `ensure` | One constraint for each conjunct, on every create of the template, inside choices too | A conjunct the twin cannot state is listed in the translation ledger |
 | `signatory` | On each create, one constraint for each signatory: the submitter, or the authorizers of the enclosing choice, must include it | A list of signatories gives a constraint on each member |
 | `observer` | Nothing | Approximated; see [Differences in meaning](#differences-in-meaning) |
-| `choice` (consuming), `preconsuming`, `postconsuming` | An action of the exerciser on a contract id, `*a party* exercises give on the asset *an asset* with new owner *a value* creating *a second asset*`, and a law that ends the contract | The three are read alike; see [Differences in meaning](#differences-in-meaning) |
+| `choice` (consuming), `preconsuming`, `postconsuming` | An action of the exerciser on a contract id, `*a party* exercises give on *an asset* with new owner *a value* creating *a second asset*`, and a law that ends the contract | The three are read alike; see [Differences in meaning](#differences-in-meaning) |
 | `nonconsuming choice` | The same action, without the law that ends the contract | |
 | `controller` | A constraint: the exerciser must be the controller | |
 | `create` in a choice | The same law starts the new contract | |

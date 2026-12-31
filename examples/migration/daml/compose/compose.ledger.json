@@ -355,6 +355,7 @@
     "*a party* exercises merge on *an asset* with other cid *a value* creating *a second asset*",
     "*a party* exercises propose transfer on *an asset* with new owner *a value* creating *a transfer proposal*",
     "*a party* exercises set observers on *an asset* with new observers party list *a value* creating *a second asset*",
+    "*a party* exercises accept on the transfer proposal *a transfer proposal* creating *an asset*",
     "*a party* exercises cancel on the transfer approval *a transfer approval*",
     "*a party* exercises reject on the transfer approval *a transfer approval*",
     "*a party* exercises transfer on *a transfer approval* with asset cid *a value* creating *an asset*",

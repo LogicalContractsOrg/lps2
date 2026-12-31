@@ -95,8 +95,8 @@
   "source_tests":0,
   "wording_to_review": [
     "the party of *a contact* is *a party*",
-    "*a party* creates the contact *a contact* with owner *an owner*, party *a party*, address *an address* and telephone *a telephone*",
-    "*a party* exercises update telephone on the contact *a contact* with new telephone *a value* creating *a second contact*",
-    "*a party* exercises update address on the contact *a contact* with new address *a value* creating *a second contact*"
+    "*a party* creates *a contact* with owner *an owner*, party *a party*, address *an address* and telephone *a telephone*",
+    "*a party* exercises update telephone on *a contact* with new telephone *a value* creating *a second contact*",
+    "*a party* exercises update address on *a contact* with new address *a value* creating *a second contact*"
   ]
 }

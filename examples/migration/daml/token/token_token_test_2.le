@@ -24,9 +24,9 @@ the knowledge base token_token_test_2 includes:
 scenario token_test_2 is:
     % the Daml Script token_test_2
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice creates the token c1 with owner bob from 1 to 2.
+    alice creates c1 with owner bob from 1 to 2.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    bob creates the token c2 with owner alice from 2 to 3.
-    alice creates the token c3 with owner alice from 3 to 4.
-    bob creates the token c4 with owner bob from 4 to 5.
+    bob creates c2 with owner alice from 2 to 3.
+    alice creates c3 with owner alice from 3 to 4.
+    bob creates c4 with owner bob from 4 to 5.
 

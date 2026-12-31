@@ -63,7 +63,7 @@ A source element is **encoded** when a documented mapping rule translated it wit
 
 ## Wording to review
 
-32 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+33 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
 
 - `the symbol of *an asset* is *a value*`
 - `the base asset cid of *a trade* is *a value*`
@@ -87,6 +87,7 @@ A source element is **encoded** when a documented mapping rule translated it wit
 - `*a party* exercises merge on *an asset* with other cid *a value* creating *a second asset*`
 - `*a party* exercises propose transfer on *an asset* with new owner *a value* creating *a transfer proposal*`
 - `*a party* exercises set observers on *an asset* with new observers party list *a value* creating *a second asset*`
+- `*a party* exercises accept on the transfer proposal *a transfer proposal* creating *an asset*`
 - `*a party* exercises cancel on the transfer approval *a transfer approval*`
 - `*a party* exercises reject on the transfer approval *a transfer approval*`
 - `*a party* exercises transfer on *a transfer approval* with asset cid *a value* creating *an asset*`

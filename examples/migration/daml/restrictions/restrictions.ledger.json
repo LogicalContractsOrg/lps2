@@ -190,7 +190,7 @@
   "pending_expectations":0,
   "source_tests":0,
   "wording_to_review": [
-    "*a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*",
-    "*a party* exercises transfer on the simple iou *a simple iou* with new owner *a value* creating *a second simple iou*"
+    "*a party* creates *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*",
+    "*a party* exercises transfer on *a simple iou* with new owner *a value* creating *a second simple iou*"
   ]
 }

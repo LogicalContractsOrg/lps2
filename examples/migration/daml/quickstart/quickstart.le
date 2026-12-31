@@ -24,19 +24,19 @@ the knowledge base quickstart includes these resources:
 the maximum time is 27.
 
 the actions are:
-    *a party* creates the iou *an iou* with issuer *an issuer*, owner *an owner*, currency *a currency*, amount *an amount* and observers party list *an observers party list*; known as create_iou.
+    *a party* creates *an iou* with issuer *an issuer*, owner *an owner*, currency *a currency*, amount *an amount* and observers party list *an observers party list*; known as create_iou.
     *a party* creates *an iou transfer* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou currency *an iou currency*, iou amount *an amount*, iou observers party list *an iou observers party list* and new owner *a new owner*; known as create_iou_transfer.
     *a party* creates *an iou trade* with buyer *a buyer*, seller *a seller*, base iou cid *a base iou cid*, base issuer *a base issuer*, base currency *a base currency*, base amount *an amount*, quote issuer *a quote issuer*, quote currency *a quote currency* and quote amount *a second amount*; known as create_iou_trade.
     *a party* archives the iou *an iou*; known as archive_iou.
     *a party* archives the iou transfer *an iou transfer*; known as archive_iou_transfer.
     *a party* archives the iou trade *an iou trade*; known as archive_iou_trade.
-    *a party* exercises split on the iou *an iou* with split amount *an amount* creating *a second iou* and *a third iou*; known as iou_split.
-    *a party* exercises merge on the iou *an iou* with other cid *a value* creating *a second iou*; known as iou_merge.
-    *a party* exercises transfer on the iou *an iou* with new owner *a value* creating *an iou transfer*; known as iou_transfer.
+    *a party* exercises split on *an iou* with split amount *an amount* creating *a second iou* and *a third iou*; known as iou_split.
+    *a party* exercises merge on *an iou* with other cid *a value* creating *a second iou*; known as iou_merge.
+    *a party* exercises transfer on *an iou* with new owner *a value* creating *an iou transfer*; known as iou_transfer.
     *a party* exercises add observer on *an iou* with new observer *a value* creating *a second iou*; known as iou_add_observer.
     *a party* exercises cancel on *an iou transfer* creating *an iou*; known as iou_transfer_cancel.
     *a party* exercises reject on *an iou transfer* creating *an iou*; known as iou_transfer_reject.
-    *a party* exercises accept on the iou transfer *an iou transfer* creating *an iou*; known as iou_transfer_accept.
+    *a party* exercises accept on *an iou transfer* creating *an iou*; known as iou_transfer_accept.
     *a party* exercises accept on *an iou trade* with quote iou cid *a value* creating *an iou* and *a second iou*; known as iou_trade_accept.
     *a party* exercises trade proposal reject on *an iou trade*; known as trade_proposal_reject.
 
@@ -125,23 +125,23 @@ the new owner of an iou transfer is a party at a time if
     the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner the party at the time.
 
 % Iou: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+when a party creates an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
 then the iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    a party creates an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    a party creates an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the party is different from the owner.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    a party creates an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the amount <= 0.0.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
+    a party creates an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the iou is active.
 
 % Iou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -162,45 +162,45 @@ it must not be true that
     and it is not the case that the iou is active.
 
 % Iou.Iou_Split (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises split on the iou an iou with split amount an amount creating a second iou and a third iou
+when a party exercises split on an iou with split amount an amount creating a second iou and a third iou
     and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount a second amount and observers party list an observers party list
 then the second iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list
     and it is not the case that the iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the second amount and observers party list the observers party list.
 
-when a party exercises split on the iou an iou with split amount an amount creating a second iou and a third iou
+when a party exercises split on an iou with split amount an amount creating a second iou and a third iou
     and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount a third amount and observers party list an observers party list
     and a second amount = third amount - amount
 then the third iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the second amount and observers party list the observers party list.
 
 it must not be true that
-    a party exercises split on the iou an iou with split amount an amount creating a second iou and a third iou
+    a party exercises split on an iou with split amount an amount creating a second iou and a third iou
     and the party is different from the owner of the iou.
 
 it must not be true that
-    a party exercises split on the iou an iou with split amount an amount creating a second iou and a third iou
+    a party exercises split on an iou with split amount an amount creating a second iou and a third iou
     and it is not the case that the iou is active.
 
 it must not be true that
-    a party exercises split on the iou an iou with split amount an amount creating a second iou and a third iou
+    a party exercises split on an iou with split amount an amount creating a second iou and a third iou
     and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount a second amount and observers party list an observers party list
     and the amount <= 0.0.
 
 it must not be true that
-    a party exercises split on the iou an iou with split amount an amount creating a second iou and a third iou
+    a party exercises split on an iou with split amount an amount creating a second iou and a third iou
     and the amount of the iou - amount <= 0.0.
 
 % Iou.Iou_Merge (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises merge on the iou an iou with other cid a value creating a second iou
+when a party exercises merge on an iou with other cid a value creating a second iou
     and the value is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
     and the iou is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a third amount and observers party list a third observers party list
     and the value is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
 then it is not the case that the value is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
 
-when a party exercises merge on the iou an iou with other cid a value creating a second iou
+when a party exercises merge on an iou with other cid a value creating a second iou
     and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
 then it is not the case that the iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
 
-when a party exercises merge on the iou an iou with other cid a value creating a second iou
+when a party exercises merge on an iou with other cid a value creating a second iou
     and the value is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
     and the value is an iou with issuer a third issuer, owner a third owner, currency a third currency, amount a third amount and observers party list a third observers party list
     and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount a fourth amount and observers party list an observers party list
@@ -208,56 +208,56 @@ when a party exercises merge on the iou an iou with other cid a value creating a
 then the second iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and the party is different from the owner of the iou.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and it is not the case that the iou is active.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and it is not the case that the value is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list at a time
     and the iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and the issuer of the iou is a third party
     and the third party is different from the issuer of the value.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and the owner of the iou is a third party
     and the third party is different from the owner of the value.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and the currency of the iou is a third value
     and the third value is different from the currency of the value.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and the value is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the amount of the iou + the amount of the value <= 0.0.
 
 it must not be true that
-    a party exercises merge on the iou an iou with other cid a value creating a second iou
+    a party exercises merge on an iou with other cid a value creating a second iou
     and the value is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
     and the iou is an iou with issuer a second issuer, owner a second owner, currency a second currency, amount a second amount and observers party list a second observers party list
     and the value is equal to the iou.
 
 % Iou.Iou_Transfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises transfer on the iou an iou with new owner a value creating an iou transfer
+when a party exercises transfer on an iou with new owner a value creating an iou transfer
     and the iou is an iou with issuer an issuer, owner an owner, currency a currency, amount an amount and observers party list an observers party list
 then the iou transfer is an iou transfer with iou issuer the issuer, iou owner the owner, iou currency the currency, iou amount the amount, iou observers party list the observers party list and new owner the value
     and it is not the case that the iou is an iou with issuer the issuer, owner the owner, currency the currency, amount the amount and observers party list the observers party list.
 
 it must not be true that
-    a party exercises transfer on the iou an iou with new owner a value creating an iou transfer
+    a party exercises transfer on an iou with new owner a value creating an iou transfer
     and the party is different from the owner of the iou.
 
 it must not be true that
-    a party exercises transfer on the iou an iou with new owner a value creating an iou transfer
+    a party exercises transfer on an iou with new owner a value creating an iou transfer
     and it is not the case that the iou is active.
 
 % Iou.Iou_AddObserver (consuming): the controller (owner) must submit it, and the contract must be active
@@ -359,21 +359,21 @@ it must not be true that
     and the iou amount of the iou transfer <= 0.0.
 
 % IouTransfer.IouTransfer_Accept (consuming): the controller (newOwner) must submit it, and the contract must be active
-when a party exercises accept on the iou transfer an iou transfer creating an iou
+when a party exercises accept on an iou transfer creating an iou
     and the iou transfer is an iou transfer with iou issuer an iou issuer, iou owner an iou owner, iou currency an iou currency, iou amount an iou amount, iou observers party list an iou observers party list and new owner an owner
 then the iou is an iou with issuer the iou issuer, owner the owner, currency the iou currency, amount the iou amount and observers party list []
     and it is not the case that the iou transfer is an iou transfer with iou issuer the iou issuer, iou owner the iou owner, iou currency the iou currency, iou amount the iou amount, iou observers party list the iou observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises accept on the iou transfer an iou transfer creating an iou
+    a party exercises accept on an iou transfer creating an iou
     and the party is different from the new owner of the iou transfer.
 
 it must not be true that
-    a party exercises accept on the iou transfer an iou transfer creating an iou
+    a party exercises accept on an iou transfer creating an iou
     and it is not the case that the iou transfer is active.
 
 it must not be true that
-    a party exercises accept on the iou transfer an iou transfer creating an iou
+    a party exercises accept on an iou transfer creating an iou
     and the iou amount of the iou transfer <= 0.0.
 
 % IouTrade: a party creates one; its signatories must be the one who submits (Daml's authorization)
@@ -548,39 +548,39 @@ it must not be true that
 % The twin's final state under LPS2 (`lps state`) is compared with it by test_daml.pl.
 scenario iou_test is:
     % the Daml Script iou_test
-    acme bank creates the iou iou_transfer_alice_cid_iou with issuer acme bank, owner acme bank, currency "USD", amount 100.0 and observers party list [] from 1 to 2.
-    acme bank exercises transfer on the iou iou_transfer_alice_cid_iou with new owner alice creating iou_transfer_alice_cid from 2 to 3.
-    acme bank creates the iou iou_transfer_bob_cid_iou with issuer acme bank, owner acme bank, currency "USD", amount 30.0 and observers party list [] from 3 to 4.
-    acme bank exercises transfer on the iou iou_transfer_bob_cid_iou with new owner bob creating iou_transfer_bob_cid from 4 to 5.
-    alice exercises accept on the iou transfer iou_transfer_alice_cid creating iou_alice_cid from 5 to 6.
-    bob exercises accept on the iou transfer iou_transfer_bob_cid creating iou_bob_cid from 6 to 7.
-    alice exercises split on the iou iou_alice_cid with split amount 40.0 creating split_1 and split_2 from 7 to 8.
-    alice exercises transfer on the iou split_1 with new owner bob creating iou_transfer_cid from 8 to 9.
-    bob exercises accept on the iou transfer iou_transfer_cid creating iou_other_cid from 9 to 10.
-    bob exercises merge on the iou iou_bob_cid with other cid iou_other_cid creating iou_total_cid from 10 to 11.
-    acme bank creates the iou iou_bank_cid with issuer acme bank, owner acme bank, currency "USD", amount 100.0 and observers party list [] from 11 to 12.
+    acme bank creates iou_transfer_alice_cid_iou with issuer acme bank, owner acme bank, currency "USD", amount 100.0 and observers party list [] from 1 to 2.
+    acme bank exercises transfer on iou_transfer_alice_cid_iou with new owner alice creating iou_transfer_alice_cid from 2 to 3.
+    acme bank creates iou_transfer_bob_cid_iou with issuer acme bank, owner acme bank, currency "USD", amount 30.0 and observers party list [] from 3 to 4.
+    acme bank exercises transfer on iou_transfer_bob_cid_iou with new owner bob creating iou_transfer_bob_cid from 4 to 5.
+    alice exercises accept on iou_transfer_alice_cid creating iou_alice_cid from 5 to 6.
+    bob exercises accept on iou_transfer_bob_cid creating iou_bob_cid from 6 to 7.
+    alice exercises split on iou_alice_cid with split amount 40.0 creating split_1 and split_2 from 7 to 8.
+    alice exercises transfer on split_1 with new owner bob creating iou_transfer_cid from 8 to 9.
+    bob exercises accept on iou_transfer_cid creating iou_other_cid from 9 to 10.
+    bob exercises merge on iou_bob_cid with other cid iou_other_cid creating iou_total_cid from 10 to 11.
+    acme bank creates iou_bank_cid with issuer acme bank, owner acme bank, currency "USD", amount 100.0 and observers party list [] from 11 to 12.
     acme bank archives the iou iou_bank_cid from 12 to 13.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice creates the iou c1 with issuer acme bank, owner alice, currency "USD", amount 50.0 and observers party list [] from 13 to 14.
+    alice creates c1 with issuer acme bank, owner alice, currency "USD", amount 50.0 and observers party list [] from 13 to 14.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    acme bank creates the iou c2 with issuer acme bank, owner alice, currency "USD", amount -20.0 and observers party list [] from 14 to 15.
+    acme bank creates c2 with issuer acme bank, owner alice, currency "USD", amount -20.0 and observers party list [] from 14 to 15.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    acme bank creates the iou c3 with issuer acme bank, owner alice, currency "USD", amount -20.0 and observers party list [] from 15 to 16.
+    acme bank creates c3 with issuer acme bank, owner alice, currency "USD", amount -20.0 and observers party list [] from 15 to 16.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice exercises split on the iou split_2 with split amount 80.0 creating c4 and c5 from 16 to 17.
+    alice exercises split on split_2 with split amount 80.0 creating c4 and c5 from 16 to 17.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice exercises transfer on the iou split_1 with new owner charlie creating c6 from 17 to 18.
+    alice exercises transfer on split_1 with new owner charlie creating c6 from 17 to 18.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    acme bank exercises transfer on the iou iou_other_cid with new owner charlie creating c7 from 18 to 19.
+    acme bank exercises transfer on iou_other_cid with new owner charlie creating c7 from 18 to 19.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    acme bank exercises transfer on the iou split_2 with new owner charlie creating c8 from 19 to 20.
+    acme bank exercises transfer on split_2 with new owner charlie creating c8 from 19 to 20.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
     acme bank archives the iou split_1 from 20 to 21.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
     acme bank archives the iou split_2 from 21 to 22.
-    acme bank creates the iou iou_transfer_eurcid_iou with issuer acme bank, owner acme bank, currency "EUR", amount 60.0 and observers party list [] from 22 to 23.
-    acme bank exercises transfer on the iou iou_transfer_eurcid_iou with new owner alice creating iou_transfer_eurcid from 23 to 24.
-    alice exercises accept on the iou transfer iou_transfer_eurcid creating iou_eurcid from 24 to 25.
+    acme bank creates iou_transfer_eurcid_iou with issuer acme bank, owner acme bank, currency "EUR", amount 60.0 and observers party list [] from 22 to 23.
+    acme bank exercises transfer on iou_transfer_eurcid_iou with new owner alice creating iou_transfer_eurcid from 23 to 24.
+    alice exercises accept on iou_transfer_eurcid creating iou_eurcid from 24 to 25.
     % Daml refuses the next command (submitMustFail): the twin's integrity constraints refuse it
-    alice exercises merge on the iou split_2 with other cid iou_eurcid creating c9 from 25 to 26.
+    alice exercises merge on split_2 with other cid iou_eurcid creating c9 from 25 to 26.
 

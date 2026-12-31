@@ -37,7 +37,7 @@ the actions are:
     *a party* exercises merge on *an asset* with other cid *a value* creating *a second asset*; known as merge.
     *a party* exercises propose transfer on *an asset* with new owner *a value* creating *a transfer proposal*; known as propose_transfer.
     *a party* exercises set observers on *an asset* with new observers party list *a value* creating *a second asset*; known as set_observers.
-    *a party* exercises accept on *a transfer proposal* creating *an asset*; known as transfer_proposal_accept.
+    *a party* exercises accept on the transfer proposal *a transfer proposal* creating *an asset*; known as transfer_proposal_accept.
     *a party* exercises cancel on *a transfer proposal* creating *an asset*; known as transfer_proposal_cancel.
     *a party* exercises reject on *a transfer proposal* creating *an asset*; known as transfer_proposal_reject.
     *a party* exercises cancel on the transfer approval *a transfer approval*; known as transfer_approval_cancel.
@@ -392,25 +392,25 @@ it must not be true that
     and it is not the case that the transfer proposal is active.
 
 % TransferProposal.TransferProposal_Accept (consuming): the controller (asset.issuer, newOwner) must submit it, and the contract must be active
-when a party exercises accept on a transfer proposal creating an asset
+when a party exercises accept on the transfer proposal a transfer proposal creating an asset
     and the transfer proposal is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
 then the asset is an asset with issuer the asset issuer, owner the owner, symbol the asset symbol, quantity the asset quantity and observers party list the asset observers party list
     and it is not the case that the transfer proposal is a transfer proposal with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises accept on a transfer proposal creating an asset
+    a party exercises accept on the transfer proposal a transfer proposal creating an asset
     and the party is different from the asset issuer of the transfer proposal.
 
 it must not be true that
-    a party exercises accept on a transfer proposal creating an asset
+    a party exercises accept on the transfer proposal a transfer proposal creating an asset
     and the party is different from the new owner of the transfer proposal.
 
 it must not be true that
-    a party exercises accept on a transfer proposal creating an asset
+    a party exercises accept on the transfer proposal a transfer proposal creating an asset
     and it is not the case that the transfer proposal is active.
 
 it must not be true that
-    a party exercises accept on a transfer proposal creating an asset
+    a party exercises accept on the transfer proposal a transfer proposal creating an asset
     and the asset quantity of the transfer proposal <= 0.0.
 
 % TransferProposal.TransferProposal_Cancel (consuming): the controller (asset.owner) must submit it, and the contract must be active

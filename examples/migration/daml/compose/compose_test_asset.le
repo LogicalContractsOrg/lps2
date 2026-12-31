@@ -28,7 +28,7 @@ scenario test_asset is:
     usd_bank creates the asset holder invite ahib with issuer usd_bank and owner bob from 2 to 3.
     alice exercises accept on the asset holder invite ahia creating aha from 3 to 4.
     bob exercises accept on the asset holder invite ahib creating ahb from 4 to 5.
-    usd_bank exercises issue asset on the asset holder aha with symbol "USD" and quantity 100.0 creating asset_cid from 5 to 6.
-    alice exercises propose transfer on the asset asset_cid with new owner bob creating tp from 6 to 7.
-    bob exercises accept transfer on the asset holder ahb with transfer proposal cid tp creating asset_cid from 7 to 8.
+    usd_bank exercises issue asset on aha with symbol "USD" and quantity 100.0 creating asset_cid from 5 to 6.
+    alice exercises propose transfer on asset_cid with new owner bob creating tp from 6 to 7.
+    bob exercises accept transfer on ahb with transfer proposal cid tp creating asset_cid from 7 to 8.
 

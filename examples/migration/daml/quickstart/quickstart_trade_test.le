@@ -23,13 +23,13 @@ the knowledge base quickstart_trade_test includes:
 % The twin's final state under LPS2 (`lps state`) is compared with it by test_daml.pl.
 scenario trade_test is:
     % the Daml Script trade_test
-    eur_bank creates the iou iou_transfer_alice_cid_iou with issuer eur_bank, owner eur_bank, currency "EUR", amount 100.0 and observers party list [] from 1 to 2.
-    eur_bank exercises transfer on the iou iou_transfer_alice_cid_iou with new owner alice creating iou_transfer_alice_cid from 2 to 3.
-    usd_bank creates the iou iou_transfer_bob_cid_iou with issuer usd_bank, owner usd_bank, currency "USD", amount 110.0 and observers party list [] from 3 to 4.
-    usd_bank exercises transfer on the iou iou_transfer_bob_cid_iou with new owner bob creating iou_transfer_bob_cid from 4 to 5.
-    alice exercises accept on the iou transfer iou_transfer_alice_cid creating iou_alice_cid from 5 to 6.
-    bob exercises accept on the iou transfer iou_transfer_bob_cid creating iou_bob_cid from 6 to 7.
-    alice exercises add observer on the iou iou_alice_cid with new observer bob creating iou_alice_cid from 7 to 8.
-    alice creates the iou trade trade_prop_cid with buyer alice, seller bob, base iou cid iou_alice_cid, base issuer eur_bank, base currency "EUR", base amount 100.0, quote issuer usd_bank, quote currency "USD" and quote amount 110.0 from 8 to 9.
-    bob exercises accept on the iou trade trade_prop_cid with quote iou cid iou_bob_cid creating new_ious_1 and new_ious_2 from 9 to 10.
+    eur_bank creates iou_transfer_alice_cid_iou with issuer eur_bank, owner eur_bank, currency "EUR", amount 100.0 and observers party list [] from 1 to 2.
+    eur_bank exercises transfer on iou_transfer_alice_cid_iou with new owner alice creating iou_transfer_alice_cid from 2 to 3.
+    usd_bank creates iou_transfer_bob_cid_iou with issuer usd_bank, owner usd_bank, currency "USD", amount 110.0 and observers party list [] from 3 to 4.
+    usd_bank exercises transfer on iou_transfer_bob_cid_iou with new owner bob creating iou_transfer_bob_cid from 4 to 5.
+    alice exercises accept on iou_transfer_alice_cid creating iou_alice_cid from 5 to 6.
+    bob exercises accept on iou_transfer_bob_cid creating iou_bob_cid from 6 to 7.
+    alice exercises add observer on iou_alice_cid with new observer bob creating iou_alice_cid from 7 to 8.
+    alice creates trade_prop_cid with buyer alice, seller bob, base iou cid iou_alice_cid, base issuer eur_bank, base currency "EUR", base amount 100.0, quote issuer usd_bank, quote currency "USD" and quote amount 110.0 from 8 to 9.
+    bob exercises accept on trade_prop_cid with quote iou cid iou_bob_cid creating new_ious_1 and new_ious_2 from 9 to 10.
 

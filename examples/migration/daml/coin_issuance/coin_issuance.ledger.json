@@ -330,7 +330,7 @@
     "the coin agreement owner of *a coin issue proposal* is *a party*",
     "the coin owner of *a locked coin* is *a party*",
     "the coin issuer of *a locked coin* is *a party*",
-    "*a party* creates the coin master *a coin master* with issuer *a value*",
+    "*a party* creates *a coin master* with issuer *a value*",
     "*a party* creates *a coin issue proposal* with coin agreement issuer *a coin agreement issuer* and coin agreement owner *a coin agreement owner*",
     "*a party* creates *a coin issue agreement* with issuer *an issuer* and owner *an owner*",
     "*a party* creates *a coin* with owner *an owner*, issuer *an issuer*, amount *an amount* and delegates party list *a delegates party list*",
@@ -342,14 +342,14 @@
     "*a party* archives the coin *a coin*",
     "*a party* archives the locked coin *a locked coin*",
     "*a party* archives the transfer proposal *a transfer proposal*",
-    "*a party* exercises invite on the coin master *a coin master* with owner *a value* creating *a coin issue proposal*",
-    "*a party* exercises accept coin proposal on the coin issue proposal *a coin issue proposal* creating *a coin issue agreement*",
-    "*a party* exercises issue on the coin issue agreement *a coin issue agreement* with amount *an amount* creating *a coin*",
-    "*a party* exercises transfer on the coin *a coin* with new owner *a value* creating *a transfer proposal*",
+    "*a party* exercises invite on *a coin master* with owner *a value* creating *a coin issue proposal*",
+    "*a party* exercises accept coin proposal on *a coin issue proposal* creating *a coin issue agreement*",
+    "*a party* exercises issue on *a coin issue agreement* with amount *an amount* creating *a coin*",
+    "*a party* exercises transfer on *a coin* with new owner *a value* creating *a transfer proposal*",
     "*a party* exercises lock on *a coin* with maturity *a maturity* and locker *a locker* creating *a locked coin*",
     "*a party* exercises disclose on *a coin* with p *a value* creating *a second coin*",
     "*a party* exercises withdraw proposal on *a transfer proposal* creating *a coin*",
-    "*a party* exercises accept transfer on the transfer proposal *a transfer proposal* creating *a coin*",
+    "*a party* exercises accept transfer on *a transfer proposal* creating *a coin*",
     "*a party* exercises reject transfer on *a transfer proposal*"
   ]
 }

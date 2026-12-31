@@ -22,7 +22,7 @@ the maximum time is 4.
 
 the actions are:
     *a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_simple_iou.
-    *a party* creates *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_iou.
+    *a party* creates the iou *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_iou.
     *a party* creates *an iou proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency* and iou cash amount *an amount*; known as create_iou_proposal.
     *a party* creates *an iou transfer proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency*, iou cash amount *an amount* and new owner *a new owner*; known as create_iou_transfer_proposal.
     *a party* creates *an iou sender* with sender *a sender* and receiver *a receiver*; known as create_iou_sender.
@@ -173,19 +173,19 @@ it must not be true that
     and it is not the case that the simple iou is active.
 
 % Iou: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+when a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
 then the iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the amount.
 
 it must not be true that
-    a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the owner.
 
 it must not be true that
-    a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the iou is active.
 
 % Iou: archiving one (Daml's Archive choice) is for its signatories, and it must be active

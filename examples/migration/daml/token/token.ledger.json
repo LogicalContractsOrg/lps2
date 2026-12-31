@@ -37,8 +37,5 @@
   "pending": [],
   "pending_expectations":0,
   "source_tests":0,
-  "wording_to_review": [
-    "*a party* creates the token *a token* with owner *a value*",
-    "*a party* archives the token *a token*"
-  ]
+  "wording_to_review": ["*a party* creates *a token* with owner *a value*" ]
 }
