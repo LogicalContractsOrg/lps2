@@ -175,8 +175,7 @@ one_cycle(Ri, Gi, NRi, NextGi, Status) :-
 	st_leave_step0,
 
 	% 5, 6 — fire antecedents
-	dc_process(Ri, [], NRi, [], NewGi_),
-	split_goals_and_events(NewGi_, NewGi, CompositeEvents),
+	fire_rules(Ri, NRi, NewGi, CompositeEvents),
 	append(Gi, NewGi, NGi),          % SP5 — new goals go at the end
 
 	st_clear_happens,
@@ -235,6 +234,24 @@ next_time :-
 %	failure-driven loop would undo every addition it just made.
 add_events([]).
 add_events([E|Es]) :- st_add_happens(E), add_events(Es).
+
+%!	fire_rules(+Ri, -NRi, -NewGoals, -CompositeEvents) is det.
+%
+%	SP1, SP4 — dc_process/5 accumulates, so both of its lists come back
+%	reversed. LPS1 left them so: its rules changed places in every cycle, and
+%	of two rules that could act now the one written last went first. Here the
+%	rules keep the order in which the program has them, and the goals of one
+%	cycle stand in the order in which their rules fired: the rule written
+%	first is tried first. The option order(lps1) keeps LPS1's order.
+fire_rules(Ri, NRi, NewGi, CompositeEvents) :-
+	st_option(order(lps1)), !,
+	dc_process(Ri, [], NRi, [], NewGi0),
+	split_goals_and_events(NewGi0, NewGi, CompositeEvents).
+fire_rules(Ri, NRi, NewGi, CompositeEvents) :-
+	dc_process(Ri, [], NRi0, [], NewGi0),
+	reverse(NRi0, NRi),
+	split_goals_and_events(NewGi0, NewGi1, CompositeEvents),
+	reverse(NewGi1, NewGi).
 
 %!	end_time(+Program, -T) is semidet.
 end_time(P, T) :- prog_setting(P, maxTime, T), !.

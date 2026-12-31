@@ -8,6 +8,10 @@ companion `.lps` file for what the English does not say, such as drawings.
 
 ## Start here
 - [The wolf, the goat and the cabbage](goat.le): the puzzle, in English.
+- [Eating and sleeping](eating_and_sleeping.le): two rules that cannot both act
+  at once, and what decides which goes first.
+- [The Underground](underground2.le): the notice about emergencies, with the
+  passenger's goal and the two ways in which the driver stops the train.
 - [Bad light](badlight.le): two people who disagree about the lights, drawn
   in 2D from [its companion](badlight.lps).
 - [A loan agreement](loan_agreement.le): real dates, and a legal text behind

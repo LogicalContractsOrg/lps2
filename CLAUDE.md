@@ -101,6 +101,7 @@ a whole milestone before they were removed.
 ./myswipl.sh -q -g "consult('tools/lint_core.pl')"     -g "lint_core:main" -t halt
 ./myswipl.sh -q -g "consult('tools/m2_roundtrip.pl')"  -g "m2:main"        -t halt
 ./myswipl.sh -q -g "consult('tools/examples_test.pl')" -g "ex:main"        -t halt
+LPS_LE2_LIB=/path/to/LogicalEnglish2 ./myswipl.sh -q -g "consult('tools/order_test.pl')" -g "ordt:main" -t halt  # which goal goes first: the file's order, and order(lps1) (selection-spec.md SP1, SP4, SP6)
 ./myswipl.sh -q -g "consult('tools/explain_test.pl')"  -g "xt:main"        -t halt
 LPS_LE2_LIB=/path/to/LogicalEnglish2 ./myswipl.sh -q -g "consult('tools/finance_examples_test.pl')" -g "fin:main" -t halt  # the reset values and breaches of examples/finance/
 ./myswipl.sh -q -g "consult('tools/m8a_test.pl')"      -g "m8a:main"       -t halt
@@ -187,6 +188,9 @@ with ARGS a list of atoms, e.g. `['--engine','lps2','--only','goat','--variants'
 `--engine legacy|lps2|cross` picks what runs. `cross` runs *both* and compares their
 traces with each other rather than with the golden — the only meaningful comparison when
 a golden predates LPS1's own behaviour, which six of the extended entries do.
+
+The `lps2` engine always runs with `order(lps1)` here: LPS2's own default follows the
+order of the file (`selection-spec.md` §2), and 11 of the 99 recorded runs come out differently in it.
 
 Other flags: `--only Substring`, `--variants a,b,c`, `--limit N`, `--jobs N` (keep at 1:
 concurrency perturbs the legacy engine's per-phase time limits), `--time-limit Seconds`,

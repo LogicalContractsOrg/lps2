@@ -60,6 +60,22 @@ can backtrack all the way into event injection at the start. That is observable 
 
 ---
 
+> **Since 31 December 2026 LPS2 keeps the order of the file.** By default
+> (`order(written)`) it departs from LPS1 at three of the points below. The rules keep
+> their order from cycle to cycle (SP1); the goals of one cycle stand in the order in
+> which their rules fired (SP4); and a suspended goal keeps its place, where the
+> alternatives that a disjunction leaves for the future also stay with their goal (SP6).
+> So of the goals that could act now, the one that has waited longest is tried first,
+> and then the one whose rule is written first. `order(lps1)`, a run option, a
+> compilation option or the directive `:- lps_engine(reactive, [order(lps1)])`,
+> reproduces LPS1. The conformance harness always asks for it, and so do the CLI and
+> the IDE for a program of the LPS1 corpus: with the written order 11 of the 99
+> recorded runs that LPS2 reproduces come out differently, and two versions of the goat
+> fail. (The perturbations of the conformance report did not show this: they change the
+> order of the clauses and of the facts, not the order in which goals are tried.)
+> `tools/order_test.pl` holds both orders. The names `legacy_trace` and `canonical`
+> below stand for `order(lps1)` and `order(written)`.
+
 ## 2. Selection points
 
 ### SP1 — Reactive-rule list order is *reversed every cycle*
@@ -275,9 +291,11 @@ So of 102 tests, exactly **one** is a corpus defect and **two** are hostages to 
 
 1. `legacy_trace` mode must implement SP1–SP14. None of them is expensive; the cost is that
    they must be *decided deliberately*, which is what this document is for.
-2. `canonical` mode may fix SP1 (rule-order alternation) and SP4 (reverse goal
-   accumulation), which are pure accidents of accumulator-style coding. Everything else is
-   load-bearing.
+2. `canonical` mode fixes SP1 (rule-order alternation) and SP4 (reverse goal
+   accumulation), which are pure accidents of accumulator-style coding, and the part of
+   SP6 that sends a suspended goal to the back: without it the queue turns round in every
+   cycle and fixing the other two changes nothing that a reader can predict. Everything
+   else is load-bearing.
 3. SP15 must not be reproduced at all. Determinism is a Part I objective (§I.2.3); a
    wall-clock cutoff inside the cycle contradicts it.
 4. The plan's §I.5.3 should be amended per SP14.

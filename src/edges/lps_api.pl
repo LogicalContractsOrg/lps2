@@ -497,7 +497,17 @@ example_source(Name, FileName, Text) :-
 	example_path(Name, Path),
 	exists_file(Path),
 	file_base_name(Path, Base), atom_string(Base, FileName),
-	read_file_to_string(Path, Text, [encoding(utf8)]).
+	read_file_to_string(Path, Text0, [encoding(utf8)]),
+	in_lps1_order(Path, Text0, Text).
+
+%	A program of the LPS1 corpus was written for the order in which LPS1
+%	tried its goals, and some (the goat) succeed in no other. It opens with a
+%	last line that says so, because the editor sends back only the text.
+in_lps1_order(Path, Text0, Text) :-
+	sub_atom(Path, _, _, _, '/legacy_lps1/examples/'),
+	\+ sub_string(Text0, _, _, _, "lps_engine("), !,
+	string_concat(Text0, "\n\n% Added by LPS2: try the goals in the order of LPS1, for which this program was written.\n:- lps_engine(reactive, [order(lps1)]).\n", Text).
+in_lps1_order(_, Text, Text).
 
 %!	example_originals(+Name, -Origin, -Text) is semidet.
 %

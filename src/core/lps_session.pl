@@ -174,9 +174,21 @@ initial_goals(Program, Goals) :-
 %	ever runs reactive programs should not have to carry a search engine.
 planner_available :- current_predicate(lps_planner:plan_for/4).
 
-install(Program, Options) :-
+install(Program, Options0) :-
 	st_set_program(Program),
+	(   \+ memberchk(order(_), Options0),
+	    engine_options(Program, Declared), memberchk(order(O), Declared)
+	->  Options = [order(O)|Options0]
+	;   Options = Options0
+	),
 	st_set_options(Options).
+
+%	order(written), the default: among goals that could act now, the one that
+%	has waited longest is tried first, and of the goals of one cycle the one
+%	whose rule is written first. order(lps1): the order of the 2021 engine,
+%	for the programs written for it (docs/dev/semantics/selection-spec.md
+%	SP1, SP4, SP6). It comes with the run, with the compilation, or from the
+%	program itself: `:- lps_engine(reactive, [order(lps1)]).`
 
 %	Snapshot the store and hand back this step's trace records, newest
 %	first, ready to be prepended to the session's accumulator.
@@ -292,6 +304,7 @@ planner_option(horizon(_)).
 planner_option(nodes(_)).
 planner_option(max_concurrency(_)).
 planner_option(on_plan_failure(_)).
+planner_option(order(_)).
 
 on_plan_failure(Opts, Policy) :-
 	(   memberchk(on_plan_failure(P), Opts) -> Policy = P ; Policy = replan ).

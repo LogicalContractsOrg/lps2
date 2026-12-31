@@ -14,6 +14,8 @@ translation itself, reading the original; no converter program was used.
 | `badlight.lps`, `delivery_delay.lps`, `life.lps`, `loan_agreement.lps`, `rock_paper_scissors_ethereum.lps` | AI agent (Claude, in Claude Code), 2026-07-25 | Companion files: the parts of each program that the English leaves out, such as drawings and calendar settings, mostly taken from the LPS1 original. |
 | `token.le`, `fee_token.le` | AI agent (Claude, in Claude Code), 2026-09-14 | Written new, to try the shorter Logical English for LPS (named constants, default values, one base extending another). |
 | `functions.le` | Not recorded | Written new on 2026-09-18 to show `the functions are:`. The commit that added it does not say whether a person or the AI agent wrote it; the same feature was built by the AI agent that day. |
+| `underground2.le` | Robert Kowalski | His program for the tutorial on Logical English at JURIX 2026 (slides 26 to 28), added on 2026-11-18. |
+| `eating_and_sleeping.le` | Robert Kowalski; AI agent (Claude, in Claude Code), 2026-12-31 | His program for the same tutorial (slides 10 and 11), copied from the pictures on the slides. The agent wrote the comment and the constraint that is commented out, and wrote the first constraint with `it is not the case that`, as he had suggested. |
 | `README.md` | AI agent (Claude, in Claude Code), 2026-09-16 | |
 
 ## The record

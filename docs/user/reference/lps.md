@@ -633,21 +633,24 @@ When several goals need the same cycle, for example when a precondition permits
 only one of two actions, the order in which the engine works on the goals
 decides:
 
-- The goals from earlier cycles come **before** the goals made in this cycle.
-- Among the goals made in the same cycle, and among the goals from earlier
-  cycles, the order is an internal detail inherited from LPS1, the earlier
-  implementation. The engine does not keep the older goals in order of age, so
-  a goal that has waited longer is not always tried first. The order is fixed
-  for a given program, but it does not follow the order of the rules in the file
-  or of the facts in the state, and it can change from one cycle to the next.
-  `docs/dev/semantics/selection-spec.md` (SP1, SP4 to SP6) describes it for
-  developers.
+- The goals from earlier cycles come **before** the goals made in this cycle, and
+  the goal that has waited longest is first.
+- Among the goals made in the same cycle, the goal of the rule written first is
+  first. Several goals of one rule follow the order in which the engine finds the
+  facts that make the rule's conditions true.
 
-Do not write a program whose meaning depends on that internal order. If one
+A reader of the program may not notice that the order of the rules decides. If one
 goal must go before another, say so in the program: the precondition
 `false serve(P), waiting_since(P, T1), waiting_since(_, T2), T2 < T1` makes the
-customer who has waited longest go first, whatever the engine's order. The
-tutorial runs a program with and without that precondition.
+customer who has waited longest go first, in whatever order the facts are written.
+The tutorial has an example.
+
+LPS1 used another order: the last of the new goals first, and the older goals in an
+order that changed from one cycle to the next. The directive
+`:- lps_engine(reactive, [order(lps1)]).` asks for it. LPS2 uses it for the programs
+of the LPS1 corpus, because some of them succeed in no other order.
+`docs/dev/semantics/selection-spec.md` (SP1, SP4 to SP6) describes both for
+developers.
 
 ### Goals are kept, and are not repeated
 
@@ -722,7 +725,7 @@ success (success)
 | cycle | the state | the rule fires for | the goals, in the order tried | selected | why |
 |---|---|---|---|---|---|
 | 1 | Ann and Bob wait; the café is closed | Ann, Bob | Ann, Bob | nothing | `false serve(_), not open` prevents both actions; their times are open, so both goals are postponed. `opens` is observed for the step from 1 to 2 |
-| 2 | Ann and Bob wait; the café is open | Ann, Bob (the same goals again) | Ann, Bob | `serve(ann)` | the café is open. The engine's internal order reaches Ann's goal first, and it selects `serve(ann)`; `false serve(P1), serve(P2), P1 \= P2` then prevents `serve(bob)`, which is postponed. `arrives(carl)` is observed for the same step |
+| 2 | Ann and Bob wait; the café is open | Ann, Bob (the same goals again) | Ann, Bob | `serve(ann)` | the café is open. Ann's goal is first, because her fact is first in `initially`, and the engine selects `serve(ann)`; `false serve(P1), serve(P2), P1 \= P2` then prevents `serve(bob)`, which is postponed. `arrives(carl)` is observed for the same step |
 | 3 | Bob and Carl wait | Bob, Carl | Bob, then Carl | `serve(bob)` | Bob's goal is older than Carl's, so the engine tries it first, and Carl's service is prevented |
 | 4 | Carl waits | Carl | Carl | `serve(carl)` | no other goal needs the cycle |
 | 5, 6 | nobody waits | — | — | nothing | `maxTime(6)` ends the run |

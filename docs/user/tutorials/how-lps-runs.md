@@ -1,6 +1,6 @@
 # How a program runs
 
-*Kind: tutorial · Audience: programmers who have started Learning LPS · Status: current (checked 2026-12-08)*
+*Kind: tutorial · Audience: programmers who have started Learning LPS · Status: current (checked 2026-12-31)*
 
 This tutorial is about the order in which LPS (Logic Production System) does
 things. A program says *what* must happen; the engine, the part of LPS2 that runs a
@@ -226,57 +226,74 @@ goal is not complete, the run fails.
 
 ## 5. Who goes first
 
-Goals from earlier cycles go before goals that the engine made in the current cycle,
-which is why Bob went before Carl in cycle 3. Apart from this one rule, the engine
-uses an internal order that it inherited from LPS1, the earlier implementation of
-LPS. That order decided between Ann and Bob in cycle 2. Among goals from several
-earlier cycles, it is not the order of age either, and it follows neither the order
-of the rules in the file nor the order of the facts in `initially`.
+When several goals could act in the same cycle, and a precondition lets only some of
+them do so, the engine tries the goals in this order:
 
-The next program has three customers, and gives the time at which each started to
-wait. It has no rule about who goes first:
+1. The goal that has waited longest is first. This is why Bob went before Carl in
+   cycle 3.
+2. Among the goals made in the same cycle, the goal of the rule written first in the
+   file is first. When one rule fires several times, its goals follow the order in
+   which the engine finds the facts, which for facts in `initially` is the order in
+   which you wrote them. This is why Ann went before Bob in cycle 2.
+
+The next program has two rules and one precondition that keeps their actions apart:
 
 ```prolog
 maxTime(4).
 
-fluents  waiting_since(_, _).
-actions  serve(_).
+fluents  hungry, sleepy.
+actions  eat, sleep.
 
-initially waiting_since(ann, 1), waiting_since(bob, 2), waiting_since(cat, 3).
+initially hungry, sleepy.
 
-serve(P) terminates waiting_since(P, _).
+eat   terminates hungry.
+sleep terminates sleepy.
 
-if   waiting_since(P, _) at T
-then serve(P) from T2 to T3.
+if hungry at T then eat   from T2 to T3.
+if sleepy at T then sleep from T2 to T3.
 
-false serve(P1), serve(P2), P1 \= P2.
+false eat, sleep.
 ```
 
 ```
-events/2         [serve(cat)]
-events/3         [serve(ann)]
-events/4         [serve(bob)]
+events/2         [eat]
+events/3         [sleep]
 ```
 
-Cat arrived last, but the engine served Cat first. The program said nothing about
-order, so the engine could choose, and a reader cannot easily predict its choice.
-**If the order is important, write it in the program.** Add one more precondition:
+If you exchange the two rules, sleep comes first:
+
+```
+events/2         [sleep]
+events/3         [eat]
+```
+
+Both runs agree with everything that the program says. The precondition says that
+something must wait; it does not say what. The order of the rules decides, and a
+reader of the program may not notice that it does. **If the order is important,
+write it in the program**, as a precondition that refers to the state:
+
+```prolog
+false sleep, hungry.
+```
+
+This precondition means: do not go to sleep hungry. With it, the program eats first,
+in whichever order the two rules are written. In the same way, this precondition
+makes the customer who has waited longest go first, when the fluent
+`waiting_since(P, T)` records the time at which each customer started to wait:
 
 ```prolog
 false serve(P), waiting_since(P, T1), waiting_since(_, T2), T2 < T1.
 ```
 
-This precondition means: do not serve a person if another person has been waiting
-longer. Run the program again:
+LPS1, the earlier implementation of LPS, tried its goals in another order, which
+followed neither the file nor the age of the goals. Some programs written for LPS1
+succeed only in that order, among them its version of the wolf, the goat and the
+cabbage. A program can ask for it with this line, which LPS2 adds to each of the LPS1
+examples when you open one:
 
+```prolog
+:- lps_engine(reactive, [order(lps1)]).
 ```
-events/2         [serve(ann)]
-events/3         [serve(bob)]
-events/4         [serve(cat)]
-```
-
-The program now says what it means, and the engine's internal order no longer
-matters.
 
 ## 6. A goal outlives its reason
 
@@ -300,19 +317,19 @@ false mop, sweep.
 ```
 fluents/0        [dirty]
 fluents/1        [dirty]
-events/2         [sweep]
-events/3         [mop]
+events/2         [mop]
+events/3         [sweep]
 ```
 
 The two rules fire in cycle 1, so there are two goals: mop, and sweep. The
-precondition lets only one of them occur in each cycle. The engine sweeps first,
-although the rule for mopping is first in the file (see §5). The sweeping ends
-`dirty`, but the engine still mops, one cycle later.
+precondition lets only one of them occur in each cycle. The engine mops first,
+because the rule for mopping is first in the file (see §5). The mopping ends
+`dirty`, but the engine still sweeps, one cycle later.
 
 The engine keeps a goal until it is complete or fails, and does not check again the
-condition that created it. If the mopping must occur only when the floor is dirty,
+condition that created it. If the sweeping must occur only when the floor is dirty,
 the consequent must say so and check the fluent again:
-`then dirty at T2, mop from T2 to T3`. If a condition in the consequent is false, the
+`then dirty at T2, sweep from T2 to T3`. If a condition in the consequent is false, the
 goal waits until it is true.
 
 The opposite also surprises people: a rule fires in each cycle in which its condition
@@ -492,9 +509,9 @@ Ask these questions, in this order.
    `false` sentence and the other actions of the same step (§3).
 4. **Could the action wait?** An action with new time names can wait; one with the
    time of the antecedent cannot, and makes the run fail (§4).
-5. **Did two goals compete?** Goals from earlier cycles go before new goals. Apart
-   from this rule, do not rely on the engine's order: write the order that you want
-   as a precondition (§5).
+5. **Did two goals compete?** The goal that has waited longest goes first, and then
+   the goal of the rule written first. If the order is important, write it as a
+   precondition (§5).
 6. **Does an old goal continue to work?** The engine keeps a goal after its reason
    is gone (§6).
 7. **Did more than one way to do something start?** The engine works on the

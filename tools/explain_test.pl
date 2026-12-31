@@ -38,7 +38,8 @@ main :-
 	( NP =:= N -> true ; halt(1) ).
 
 session(File, S) :-
-	lps_compile(file(File), internal, [dc], P, D),
+	%  The corpus programs were written for LPS1's order of goals.
+	lps_compile(file(File), internal, [dc, order(lps1)], P, D),
 	lps_diag:diags_ok(D),
 	lps_session_new(P, [dc], S0),
 	lps_session_run(S0, end, S, _).

@@ -51,6 +51,6 @@ test(le_document_keeps_only_the_reading_sections_of_lps, [nondet]) :-
 	prompt_for(ctx(le, 'x.le', 'x.pl'), P),
 	sub_string(P, _, _, _, "FOR READING THE INTERNAL VIEW ONLY"),
 	sub_string(P, _, _, _, "## 1."),
-	\+ sub_string(P, _, _, _, "## 18.").   % lps.md's display table is not sent
+	\+ sub_string(P, _, _, _, "## 18. Saying how a program should be drawn: `display/2`").   % lps.md's display table is not sent
 
 :- end_tests(assistant_prompt).

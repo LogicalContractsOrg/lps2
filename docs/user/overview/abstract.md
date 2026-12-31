@@ -53,8 +53,9 @@ more than "the examples still give sensible answers".
 Each test is also run three more times, each with a deliberate change that must
 not alter the result: once with the program's rules and facts in reverse order,
 once with its starting facts in reverse order, and once with the engine taking new
-goals from the front of its waiting list instead of the back. A result that
-depended on an accidental order would show up in one of these runs, and none does.
+goals from the front of its waiting list instead of the back. No result changes. The
+comparison uses LPS1's own order of trying the goals, which is an option of LPS2: in
+LPS2's usual order, the order of the file, 11 of the 99 runs come out differently.
 
 In the median run, LPS2 takes about **0.4 times** LPS1's clock time and between a
 third and a half of its memory (measured with `tools/compare_engines.pl`).

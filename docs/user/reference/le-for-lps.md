@@ -763,6 +763,18 @@ fluent true.
 ```
 → `d_pre([happens(inputs(P,C,A), T1, T2), A =< 0]).`
 
+The sentence can also start with `it is not the case that`, as a constraint of
+simple Logical English can. The meaning is the same:
+
+```
+    it is not the case that
+        I eat something
+        and I go to sleep.
+```
+
+In a scenario, `it is not the case that` states that one sentence is not true
+([Logical English reference, §3](https://le2.logicalcontracts.com/docs/user/reference/language#3-rules-and-facts)).
+
 A constraint that mentions no event applies to every state: it is an
 **invariant**. For example, the total supply of a token is the sum of all its
 balances:
@@ -1280,6 +1292,8 @@ term, up to the renaming of variables (`variant/2`).
 | `token.le` | `; 0 by default`, a named constant, no written times, a law with a label, an airdrop to a list |
 | `fee_token.le` | `extends token`, and a law that replaces the law of the base |
 | `functions.le` | `the functions are:` (§2) |
+| `eating_and_sleeping.le` | two reactive rules that cannot act together, and a constraint that starts with `it is not the case that` (§3.7) |
+| `underground2.le` | the emergency notice of the London Underground: a goal, two ways to achieve it, and a constraint |
 
 On 8 December 2026, 17 of these 18 programs translated exactly to their expected
 internal form. The exception was `life.le`: its expected form in LE2 dates from

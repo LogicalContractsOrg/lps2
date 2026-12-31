@@ -40,7 +40,8 @@ lps2_run(Entry, Variant, Options, run(Status, Trace, Seconds)) :-
 	perturb_program(Variant, StagedP, RunP),
 	get_time(T0),
 	time_limit(TL),
-	run_child(run, RunP, Options, TL, Dir, Status0),
+	%  The recorded traces show LPS1's order of goals (SP1, SP4, SP6).
+	run_child(run, RunP, [order(lps1)|Options], TL, Dir, Status0),
 	get_time(T1),
 	Seconds is T1 - T0,
 	atom_concat(RunP, '.lpst', ActualFile),

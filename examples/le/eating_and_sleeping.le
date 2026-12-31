@@ -1,0 +1,47 @@
+% Hungry and sleepy: two rules that cannot both act at once.
+%
+% Robert Kowalski's example, from the tutorial on Logical English at JURIX 2026.
+% Read as beliefs, "if I am hungry then I eat" and "if I am sleepy then I sleep"
+% contradict each other when I am both, because nobody eats and sleeps at the
+% same time. Read as goals, both can be satisfied, one after the other.
+%
+% The constraint says that one of the two must wait. It does not say which: LPS2
+% tries the rule written first, so here I go to sleep first. Exchange the two
+% rules and I eat first. To settle the matter in the program itself, whatever the
+% order of the rules, remove the % signs from the last constraint.
+
+the target language is: lps.
+
+the maximum time is 5.
+
+the fluents are:
+    I am hungry.
+    I am sleepy.
+
+the actions are:
+    I eat something.
+    I go to sleep.
+
+the knowledge base eating and sleeping includes:
+
+if   I am sleepy at a time
+then I go to sleep from an other time.
+
+if   I am hungry at a time
+then I eat something from an other time.
+
+it is not the case that
+    I eat something
+    and I go to sleep.
+
+% it is not the case that
+%     I go to sleep
+%     and I am hungry.
+
+when I go to sleep
+then it is not the case that I am sleepy.
+
+when I eat something
+then it is not the case that I am hungry.
+
+initially I am hungry, I am sleepy.

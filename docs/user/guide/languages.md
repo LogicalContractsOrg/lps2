@@ -96,7 +96,7 @@ a fluent, and a *constraint* says what must not occur.
 | reactive rule: if | `if` | `se` | `si` | `si` | `se` | `wenn`, `falls` |
 | … then | `then` | `então` | `entonces` | `alors` | `allora` | `dann` |
 | causal law: when | `when` | `quando` | `cuando` | `quand` | `quando` | `sobald` |
-| constraint | `it must not be true that` | `não pode ser verdade que` | `no puede ser cierto que` | `il ne doit pas être vrai que` | `non deve essere vero che` | `es darf nicht sein, dass` |
+| constraint | `it must not be true that`, `it is not the case that` | `não pode ser verdade que`, `não é o caso que` | `no puede ser cierto que`, `no es el caso que` | `il ne doit pas être vrai que`, `il n'est pas vrai que` | `non deve essere vero che`, `non è il caso che` | `es darf nicht sein, dass`, `es ist nicht der Fall, dass` |
 | goal | `the goal is that` | `o objetivo é que` | `el objetivo es que` | `le but est que` | `l'obiettivo è che` | `das Ziel ist, dass` |
 | update: that is | `that is` | `que é` | `que es` | `qui est` | `che è` | `das ist` |
 | … becomes | `becomes` | `torna-se` | `se convierte en` | `devient` | `diventa` | `wird zu` |

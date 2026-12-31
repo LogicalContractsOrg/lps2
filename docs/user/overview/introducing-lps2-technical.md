@@ -147,6 +147,11 @@ program is run again in four more ways:
 A test whose result changed under one of these would depend on a choice, and such a
 choice must be *stated*, not left as an accident. No test changes.
 
+On 31 December 2026 LPS2 changed one choice on purpose: of several goals that could
+act, it tries the one that has waited longest and then the one whose rule is written
+first, where LPS1's order followed neither. Eleven of the 99 runs come out differently
+in the new order, so these tests ask for LPS1's, with the option `order(lps1)`.
+
 For each of the nine documented cases, `conformance/adjudicated.pl` gives the
 evidence. Six are recordings from 2019, on SWI-Prolog 8.1.1, made before LPS1 began
 recording `real_date_begin/1` as a composite event; LPS1 itself fails those six

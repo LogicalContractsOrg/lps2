@@ -228,9 +228,11 @@ each has a report with the evidence. In no case do the two engines differ for an
 unknown reason.
 
 The tests also change each program on purpose: they reverse the order of the rules,
-reverse the order of the initial facts, and put new goals first instead of last. A
-program whose result changed under such a change would depend on an accident of
-order, and none of the 99 does.
+reverse the order of the initial facts, and put new goals first instead of last. None
+of the 99 results changes. One choice does matter: which goal the engine tries first
+when several could act. In the comparison LPS2 uses LPS1's order. For other programs it
+uses the order of the file, where 11 of the 99 runs come out differently
+([How a program runs, §5](../tutorials/how-lps-runs.md#5-who-goes-first)).
 
 In the median run, LPS2 takes about **0.4 times** LPS1's time and between a third
 and a half of its memory. One program is slower; the companion says which, and why

@@ -92,7 +92,7 @@ click that number, and the editor goes to the first one.
 section.
 
 You do not have to start with an empty file. **File ▸ Open example from server**
-shows a list of all 445 programs. 158 of the programs are from LPS1, and the others
+shows a list of all 430 programs. 158 of the programs are from LPS1, and the others
 are from this project. The list shows the first line of each program's comment as its
 description.
 

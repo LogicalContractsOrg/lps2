@@ -596,12 +596,17 @@ check_ball3(Ball, Continuation, G) :-
 
 dc_resolve_goals_suspended(_TopG, ID, Discard, Failure, Failures, SharedVars, Goals,
 			   later(_G, Ancestors), Continuation, AllGoals, NewGoals) :- !,
-	%  SP6 — a suspended goal goes to the *back* of the already-resolved
-	%  list, with a fresh child ID.
+	%  SP6 — a suspended goal keeps its place, so the goal that has waited
+	%  longest is tried first in the next cycle too. LPS1 put it at the
+	%  *back* of the already-resolved list, which turned the queue round in
+	%  every cycle; order(lps1) keeps that. Either way it gets a fresh child ID.
 	dc_resolve_goals(Goals, AllGoals, NewGoals_),
 	st_goal_id(ChildID), add_goal_child(ID, ChildID),
-	append(NewGoals_, [goal(ID, Discard, Failure, Failures, SharedVars, Ancestors, Continuation)],
-	       NewGoals).
+	Suspended = goal(ID, Discard, Failure, Failures, SharedVars, Ancestors, Continuation),
+	(   st_option(order(lps1))
+	->  append(NewGoals_, [Suspended], NewGoals)
+	;   NewGoals = [Suspended|NewGoals_]
+	).
 
 dc_resolve_goals_suspended(_TopG, ID, Discard, Failure, _Failures, SharedVars, Goals,
 			   ite(Ancestors, Cond, Then, Else), Continuation, AllGoals, NewGoals) :- !,
@@ -649,18 +654,25 @@ dc_resolve_goals_suspended(_G, ID, Discard, _OriginalFailed, _Failures, SharedVa
 	->  bind_failure_variables([_FutureGoalBelow|ExtraGoals], [Failed|OurFailures])
 	;   bind_failure_variables(ExtraGoals, OurFailures)
 	),
-	append(ExtraGoals, Goals, Goals_),
-	dc_resolve_goals(Goals_, AllGoals, NewGoals_),
 	%  A fluent answer set is never final — later actions may change it —
-	%  so add one more alternative standing for the unknown future.
+	%  so add one more alternative standing for the unknown future. It
+	%  stands after this goal's own alternatives and before the goals that
+	%  came after it (SP6); with order(lps1), after everything.
+	(   nonvar(BindingsForFuture), \+ st_option(order(lps1))
+	->  dc_resolve_goals(ExtraGoals, AllGoals, Own),
+	    dc_resolve_goals(Goals, AllGoals, Later)
+	;   append(ExtraGoals, Goals, Goals_),
+	    dc_resolve_goals(Goals_, AllGoals, Own),
+	    Later = []
+	),
 	(   nonvar(BindingsForFuture)
 	->  BindingsForFuture = SuspendedG_+SharedVars+Ancestors_+Continuation_,
 	    st_goal_id(AnotherID), add_goal_child(ID, AnotherID),
 	    simplify_conjunction(SuspendedG_, Continuation_, SuspCont_),
-	    append(NewGoals_, [goal(AnotherID, RootAncestorDiscard_, Failed, [Failed|OurFailures],
-				    SharedVars, Ancestors_, SuspCont_)], NewGoals),
+	    append(Own, [goal(AnotherID, RootAncestorDiscard_, Failed, [Failed|OurFailures],
+			      SharedVars, Ancestors_, SuspCont_)|Later], NewGoals),
 	    last(Ancestors_, RootAncestorDiscard_), RootAncestorDiscard_ = RootAncestorDiscard
-	;   NewGoals = NewGoals_
+	;   NewGoals = Own
 	).
 
 dc_resolve_goals_suspended(_G, ID, Discard, _Failure, _Failures, SharedVars, Goals,

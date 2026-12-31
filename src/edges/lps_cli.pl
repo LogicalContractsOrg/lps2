@@ -516,7 +516,14 @@ compile_with(inform, File, CO, Program, Diags) :- !,
 	    append([IDiags, LeDiags, ReadDiags, CDiags], Diags)
 	;   Program = none, append(IDiags, LeDiags, Diags)
 	).
-compile_with(Syntax, File, CO, Program, Diags) :-
+compile_with(Syntax, File, CO0, Program, Diags) :-
+	%  A program of the LPS1 corpus runs in the order of LPS1, for which it
+	%  was written (docs/dev/semantics/selection-spec.md, SP1, SP4, SP6).
+	(   absolute_file_name(File, Abs),
+	    sub_atom(Abs, _, _, _, '/legacy_lps1/examples/')
+	->  CO = [order(lps1)|CO0]
+	;   CO = CO0
+	),
 	lps_compile(file(File), Syntax, CO, Program, Diags).
 
 %!	companion_terms(+LEFile, -Terms, -Diags) is det.
