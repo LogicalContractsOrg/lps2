@@ -7,8 +7,9 @@ These five files were written for LPS2. They are not Drools' own examples, and
 Drools does not accept them as they are: their values have no quotation marks.
 The discount, insurance and shipping rule bases, written as DRL that Drools
 accepts, are under `sources/` in the twin folders beside this one.
-[fire-alarm.wording](fire-alarm.wording) says how the fire alarm's facts and
-changes read in English.
+[fire-alarm.wording](fire-alarm.wording) and
+[insurance.wording](insurance.wording) say how the facts and changes of the fire
+alarm and of the insurance rules read in English.
 
 The reader of DRL files is part of this repository (`src/syntax/lps_drools.pl`),
 and it is open source. `tools/drools_test.pl` checks what each of these files
