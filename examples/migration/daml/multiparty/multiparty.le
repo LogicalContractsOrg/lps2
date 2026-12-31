@@ -24,24 +24,24 @@ the knowledge base multiparty includes these resources:
 the maximum time is 10.
 
 the actions are:
-    *a party* creates the agreement *an agreement* with signatories party list *a signatories party list*; known as create_agreement.
+    *a party* creates *an agreement* with signatories party list *a value*; known as create_agreement.
     *a party* creates the pending *a pending* with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*; known as create_pending.
     *a party* archives the agreement *an agreement*; known as archive_agreement.
     *a party* archives the pending *a pending*; known as archive_pending.
-    *a party* exercises sign on the pending *a pending* with signer *a signer* creating *a second pending*; known as sign.
-    *a party* exercises finalize on the pending *a pending* with signer *a signer* creating *an agreement*; known as finalize.
+    *a party* exercises sign on the pending *a pending* with signer *a value* creating *a second pending*; known as sign.
+    *a party* exercises finalize on the pending *a pending* with signer *a value* creating *an agreement*; known as finalize.
 
 the fluents are:
     *an agreement* is an agreement with signatories party list *a signatories party list*; known as agreement.
     *a pending* is a pending with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*; known as pending.
     *an agreement* is active; known as agreement_active.
     *a pending* is active; known as pending_active.
-    the final contract signatories of *a pending* is *a final contract signatories party list*; known as pending_finalcontract_signatories.
-    the already signed of *a pending* is *an already signed party list*; known as pending_alreadysigned.
+    the final contract signatories of *a pending* is *a value*; known as pending_finalcontract_signatories.
+    the already signed of *a pending* is *a value*; known as pending_alreadysigned.
 
 the functions are:
-    the final contract signatories of *a pending* is *a final contract signatories party list*; known as pending_finalcontract_signatories.
-    the already signed of *a pending* is *an already signed party list*; known as pending_alreadysigned.
+    the final contract signatories of *a pending* is *a value*; known as pending_finalcontract_signatories.
+    the already signed of *a pending* is *a value*; known as pending_alreadysigned.
 
 the knowledge base multiparty includes:
 
@@ -55,24 +55,24 @@ an agreement is active at a time if
 an agreement is active at a time if
     the agreement is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list at the time.
 
-the final contract signatories of a pending is a final contract signatories party list at a time if
-    the pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list an already signed party list at the time.
+the final contract signatories of a pending is a value at a time if
+    the pending is a pending with final contract signatories party list the value and already signed party list an already signed party list at the time.
 
-the already signed of a pending is an already signed party list at a time if
-    the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list the already signed party list at the time.
+the already signed of a pending is a value at a time if
+    the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list the value at the time.
 
 % Agreement: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the agreement an agreement with signatories party list a signatories party list
-then the agreement is an agreement with signatories party list the signatories party list.
+when a party creates an agreement with signatories party list a value
+then the agreement is an agreement with signatories party list the value.
 
 it must not be true that
-    a party creates the agreement an agreement with signatories party list a signatories party list
-    and an element is in the signatories party list
+    a party creates an agreement with signatories party list a value
+    and an element is in the value
     and the element is different from the party.
 
 % ensure of Agreement not stated: the condition `unique signatories` has no LE form here
 it must not be true that
-    a party creates the agreement an agreement with signatories party list a signatories party list
+    a party creates an agreement with signatories party list a value
     and the agreement is active.
 
 % Agreement: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -111,8 +111,8 @@ then it is not the case that the pending is a pending with final contract signat
 
 it must not be true that
     a party archives the pending a pending
-    and the already signed of the pending is an already signed party list
-    and an element is in the already signed party list
+    and the already signed of the pending is a value
+    and an element is in the value
     and the element is different from the party.
 
 it must not be true that
@@ -120,57 +120,57 @@ it must not be true that
     and it is not the case that the pending is active.
 
 % Pending.Sign (consuming): the controller (signer) must submit it, and the contract must be active
-when a party exercises sign on the pending a pending with signer a signer creating a second pending
+when a party exercises sign on the pending a pending with signer a value creating a second pending
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
 then it is not the case that the pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list the already signed party list.
 
-when a party exercises sign on the pending a pending with signer a signer creating a second pending
+when a party exercises sign on the pending a pending with signer a value creating a second pending
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list a second already signed party list
-    and an already signed party list is the signer followed by the second already signed party list
+    and an already signed party list is the value followed by the second already signed party list
 then the second pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list the already signed party list.
 
 it must not be true that
-    a party exercises sign on the pending a pending with signer a signer creating a second pending
+    a party exercises sign on the pending a pending with signer a value creating a second pending
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
-    and the party is different from the signer.
+    and the party is different from the value.
 
 it must not be true that
-    a party exercises sign on the pending a pending with signer a signer creating a second pending
+    a party exercises sign on the pending a pending with signer a value creating a second pending
     and it is not the case that the pending is active.
 
 it must not be true that
-    a party exercises sign on the pending a pending with signer a signer creating a second pending
-    and the already signed of the pending is an already signed party list
-    and the signer is in the already signed party list.
+    a party exercises sign on the pending a pending with signer a value creating a second pending
+    and the already signed of the pending is a second value
+    and the value is in the second value.
 
 it must not be true that
-    a party exercises sign on the pending a pending with signer a signer creating a second pending
-    and the final contract signatories of the pending is a final contract signatories party list
-    and it is not the case that the signer is in the final contract signatories party list.
+    a party exercises sign on the pending a pending with signer a value creating a second pending
+    and the final contract signatories of the pending is a second value
+    and it is not the case that the value is in the second value.
 
 % Pending.Finalize (consuming): the controller (signer) must submit it, and the contract must be active
-when a party exercises finalize on the pending a pending with signer a signer creating an agreement
+when a party exercises finalize on the pending a pending with signer a value creating an agreement
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
 then the agreement is an agreement with signatories party list the final contract signatories party list
     and it is not the case that the pending is a pending with final contract signatories party list the final contract signatories party list and already signed party list the already signed party list.
 
 it must not be true that
-    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    a party exercises finalize on the pending a pending with signer a value creating an agreement
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
-    and the party is different from the signer.
+    and the party is different from the value.
 
 it must not be true that
-    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    a party exercises finalize on the pending a pending with signer a value creating an agreement
     and it is not the case that the pending is active.
 
 it must not be true that
-    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    a party exercises finalize on the pending a pending with signer a value creating an agreement
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
     and an element is in the final contract signatories party list
     and it is not the case that the element is in the already signed party list.
 
 it must not be true that
-    a party exercises finalize on the pending a pending with signer a signer creating an agreement
+    a party exercises finalize on the pending a pending with signer a value creating an agreement
     and the pending is a pending with final contract signatories party list a final contract signatories party list and already signed party list an already signed party list
     and an element is in the already signed party list
     and it is not the case that the element is in the final contract signatories party list.

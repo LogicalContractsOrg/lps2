@@ -21,18 +21,18 @@ the target language is: lps.
 the maximum time is 9.
 
 the actions are:
-    *a party* creates the lockable coin *a lockable coin* with owner *an owner*, issuer *an issuer*, amount *an amount* and locker *a locker*; known as create_lockable_coin.
-    *a party* creates the transfer proposal *a transfer proposal* with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *a coin amount*, coin locker *a coin locker* and new owner *a new owner*; known as create_transfer_proposal.
+    *a party* creates *a lockable coin* with owner *an owner*, issuer *an issuer*, amount *an amount* and locker *a locker*; known as create_lockable_coin.
+    *a party* creates *a transfer proposal* with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *an amount*, coin locker *a coin locker* and new owner *a new owner*; known as create_transfer_proposal.
     *a party* creates the coin proposal *a coin proposal* with owner *an owner*, issuer *an issuer* and amount *an amount*; known as create_coin_proposal.
     *a party* archives the lockable coin *a lockable coin*; known as archive_lockable_coin.
     *a party* archives the transfer proposal *a transfer proposal*; known as archive_transfer_proposal.
     *a party* archives the coin proposal *a coin proposal*; known as archive_coin_proposal.
-    *a party* exercises transfer on the lockable coin *a lockable coin* with new owner *a new owner* creating *a transfer proposal*; known as transfer.
-    *a party* exercises lock on the lockable coin *a lockable coin* with new locker *a new locker* creating *a second lockable coin*; known as lock.
+    *a party* exercises transfer on the lockable coin *a lockable coin* with new owner *a value* creating *a transfer proposal*; known as transfer.
+    *a party* exercises lock on the lockable coin *a lockable coin* with new locker *a value* creating *a second lockable coin*; known as lock.
     *a party* exercises unlock on the lockable coin *a lockable coin* creating *a second lockable coin*; known as unlock.
-    *a party* exercises withdraw transfer on the transfer proposal *a transfer proposal* creating *a lockable coin*; known as withdraw_transfer.
+    *a party* exercises withdraw transfer on *a transfer proposal* creating *a lockable coin*; known as withdraw_transfer.
     *a party* exercises accept transfer on the transfer proposal *a transfer proposal* creating *a lockable coin*; known as accept_transfer.
-    *a party* exercises reject transfer on the transfer proposal *a transfer proposal*; known as reject_transfer.
+    *a party* exercises reject transfer on *a transfer proposal*; known as reject_transfer.
     *a party* exercises accept proposal on the coin proposal *a coin proposal* creating *a lockable coin*; known as accept_proposal.
 
 the fluents are:
@@ -51,7 +51,7 @@ the fluents are:
     the locker of *a lockable coin* is *a party*; known as lockable_coin_locker.
     the coin owner of *a transfer proposal* is *a party*; known as transfer_proposal_coin_owner.
     the coin issuer of *a transfer proposal* is *a party*; known as transfer_proposal_coin_issuer.
-    the coin amount of *a transfer proposal* is *a coin amount*; known as transfer_proposal_coin_amount.
+    the coin amount of *a transfer proposal* is *an amount*; known as transfer_proposal_coin_amount.
     the new owner of *a transfer proposal* is *a party*; known as transfer_proposal_newowner.
 
 the functions are:
@@ -64,7 +64,7 @@ the functions are:
     the locker of *a lockable coin* is *a party*; known as lockable_coin_locker.
     the coin owner of *a transfer proposal* is *a party*; known as transfer_proposal_coin_owner.
     the coin issuer of *a transfer proposal* is *a party*; known as transfer_proposal_coin_issuer.
-    the coin amount of *a transfer proposal* is *a coin amount*; known as transfer_proposal_coin_amount.
+    the coin amount of *a transfer proposal* is *an amount*; known as transfer_proposal_coin_amount.
     the new owner of *a transfer proposal* is *a party*; known as transfer_proposal_newowner.
 
 the knowledge base locking includes:
@@ -109,30 +109,30 @@ the coin owner of a transfer proposal is a party at a time if
 the coin issuer of a transfer proposal is a party at a time if
     the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer the party, coin amount a coin amount, coin locker a coin locker and new owner an owner at the time.
 
-the coin amount of a transfer proposal is a coin amount at a time if
-    the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount the coin amount, coin locker a coin locker and new owner an owner at the time.
+the coin amount of a transfer proposal is an amount at a time if
+    the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount the amount, coin locker a coin locker and new owner an owner at the time.
 
 the new owner of a transfer proposal is a party at a time if
     the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner the party at the time.
 
 % LockableCoin: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the lockable coin a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+when a party creates a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
 then the lockable coin is a lockable coin with owner the owner, issuer the issuer, amount the amount and locker the locker.
 
 it must not be true that
-    a party creates the lockable coin a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+    a party creates a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the lockable coin a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+    a party creates a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
     and the party is different from the owner.
 
 it must not be true that
-    a party creates the lockable coin a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+    a party creates a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
     and the amount <= 0.0.
 
 it must not be true that
-    a party creates the lockable coin a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+    a party creates a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
     and the lockable coin is active.
 
 % LockableCoin: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -153,44 +153,44 @@ it must not be true that
     and it is not the case that the lockable coin is active.
 
 % LockableCoin.Transfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises transfer on the lockable coin a lockable coin with new owner an owner creating a transfer proposal
-    and the lockable coin is a lockable coin with owner a second owner, issuer an issuer, amount an amount and locker a locker
-then the transfer proposal is a transfer proposal with coin owner the second owner, coin issuer the issuer, coin amount the amount, coin locker the locker and new owner the owner
-    and it is not the case that the lockable coin is a lockable coin with owner the second owner, issuer the issuer, amount the amount and locker the locker.
+when a party exercises transfer on the lockable coin a lockable coin with new owner a value creating a transfer proposal
+    and the lockable coin is a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+then the transfer proposal is a transfer proposal with coin owner the owner, coin issuer the issuer, coin amount the amount, coin locker the locker and new owner the value
+    and it is not the case that the lockable coin is a lockable coin with owner the owner, issuer the issuer, amount the amount and locker the locker.
 
 it must not be true that
-    a party exercises transfer on the lockable coin a lockable coin with new owner an owner creating a transfer proposal
+    a party exercises transfer on the lockable coin a lockable coin with new owner a value creating a transfer proposal
     and the party is different from the owner of the lockable coin.
 
 it must not be true that
-    a party exercises transfer on the lockable coin a lockable coin with new owner an owner creating a transfer proposal
+    a party exercises transfer on the lockable coin a lockable coin with new owner a value creating a transfer proposal
     and it is not the case that the lockable coin is active.
 
 it must not be true that
-    a party exercises transfer on the lockable coin a lockable coin with new owner an owner creating a transfer proposal
-    and the lockable coin is a lockable coin with owner a second owner, issuer an issuer, amount an amount and locker a locker
-    and the locker is different from the second owner.
+    a party exercises transfer on the lockable coin a lockable coin with new owner a value creating a transfer proposal
+    and the lockable coin is a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+    and the locker is different from the owner.
 
 % LockableCoin.Lock (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises lock on the lockable coin a lockable coin with new locker a locker creating a second lockable coin
-    and the lockable coin is a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a second locker
-then the second lockable coin is a lockable coin with owner the owner, issuer the issuer, amount the amount and locker the locker
-    and it is not the case that the lockable coin is a lockable coin with owner the owner, issuer the issuer, amount the amount and locker the second locker.
+when a party exercises lock on the lockable coin a lockable coin with new locker a value creating a second lockable coin
+    and the lockable coin is a lockable coin with owner an owner, issuer an issuer, amount an amount and locker a locker
+then the second lockable coin is a lockable coin with owner the owner, issuer the issuer, amount the amount and locker the value
+    and it is not the case that the lockable coin is a lockable coin with owner the owner, issuer the issuer, amount the amount and locker the locker.
 
 it must not be true that
-    a party exercises lock on the lockable coin a lockable coin with new locker a locker creating a second lockable coin
+    a party exercises lock on the lockable coin a lockable coin with new locker a value creating a second lockable coin
     and the party is different from the owner of the lockable coin.
 
 it must not be true that
-    a party exercises lock on the lockable coin a lockable coin with new locker a locker creating a second lockable coin
+    a party exercises lock on the lockable coin a lockable coin with new locker a value creating a second lockable coin
     and it is not the case that the lockable coin is active.
 
 it must not be true that
-    a party exercises lock on the lockable coin a lockable coin with new locker a locker creating a second lockable coin
-    and the locker is equal to the owner of the lockable coin.
+    a party exercises lock on the lockable coin a lockable coin with new locker a value creating a second lockable coin
+    and the value is equal to the owner of the lockable coin.
 
 it must not be true that
-    a party exercises lock on the lockable coin a lockable coin with new locker a locker creating a second lockable coin
+    a party exercises lock on the lockable coin a lockable coin with new locker a value creating a second lockable coin
     and the amount of the lockable coin <= 0.0.
 
 % LockableCoin.Unlock (consuming): the controller (locker) must submit it, and the contract must be active
@@ -217,19 +217,19 @@ it must not be true that
     and the amount of the lockable coin <= 0.0.
 
 % TransferProposal: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the transfer proposal a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner an owner
-then the transfer proposal is a transfer proposal with coin owner the coin owner, coin issuer the coin issuer, coin amount the coin amount, coin locker the coin locker and new owner the owner.
+when a party creates a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount an amount, coin locker a coin locker and new owner an owner
+then the transfer proposal is a transfer proposal with coin owner the coin owner, coin issuer the coin issuer, coin amount the amount, coin locker the coin locker and new owner the owner.
 
 it must not be true that
-    a party creates the transfer proposal a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner an owner
+    a party creates a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount an amount, coin locker a coin locker and new owner an owner
     and the party is different from the coin owner.
 
 it must not be true that
-    a party creates the transfer proposal a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner an owner
+    a party creates a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount an amount, coin locker a coin locker and new owner an owner
     and the party is different from the coin issuer.
 
 it must not be true that
-    a party creates the transfer proposal a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner an owner
+    a party creates a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount an amount, coin locker a coin locker and new owner an owner
     and the transfer proposal is active.
 
 % TransferProposal: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -250,21 +250,21 @@ it must not be true that
     and it is not the case that the transfer proposal is active.
 
 % TransferProposal.WithdrawTransfer (consuming): the controller (coin.owner) must submit it, and the contract must be active
-when a party exercises withdraw transfer on the transfer proposal a transfer proposal creating a lockable coin
+when a party exercises withdraw transfer on a transfer proposal creating a lockable coin
     and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner an owner
 then the lockable coin is a lockable coin with owner the coin owner, issuer the coin issuer, amount the coin amount and locker the coin locker
     and it is not the case that the transfer proposal is a transfer proposal with coin owner the coin owner, coin issuer the coin issuer, coin amount the coin amount, coin locker the coin locker and new owner the owner.
 
 it must not be true that
-    a party exercises withdraw transfer on the transfer proposal a transfer proposal creating a lockable coin
+    a party exercises withdraw transfer on a transfer proposal creating a lockable coin
     and the party is different from the coin owner of the transfer proposal.
 
 it must not be true that
-    a party exercises withdraw transfer on the transfer proposal a transfer proposal creating a lockable coin
+    a party exercises withdraw transfer on a transfer proposal creating a lockable coin
     and it is not the case that the transfer proposal is active.
 
 it must not be true that
-    a party exercises withdraw transfer on the transfer proposal a transfer proposal creating a lockable coin
+    a party exercises withdraw transfer on a transfer proposal creating a lockable coin
     and the coin amount of the transfer proposal <= 0.0.
 
 % TransferProposal.AcceptTransfer (consuming): the controller (newOwner) must submit it, and the contract must be active
@@ -286,16 +286,16 @@ it must not be true that
     and the coin amount of the transfer proposal <= 0.0.
 
 % TransferProposal.RejectTransfer (consuming): the controller (newOwner) must submit it, and the contract must be active
-when a party exercises reject transfer on the transfer proposal a transfer proposal
+when a party exercises reject transfer on a transfer proposal
     and the transfer proposal is a transfer proposal with coin owner a coin owner, coin issuer a coin issuer, coin amount a coin amount, coin locker a coin locker and new owner an owner
 then it is not the case that the transfer proposal is a transfer proposal with coin owner the coin owner, coin issuer the coin issuer, coin amount the coin amount, coin locker the coin locker and new owner the owner.
 
 it must not be true that
-    a party exercises reject transfer on the transfer proposal a transfer proposal
+    a party exercises reject transfer on a transfer proposal
     and the party is different from the new owner of the transfer proposal.
 
 it must not be true that
-    a party exercises reject transfer on the transfer proposal a transfer proposal
+    a party exercises reject transfer on a transfer proposal
     and it is not the case that the transfer proposal is active.
 
 % CoinProposal: a party creates one; its signatories must be the one who submits (Daml's authorization)

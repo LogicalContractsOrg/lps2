@@ -2,7 +2,7 @@
 
 Source: Solidity — OpenZeppelin Contracts 5.0.2, token/ERC20/ERC20.sol, contracts/RefERC20.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-10
+Date: 2026-12-31
 Source licence: MIT (OpenZeppelin Contracts)
 
 ## Summary
@@ -65,4 +65,15 @@ Contract: RefERC20 (contracts/RefERC20.sol).
 
 ## What it costs to deploy
 
-Not measured: the translator or the EVM tools are not installed here
+*Deploy as Solidity* writes this twin back as a contract; these are that contract's figures, measured with solc 0.8.26 at the cancun fork, optimiser 200 runs. Gas is what the EVM used; *intrinsic* is the 21,000 a transaction pays plus its calldata (EIP-2028); *total* is what the sender is charged.
+
+| | Bytes | Limit | |
+|---|---|---|---|
+| deployed bytecode | 2547 | 24,576 (EIP-170) | 10.4% |
+| creation code | 3148 | 49,152 (EIP-3860) | 6.4% |
+
+Deployment: 0 gas.
+
+| Call | Gas | Intrinsic | Total | |
+|---|---|---|---|---|
+

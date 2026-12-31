@@ -45,12 +45,18 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["daml/SimpleIou.daml" ],
-    "date":"2026-12-13",
+    "date":"2026-12-31",
     "program":"simple_iou",
     "source":"a Daml project (Daml 3, Canton)",
     "translator":"the Daml translator"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":0
+  "source_tests":0,
+  "wording_to_review": [
+    "*a simple iou* is an IOU from *an issuer* to *an owner* in *a cash currency* for *a cash amount*",
+    "*a party* issues the IOU *a simple iou* from *an issuer* to *an owner* in *a cash currency* for *a cash amount*",
+    "*a party* cancels the IOU *a simple iou*",
+    "*a party* transfers the IOU *a simple iou* to *a new owner*, which becomes *a second simple iou*"
+  ]
 }

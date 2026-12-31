@@ -29,12 +29,19 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["shipping.drl" ],
-    "date":"2026-12-09",
+    "date":"2026-12-31",
     "program":"shipping",
     "source":"a Drools rule base (DRL)",
     "translator":"LE2 migration/drools (drl_twin.pl, over LPS2's lps_drools.pl)"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":0
+  "source_tests":0,
+  "wording_to_review": [
+    "there is an order with id *an id* and state *a state*",
+    "there is a stock with level *a value*",
+    "the order with id *an id* and state *a state* ends",
+    "the state of the order with id *an id* becomes *a state*",
+    "the level of the stock becomes *a value*"
+  ]
 }

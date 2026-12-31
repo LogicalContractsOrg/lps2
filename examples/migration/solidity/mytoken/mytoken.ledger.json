@@ -1,5 +1,33 @@
 {
-  "cost": {"measured":false,"reason":"the translator or the EVM tools are not installed here"},
+  "cost": {
+    "calls": [],
+    "estimates": {
+      "creation": {"codeDepositCost":"700400","executionCost":"infinite","totalCost":"infinite"},
+      "external": {
+	"THE_UNLIMITED_ALLOWANCE()":"306",
+	"allowance(address,address)":"infinite",
+	"approve(address,uint256)":"24467",
+	"balance(address)":"2582",
+	"hasTokenName()":"2344",
+	"hasTokenSymbol()":"2320",
+	"mint(address,uint256)":"infinite",
+	"owner()":"2403",
+	"pause()":"29854",
+	"paused()":"2382",
+	"renounceOwnership()":"27771",
+	"tokenName()":"infinite",
+	"tokenSymbol()":"infinite",
+	"totalSupply()":"2362",
+	"transfer(address,uint256)":"infinite",
+	"transferFrom(address,address,uint256)":"infinite",
+	"transferOwnership(address)":"28350",
+	"unpause()":"31960"
+      }
+    },
+    "optimizer": {"enabled":true,"runs":200},
+    "size": {"creation":4092,"deployed":3502},
+    "solc":"0.8.26"
+  },
   "counts": {"approximated":11,"encoded":28,"residue":0},
   "entries": [
     {
@@ -331,7 +359,7 @@
       "an OpenZeppelin Wizard token: ERC20 + Ownable + Pausable (OpenZeppelin Contracts 5.0.2)",
       "contracts/MyToken.sol"
     ],
-    "date":"2026-12-10",
+    "date":"2026-12-31",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"mytoken",
     "source":"Solidity",

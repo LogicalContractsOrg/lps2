@@ -21,28 +21,28 @@ the target language is: lps.
 the maximum time is 4.
 
 the actions are:
-    *a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as create_simple_iou.
-    *a party* creates the iou *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as create_iou.
-    *a party* creates the iou proposal *an iou proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency* and iou cash amount *an iou cash amount*; known as create_iou_proposal.
-    *a party* creates the iou transfer proposal *an iou transfer proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency*, iou cash amount *an iou cash amount* and new owner *a new owner*; known as create_iou_transfer_proposal.
-    *a party* creates the iou sender *an iou sender* with sender *a sender* and receiver *a receiver*; known as create_iou_sender.
-    *a party* creates the non transitive *a non transitive* with party a *a party a* and party b *a party b*; known as create_non_transitive.
+    *a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_simple_iou.
+    *a party* creates *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_iou.
+    *a party* creates *an iou proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency* and iou cash amount *an amount*; known as create_iou_proposal.
+    *a party* creates *an iou transfer proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency*, iou cash amount *an amount* and new owner *a new owner*; known as create_iou_transfer_proposal.
+    *a party* creates *an iou sender* with sender *a sender* and receiver *a receiver*; known as create_iou_sender.
+    *a party* creates *a non transitive* with party a *a party a* and party b *a value*; known as create_non_transitive.
     *a party* archives the simple iou *a simple iou*; known as archive_simple_iou.
     *a party* archives the iou *an iou*; known as archive_iou.
     *a party* archives the iou proposal *an iou proposal*; known as archive_iou_proposal.
     *a party* archives the iou transfer proposal *an iou transfer proposal*; known as archive_iou_transfer_proposal.
     *a party* archives the iou sender *an iou sender*; known as archive_iou_sender.
     *a party* archives the non transitive *a non transitive*; known as archive_non_transitive.
-    *a party* exercises transfer on the iou *an iou* with new owner *a new owner* creating *a second iou*; known as transfer.
-    *a party* exercises propose transfer on the iou *an iou* with new owner *a new owner* creating *an iou transfer proposal*; known as propose_transfer.
-    *a party* exercises mutual transfer on the iou *an iou* with new owner *a new owner* creating *a second iou*; known as mutual_transfer.
+    *a party* exercises transfer on *an iou* with new owner *a value* creating *a second iou*; known as transfer.
+    *a party* exercises propose transfer on *an iou* with new owner *a value* creating *an iou transfer proposal*; known as propose_transfer.
+    *a party* exercises mutual transfer on *an iou* with new owner *a value* creating *a second iou*; known as mutual_transfer.
     *a party* exercises accept on the iou proposal *an iou proposal* creating *an iou*; known as iou_proposal_accept.
-    *a party* exercises cancel on the iou transfer proposal *an iou transfer proposal* creating *an iou*; known as iou_transfer_proposal_cancel.
-    *a party* exercises reject on the iou transfer proposal *an iou transfer proposal* creating *an iou*; known as iou_transfer_proposal_reject.
+    *a party* exercises cancel on *an iou transfer proposal* creating *an iou*; known as iou_transfer_proposal_cancel.
+    *a party* exercises reject on *an iou transfer proposal* creating *an iou*; known as iou_transfer_proposal_reject.
     *a party* exercises accept on the iou transfer proposal *an iou transfer proposal* creating *an iou*; known as iou_transfer_proposal_accept.
-    *a party* exercises send iou on the iou sender *an iou sender* with iou cid *an iou cid* creating *an iou*; known as send_iou.
-    *a party* exercises try a on the non transitive *a non transitive* creating *a second non transitive*; known as try_a.
-    *a party* exercises try b on the non transitive *a non transitive* with other *an other* creating *a second non transitive*; known as try_b.
+    *a party* exercises send iou on *an iou sender* with iou cid *a value* creating *an iou*; known as send_iou.
+    *a party* exercises try a on *a non transitive* creating *a second non transitive*; known as try_a.
+    *a party* exercises try b on *a non transitive* with other *a value* creating *a second non transitive*; known as try_b.
 
 the fluents are:
     *a simple iou* is a simple iou with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as simple_iou.
@@ -59,7 +59,7 @@ the fluents are:
     *a non transitive* is active; known as non_transitive_active.
     the issuer of *an iou* is *a party*; known as iou_issuer.
     the owner of *an iou* is *a party*; known as iou_owner.
-    the cash amount of *an iou* is *a cash amount*; known as iou_cash_amount.
+    the cash amount of *an iou* is *an amount*; known as iou_cash_amount.
     the iou issuer of *an iou proposal* is *a party*; known as iou_proposal_iou_issuer.
     the iou owner of *an iou proposal* is *a party*; known as iou_proposal_iou_owner.
     the sender of *an iou sender* is *a party*; known as iou_sender_sender.
@@ -74,7 +74,7 @@ the fluents are:
 the functions are:
     the issuer of *an iou* is *a party*; known as iou_issuer.
     the owner of *an iou* is *a party*; known as iou_owner.
-    the cash amount of *an iou* is *a cash amount*; known as iou_cash_amount.
+    the cash amount of *an iou* is *an amount*; known as iou_cash_amount.
     the iou issuer of *an iou proposal* is *a party*; known as iou_proposal_iou_issuer.
     the iou owner of *an iou proposal* is *a party*; known as iou_proposal_iou_owner.
     the sender of *an iou sender* is *a party*; known as iou_sender_sender.
@@ -114,8 +114,8 @@ the issuer of an iou is a party at a time if
 the owner of an iou is a party at a time if
     the iou is an iou with issuer an issuer, owner the party, cash currency a cash currency and cash amount a cash amount at the time.
 
-the cash amount of an iou is a cash amount at a time if
-    the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount the cash amount at the time.
+the cash amount of an iou is an amount at a time if
+    the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount the amount at the time.
 
 the iou issuer of an iou proposal is a party at a time if
     the iou proposal is an iou proposal with iou issuer the party, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an iou cash amount at the time.
@@ -148,15 +148,15 @@ the issuer of an iou is a party at a time if
     the iou is a simple iou with issuer the party, owner an owner, cash currency a cash currency and cash amount a cash amount at the time.
 
 % SimpleIou: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-then the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
+when a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+then the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the amount.
 
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the simple iou is active.
 
 % SimpleIou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -173,19 +173,19 @@ it must not be true that
     and it is not the case that the simple iou is active.
 
 % Iou: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-then the iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
+when a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+then the iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the amount.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the owner.
 
 it must not be true that
-    a party creates the iou an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the iou is active.
 
 % Iou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -206,79 +206,79 @@ it must not be true that
     and it is not the case that the iou is active.
 
 % Iou.Transfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises transfer on the iou an iou with new owner an owner creating a second iou
-    and the iou is an iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-then the second iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount
-    and it is not the case that the iou is an iou with issuer the issuer, owner the second owner, cash currency the cash currency and cash amount the cash amount.
+when a party exercises transfer on an iou with new owner a value creating a second iou
+    and the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+then the second iou is an iou with issuer the issuer, owner the value, cash currency the cash currency and cash amount the cash amount
+    and it is not the case that the iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party exercises transfer on the iou an iou with new owner an owner creating a second iou
+    a party exercises transfer on an iou with new owner a value creating a second iou
     and the party is different from the owner of the iou.
 
 it must not be true that
-    a party exercises transfer on the iou an iou with new owner an owner creating a second iou
+    a party exercises transfer on an iou with new owner a value creating a second iou
     and it is not the case that the iou is active.
 
 it must not be true that
-    a party exercises transfer on the iou an iou with new owner an owner creating a second iou
+    a party exercises transfer on an iou with new owner a value creating a second iou
     and the owner of the iou is a second party
-    and the second party is equal to the owner.
+    and the second party is equal to the value.
 
 it must not be true that
-    a party exercises transfer on the iou an iou with new owner an owner creating a second iou
-    and the iou is an iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-    and the owner is different from the second owner
-    and the owner is different from the issuer
-    and the owner is different from the second owner.
+    a party exercises transfer on an iou with new owner a value creating a second iou
+    and the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    and the value is different from the owner
+    and the value is different from the issuer
+    and the value is different from the owner.
 
 % Iou.ProposeTransfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises propose transfer on the iou an iou with new owner an owner creating an iou transfer proposal
-    and the iou is an iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-then the iou transfer proposal is an iou transfer proposal with iou issuer the issuer, iou owner the second owner, iou cash currency the cash currency, iou cash amount the cash amount and new owner the owner
-    and it is not the case that the iou is an iou with issuer the issuer, owner the second owner, cash currency the cash currency and cash amount the cash amount.
+when a party exercises propose transfer on an iou with new owner a value creating an iou transfer proposal
+    and the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+then the iou transfer proposal is an iou transfer proposal with iou issuer the issuer, iou owner the owner, iou cash currency the cash currency, iou cash amount the cash amount and new owner the value
+    and it is not the case that the iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party exercises propose transfer on the iou an iou with new owner an owner creating an iou transfer proposal
+    a party exercises propose transfer on an iou with new owner a value creating an iou transfer proposal
     and the party is different from the owner of the iou.
 
 it must not be true that
-    a party exercises propose transfer on the iou an iou with new owner an owner creating an iou transfer proposal
+    a party exercises propose transfer on an iou with new owner a value creating an iou transfer proposal
     and it is not the case that the iou is active.
 
 it must not be true that
-    a party exercises propose transfer on the iou an iou with new owner an owner creating an iou transfer proposal
+    a party exercises propose transfer on an iou with new owner a value creating an iou transfer proposal
     and the owner of the iou is a second party
-    and the second party is equal to the owner.
+    and the second party is equal to the value.
 
 % Iou.Mutual_Transfer (consuming): the controller (owner, newOwner) must submit it, and the contract must be active
-when a party exercises mutual transfer on the iou an iou with new owner an owner creating a second iou
-    and the iou is an iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-then the second iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount
-    and it is not the case that the iou is an iou with issuer the issuer, owner the second owner, cash currency the cash currency and cash amount the cash amount.
+when a party exercises mutual transfer on an iou with new owner a value creating a second iou
+    and the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+then the second iou is an iou with issuer the issuer, owner the value, cash currency the cash currency and cash amount the cash amount
+    and it is not the case that the iou is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party exercises mutual transfer on the iou an iou with new owner an owner creating a second iou
+    a party exercises mutual transfer on an iou with new owner a value creating a second iou
     and the party is different from the owner of the iou.
 
 it must not be true that
-    a party exercises mutual transfer on the iou an iou with new owner an owner creating a second iou
-    and the iou is an iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-    and the party is different from the owner.
+    a party exercises mutual transfer on an iou with new owner a value creating a second iou
+    and the iou is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    and the party is different from the value.
 
 it must not be true that
-    a party exercises mutual transfer on the iou an iou with new owner an owner creating a second iou
+    a party exercises mutual transfer on an iou with new owner a value creating a second iou
     and it is not the case that the iou is active.
 
 % IouProposal: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the iou proposal an iou proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an iou cash amount
-then the iou proposal is an iou proposal with iou issuer the iou issuer, iou owner the iou owner, iou cash currency the iou cash currency and iou cash amount the iou cash amount.
+when a party creates an iou proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an amount
+then the iou proposal is an iou proposal with iou issuer the iou issuer, iou owner the iou owner, iou cash currency the iou cash currency and iou cash amount the amount.
 
 it must not be true that
-    a party creates the iou proposal an iou proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an iou cash amount
+    a party creates an iou proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an amount
     and the party is different from the iou issuer.
 
 it must not be true that
-    a party creates the iou proposal an iou proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an iou cash amount
+    a party creates an iou proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency and iou cash amount an amount
     and the iou proposal is active.
 
 % IouProposal: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -309,19 +309,19 @@ it must not be true that
     and it is not the case that the iou proposal is active.
 
 % IouTransferProposal: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the iou transfer proposal an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an iou cash amount and new owner an owner
-then the iou transfer proposal is an iou transfer proposal with iou issuer the iou issuer, iou owner the iou owner, iou cash currency the iou cash currency, iou cash amount the iou cash amount and new owner the owner.
+when a party creates an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an amount and new owner an owner
+then the iou transfer proposal is an iou transfer proposal with iou issuer the iou issuer, iou owner the iou owner, iou cash currency the iou cash currency, iou cash amount the amount and new owner the owner.
 
 it must not be true that
-    a party creates the iou transfer proposal an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an iou cash amount and new owner an owner
+    a party creates an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an amount and new owner an owner
     and the party is different from the iou issuer.
 
 it must not be true that
-    a party creates the iou transfer proposal an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an iou cash amount and new owner an owner
+    a party creates an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an amount and new owner an owner
     and the party is different from the iou owner.
 
 it must not be true that
-    a party creates the iou transfer proposal an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an iou cash amount and new owner an owner
+    a party creates an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an amount and new owner an owner
     and the iou transfer proposal is active.
 
 % IouTransferProposal: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -342,31 +342,31 @@ it must not be true that
     and it is not the case that the iou transfer proposal is active.
 
 % IouTransferProposal.IouTransferProposal_Cancel (consuming): the controller (iou.owner) must submit it, and the contract must be active
-when a party exercises cancel on the iou transfer proposal an iou transfer proposal creating an iou
+when a party exercises cancel on an iou transfer proposal creating an iou
     and the iou transfer proposal is an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an iou cash amount and new owner an owner
 then the iou is an iou with issuer the iou issuer, owner the iou owner, cash currency the iou cash currency and cash amount the iou cash amount
     and it is not the case that the iou transfer proposal is an iou transfer proposal with iou issuer the iou issuer, iou owner the iou owner, iou cash currency the iou cash currency, iou cash amount the iou cash amount and new owner the owner.
 
 it must not be true that
-    a party exercises cancel on the iou transfer proposal an iou transfer proposal creating an iou
+    a party exercises cancel on an iou transfer proposal creating an iou
     and the party is different from the iou owner of the iou transfer proposal.
 
 it must not be true that
-    a party exercises cancel on the iou transfer proposal an iou transfer proposal creating an iou
+    a party exercises cancel on an iou transfer proposal creating an iou
     and it is not the case that the iou transfer proposal is active.
 
 % IouTransferProposal.IouTransferProposal_Reject (consuming): the controller (newOwner) must submit it, and the contract must be active
-when a party exercises reject on the iou transfer proposal an iou transfer proposal creating an iou
+when a party exercises reject on an iou transfer proposal creating an iou
     and the iou transfer proposal is an iou transfer proposal with iou issuer an iou issuer, iou owner an iou owner, iou cash currency an iou cash currency, iou cash amount an iou cash amount and new owner an owner
 then the iou is an iou with issuer the iou issuer, owner the iou owner, cash currency the iou cash currency and cash amount the iou cash amount
     and it is not the case that the iou transfer proposal is an iou transfer proposal with iou issuer the iou issuer, iou owner the iou owner, iou cash currency the iou cash currency, iou cash amount the iou cash amount and new owner the owner.
 
 it must not be true that
-    a party exercises reject on the iou transfer proposal an iou transfer proposal creating an iou
+    a party exercises reject on an iou transfer proposal creating an iou
     and the party is different from the new owner of the iou transfer proposal.
 
 it must not be true that
-    a party exercises reject on the iou transfer proposal an iou transfer proposal creating an iou
+    a party exercises reject on an iou transfer proposal creating an iou
     and it is not the case that the iou transfer proposal is active.
 
 % IouTransferProposal.IouTransferProposal_Accept (consuming): the controller (newOwner) must submit it, and the contract must be active
@@ -384,15 +384,15 @@ it must not be true that
     and it is not the case that the iou transfer proposal is active.
 
 % IouSender: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the iou sender an iou sender with sender a sender and receiver a receiver
+when a party creates an iou sender with sender a sender and receiver a receiver
 then the iou sender is an iou sender with sender the sender and receiver the receiver.
 
 it must not be true that
-    a party creates the iou sender an iou sender with sender a sender and receiver a receiver
+    a party creates an iou sender with sender a sender and receiver a receiver
     and the party is different from the receiver.
 
 it must not be true that
-    a party creates the iou sender an iou sender with sender a sender and receiver a receiver
+    a party creates an iou sender with sender a sender and receiver a receiver
     and the iou sender is active.
 
 % IouSender: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -409,46 +409,46 @@ it must not be true that
     and it is not the case that the iou sender is active.
 
 % IouSender.Send_Iou (nonconsuming): the controller (sender) must submit it, and the contract must be active
-when a party exercises send iou on the iou sender an iou sender with iou cid an iou cid creating an iou
-    and the iou cid is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-    and the iou cid is an iou with issuer a second issuer, owner a second owner, cash currency a second cash currency and cash amount a second cash amount
+when a party exercises send iou on an iou sender with iou cid a value creating an iou
+    and the value is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    and the value is an iou with issuer a second issuer, owner a second owner, cash currency a second cash currency and cash amount a second cash amount
     and the iou sender is an iou sender with sender a sender and receiver a receiver
 then the iou is an iou with issuer the issuer, owner the receiver, cash currency the cash currency and cash amount the cash amount
-    and it is not the case that the iou cid is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
+    and it is not the case that the value is an iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party exercises send iou on the iou sender an iou sender with iou cid an iou cid creating an iou
+    a party exercises send iou on an iou sender with iou cid a value creating an iou
     and the party is different from the sender of the iou sender.
 
 it must not be true that
-    a party exercises send iou on the iou sender an iou sender with iou cid an iou cid creating an iou
+    a party exercises send iou on an iou sender with iou cid a value creating an iou
     and it is not the case that the iou sender is active.
 
 it must not be true that
-    a party exercises send iou on the iou sender an iou sender with iou cid an iou cid creating an iou
-    and it is not the case that the iou cid is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount at a time
+    a party exercises send iou on an iou sender with iou cid a value creating an iou
+    and it is not the case that the value is an iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount at a time
     and the iou sender is an iou sender with sender a sender and receiver a receiver.
 
 it must not be true that
-    a party exercises send iou on the iou sender an iou sender with iou cid an iou cid creating an iou
+    a party exercises send iou on an iou sender with iou cid a value creating an iou
     and the iou sender is an iou sender with sender a sender and receiver a receiver
-    and the cash amount of the iou cid <= 0.0.
+    and the cash amount of the value <= 0.0.
 
 it must not be true that
-    a party exercises send iou on the iou sender an iou sender with iou cid an iou cid creating an iou
+    a party exercises send iou on an iou sender with iou cid a value creating an iou
     and the sender of the iou sender is a third party
-    and the third party is different from the owner of the iou cid.
+    and the third party is different from the owner of the value.
 
 % NonTransitive: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the non transitive a non transitive with party a a party a and party b a party b
-then the non transitive is a non transitive with party a the party a and party b the party b.
+when a party creates a non transitive with party a a party a and party b a value
+then the non transitive is a non transitive with party a the party a and party b the value.
 
 it must not be true that
-    a party creates the non transitive a non transitive with party a a party a and party b a party b
+    a party creates a non transitive with party a a party a and party b a value
     and the party is different from the party a.
 
 it must not be true that
-    a party creates the non transitive a non transitive with party a a party a and party b a party b
+    a party creates a non transitive with party a a party a and party b a value
     and the non transitive is active.
 
 % NonTransitive: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -465,60 +465,60 @@ it must not be true that
     and it is not the case that the non transitive is active.
 
 % NonTransitive.TryA (consuming): the controller (partyA) must submit it, and the contract must be active
-when a party exercises try a on the non transitive a non transitive creating a second non transitive
+when a party exercises try a on a non transitive creating a second non transitive
     and the non transitive is a non transitive with party a a party a and party b a party b
 then the second non transitive is a non transitive with party a the party b and party b the party a
     and it is not the case that the non transitive is a non transitive with party a the party a and party b the party b.
 
 it must not be true that
-    a party exercises try a on the non transitive a non transitive creating a second non transitive
+    a party exercises try a on a non transitive creating a second non transitive
     and the party is different from the party a of the non transitive.
 
 it must not be true that
-    a party exercises try a on the non transitive a non transitive creating a second non transitive
+    a party exercises try a on a non transitive creating a second non transitive
     and it is not the case that the non transitive is active.
 
 it must not be true that
-    a party exercises try a on the non transitive a non transitive creating a second non transitive
+    a party exercises try a on a non transitive creating a second non transitive
     and the non transitive is a non transitive with party a a party a and party b a party b
     and the party b is different from the party a
     and the party b is different from the party a.
 
 % NonTransitive.TryB (consuming): the controller (partyB) must submit it, and the contract must be active
-when a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
-    and the other is a non transitive with party a a party a and party b a party b
+when a party exercises try b on a non transitive with other a value creating a second non transitive
+    and the value is a non transitive with party a a party a and party b a party b
     and the non transitive is a non transitive with party a a second party a and party b a second party b
-then it is not the case that the other is a non transitive with party a the party a and party b the party b.
+then it is not the case that the value is a non transitive with party a the party a and party b the party b.
 
-when a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
+when a party exercises try b on a non transitive with other a value creating a second non transitive
     and the non transitive is a non transitive with party a a party a and party b a party b
 then it is not the case that the non transitive is a non transitive with party a the party a and party b the party b.
 
-when a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
-    and the other is a non transitive with party a a party b and party b a party a
+when a party exercises try b on a non transitive with other a value creating a second non transitive
+    and the value is a non transitive with party a a party b and party b a party a
     and the non transitive is a non transitive with party a a second party a and party b a second party b
 then the second non transitive is a non transitive with party a the party a and party b the party b.
 
 it must not be true that
-    a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
+    a party exercises try b on a non transitive with other a value creating a second non transitive
     and the party is different from the party b of the non transitive.
 
 it must not be true that
-    a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
+    a party exercises try b on a non transitive with other a value creating a second non transitive
     and it is not the case that the non transitive is active.
 
 it must not be true that
-    a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
-    and the other is a non transitive with party a a party a and party b a party b
+    a party exercises try b on a non transitive with other a value creating a second non transitive
+    and the value is a non transitive with party a a party a and party b a party b
     and the non transitive is a non transitive with party a a second party a and party b a second party b
     and the party b is different from the party a
     and the party b is different from the party a.
 
 it must not be true that
-    a party exercises try b on the non transitive a non transitive with other an other creating a second non transitive
-    and the other is a non transitive with party a a party a and party b a party b
+    a party exercises try b on a non transitive with other a value creating a second non transitive
+    and the value is a non transitive with party a a party a and party b a party b
     and the non transitive is a non transitive with party a a second party a and party b a second party b
-    and the other is equal to the non transitive.
+    and the value is equal to the non transitive.
 
 % Daml (the script run on a Canton sandbox, or on the IDE Ledger of Daml Script when the script sets the time) ends with these active contracts (their payloads;
 % the ids are the ledger's):

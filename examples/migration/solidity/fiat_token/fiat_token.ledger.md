@@ -2,7 +2,7 @@
 
 Source: Solidity — Circle stablecoin-evm contracts/v1 (FiatTokenV1, Ownable, Pausable, Blacklistable), transcribed to Solidity 0.8 in contracts/FiatTokenSubset.sol, contracts/FiatTokenSubset.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-10
+Date: 2026-12-31
 Source licence: Apache-2.0 (Circle stablecoin-evm)
 
 ## Summary
@@ -86,4 +86,15 @@ Contract: FiatTokenSubset (contracts/FiatTokenSubset.sol).
 
 ## What it costs to deploy
 
-Not measured: the translator or the EVM tools are not installed here
+*Deploy as Solidity* writes this twin back as a contract; these are that contract's figures, measured with solc 0.8.26 at the cancun fork, optimiser 200 runs. Gas is what the EVM used; *intrinsic* is the 21,000 a transaction pays plus its calldata (EIP-2028); *total* is what the sender is charged.
+
+| | Bytes | Limit | |
+|---|---|---|---|
+| deployed bytecode | 6413 | 24,576 (EIP-170) | 26.1% |
+| creation code | 6664 | 49,152 (EIP-3860) | 13.6% |
+
+Deployment: 0 gas.
+
+| Call | Gas | Intrinsic | Total | |
+|---|---|---|---|---|
+

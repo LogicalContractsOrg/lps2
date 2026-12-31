@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/LockingByChangingState.daml, daml/Utilities.daml
 Translator: the Daml translator
-Date: 2026-12-13
+Date: 2026-12-31
 
 ## Summary
 
@@ -41,4 +41,22 @@ A source element is **encoded** when a documented mapping rule translated it wit
 | consuming choice TransferProposal.RejectTransfer | choice | encoded | choice -> an action of its controller: laws for its creates and archives, constraints for its controller, the active contract and its assertions | reject_transfer |  |
 | consuming choice CoinProposal.AcceptProposal | choice | encoded | choice -> an action of its controller: laws for its creates and archives, constraints for its controller, the active contract and its assertions | accept_proposal |  |
 | script fun(LockingByChangingState,locking,[],app(var(script),[do([bind(list([var(issuer),var(owner),var(newOwner),var(locker)]),app(var(makePartiesFrom),[list([str(Bank),str(Me),str(You),str(Custodian Bank)])])),bind(var(propId),app(var(submit),[var(issuer),do([expr(app(var(createCmd),[rec(con(CoinProposal),[owner-var(owner),issuer-var(issuer),amount-num(100.0)])]))])])),bind(var(coinCid),app(var(submit),[var(owner),do([expr(app(var(exerciseCmd),[var(propId),con(AcceptProposal)]))])])),bind(var(lockedCid),app(var(submit),[var(owner),do([expr(app(var(exerciseCmd),[var(coinCid),rec(con(Lock),[newLocker-var(locker)])]))])])),expr(app(var(submitMustFail),[var(owner),do([expr(app(var(exerciseCmd),[var(lockedCid),rec(con(Transfer),[newOwner-var(newOwner)])]))])])),bind(var(unlockedCid),app(var(submit),[var(locker),do([expr(app(var(exerciseCmd),[var(lockedCid),con(Unlock)]))])])),bind(var(propId),app(var(submit),[var(owner),do([expr(app(var(exerciseCmd),[var(unlockedCid),rec(con(Transfer),[newOwner-var(newOwner)])]))])])),expr(app(var(submit),[var(newOwner),do([expr(app(var(exerciseCmd),[var(propId),con(AcceptTransfer)]))])]))])])) | script | encoded | a Daml Script -> a scenario (its commands observed one per cycle) | fun(LockingByChangingState,locking,[],app(var(script),[do([bind(list([var(issuer),var(owner),var(newOwner),var(locker)]),app(var(makePartiesFrom),[list([str(Bank),str(Me),str(You),str(Custodian Bank)])])),bind(var(propId),app(var(submit),[var(issuer),do([expr(app(var(createCmd),[rec(con(CoinProposal),[owner-var(owner),issuer-var(issuer),amount-num(100.0)])]))])])),bind(var(coinCid),app(var(submit),[var(owner),do([expr(app(var(exerciseCmd),[var(propId),con(AcceptProposal)]))])])),bind(var(lockedCid),app(var(submit),[var(owner),do([expr(app(var(exerciseCmd),[var(coinCid),rec(con(Lock),[newLocker-var(locker)])]))])])),expr(app(var(submitMustFail),[var(owner),do([expr(app(var(exerciseCmd),[var(lockedCid),rec(con(Transfer),[newOwner-var(newOwner)])]))])])),bind(var(unlockedCid),app(var(submit),[var(locker),do([expr(app(var(exerciseCmd),[var(lockedCid),con(Unlock)]))])])),bind(var(propId),app(var(submit),[var(owner),do([expr(app(var(exerciseCmd),[var(unlockedCid),rec(con(Transfer),[newOwner-var(newOwner)])]))])])),expr(app(var(submit),[var(newOwner),do([expr(app(var(exerciseCmd),[var(propId),con(AcceptTransfer)]))])]))])])) |  |
+
+## Wording to review
+
+13 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+
+- `*a party* creates *a lockable coin* with owner *an owner*, issuer *an issuer*, amount *an amount* and locker *a locker*`
+- `*a party* creates *a transfer proposal* with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *an amount*, coin locker *a coin locker* and new owner *a new owner*`
+- `*a party* creates the coin proposal *a coin proposal* with owner *an owner*, issuer *an issuer* and amount *an amount*`
+- `*a party* archives the lockable coin *a lockable coin*`
+- `*a party* archives the transfer proposal *a transfer proposal*`
+- `*a party* archives the coin proposal *a coin proposal*`
+- `*a party* exercises transfer on the lockable coin *a lockable coin* with new owner *a value* creating *a transfer proposal*`
+- `*a party* exercises lock on the lockable coin *a lockable coin* with new locker *a value* creating *a second lockable coin*`
+- `*a party* exercises unlock on the lockable coin *a lockable coin* creating *a second lockable coin*`
+- `*a party* exercises withdraw transfer on *a transfer proposal* creating *a lockable coin*`
+- `*a party* exercises accept transfer on the transfer proposal *a transfer proposal* creating *a lockable coin*`
+- `*a party* exercises reject transfer on *a transfer proposal*`
+- `*a party* exercises accept proposal on the coin proposal *a coin proposal* creating *a lockable coin*`
 

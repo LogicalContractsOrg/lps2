@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/CoinIssuance.daml, daml/Utilities.daml
 Translator: the Daml translator
-Date: 2026-12-13
+Date: 2026-12-31
 
 ## Summary
 
@@ -64,4 +64,34 @@ A source element is **encoded** when a documented mapping rule translated it wit
 ## Residue
 
 - **consuming choice LockedCoin.Clawback** (choice) — a choice outside the subset; in the program: locked_coin_clawback. the statement `getTime` is outside the subset (time, case, abort, a helper)
+
+## Wording to review
+
+25 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+
+- `the coin agreement issuer of *a coin issue proposal* is *a party*`
+- `the coin agreement owner of *a coin issue proposal* is *a party*`
+- `the coin owner of *a locked coin* is *a party*`
+- `the coin issuer of *a locked coin* is *a party*`
+- `*a party* creates the coin master *a coin master* with issuer *a value*`
+- `*a party* creates *a coin issue proposal* with coin agreement issuer *a coin agreement issuer* and coin agreement owner *a coin agreement owner*`
+- `*a party* creates *a coin issue agreement* with issuer *an issuer* and owner *an owner*`
+- `*a party* creates *a coin* with owner *an owner*, issuer *an issuer*, amount *an amount* and delegates party list *a delegates party list*`
+- `*a party* creates *a locked coin* with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *an amount*, coin delegates party list *a coin delegates party list*, maturity *a maturity* and locker *a locker*`
+- `*a party* creates *a transfer proposal* with coin owner *a coin owner*, coin issuer *a coin issuer*, coin amount *an amount*, coin delegates party list *a coin delegates party list* and new owner *a new owner*`
+- `*a party* archives the coin master *a coin master*`
+- `*a party* archives the coin issue proposal *a coin issue proposal*`
+- `*a party* archives the coin issue agreement *a coin issue agreement*`
+- `*a party* archives the coin *a coin*`
+- `*a party* archives the locked coin *a locked coin*`
+- `*a party* archives the transfer proposal *a transfer proposal*`
+- `*a party* exercises invite on the coin master *a coin master* with owner *a value* creating *a coin issue proposal*`
+- `*a party* exercises accept coin proposal on the coin issue proposal *a coin issue proposal* creating *a coin issue agreement*`
+- `*a party* exercises issue on the coin issue agreement *a coin issue agreement* with amount *an amount* creating *a coin*`
+- `*a party* exercises transfer on the coin *a coin* with new owner *a value* creating *a transfer proposal*`
+- `*a party* exercises lock on *a coin* with maturity *a maturity* and locker *a locker* creating *a locked coin*`
+- `*a party* exercises disclose on *a coin* with p *a value* creating *a second coin*`
+- `*a party* exercises withdraw proposal on *a transfer proposal* creating *a coin*`
+- `*a party* exercises accept transfer on the transfer proposal *a transfer proposal* creating *a coin*`
+- `*a party* exercises reject transfer on *a transfer proposal*`
 

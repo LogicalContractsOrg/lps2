@@ -26,9 +26,9 @@ the fluents are:
     the cell *a thing* by *a second thing* holds *a role*; known as cell.
     *a role* has the move; known as control.
     *an id* line count *a role* with *a num*; known as line_count.
-    *a role* is the num letter lines of *a num*; known as num_letter_lines.
-    *a role* is the num number lines of *a num*; known as num_number_lines.
-    *a role* is the num vertical lines of *a num*; known as num_vertical_lines.
+    *a role* is the num letter lines of *a number*; known as num_letter_lines.
+    *a role* is the num number lines of *a number*; known as num_number_lines.
+    *a role* is the num vertical lines of *a number*; known as num_vertical_lines.
     the move place with *a thing* and *a second thing* is legal; known as legal_place.
     *a thing* is majority letters; known as majority_letters.
     *a thing* is majority numbers; known as majority_numbers.
@@ -338,28 +338,28 @@ when the move place with a thing and a second thing is made
     and a role has the move
     and an id inrow the thing with the second thing
     and the id is the one short of line majority of the role
-    and the role is the num letter lines of a num
-    and the succ of the num is a majreq
+    and the role is the num letter lines of a number
+    and the succ of the number is a majreq
 then the role is the num letter lines of the majreq
-    and it is not the case that the role is the num letter lines of the num.
+    and it is not the case that the role is the num letter lines of the number.
 
 when the move place with a thing and a second thing is made
     and a role has the move
     and an id incol the thing with the second thing
     and the id is the one short of line majority of the role
-    and the role is the num number lines of a num
-    and the succ of the num is a majreq
+    and the role is the num number lines of a number
+    and the succ of the number is a majreq
 then the role is the num number lines of the majreq
-    and it is not the case that the role is the num number lines of the num.
+    and it is not the case that the role is the num number lines of the number.
 
 when the move place with a thing and a second thing is made
     and a role has the move
     and an id inver the thing with the second thing
     and the id is the one short of line majority of the role
-    and the role is the num vertical lines of a num
-    and the succ of the num is a majreq
+    and the role is the num vertical lines of a number
+    and the succ of the number is a majreq
 then the role is the num vertical lines of the majreq
-    and it is not the case that the role is the num vertical lines of the num.
+    and it is not the case that the role is the num vertical lines of the number.
 
 when the move place with a thing and a second thing is made
     and red has the move

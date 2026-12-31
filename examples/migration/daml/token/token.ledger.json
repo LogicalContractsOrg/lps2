@@ -29,12 +29,16 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["daml/Token_Test.daml" ],
-    "date":"2026-12-13",
+    "date":"2026-12-31",
     "program":"token",
     "source":"a Daml project (Daml 3, Canton)",
     "translator":"the Daml translator"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":0
+  "source_tests":0,
+  "wording_to_review": [
+    "*a party* creates the token *a token* with owner *a value*",
+    "*a party* archives the token *a token*"
+  ]
 }

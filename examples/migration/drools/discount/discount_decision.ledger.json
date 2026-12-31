@@ -26,12 +26,17 @@
   },
   "meta": {
     "artifacts": ["discount.drl" ],
-    "date":"2026-12-09",
+    "date":"2026-12-31",
     "program":"discount",
     "source":"a Drools rule base (DRL), as a decision service",
     "translator":"LE2 migration/drools (drl_twin.pl)"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":1
+  "source_tests":1,
+  "wording_to_review": [
+    "there is a customer called *a name* with tier *a value*",
+    "there is an order for *a customer* with size *a value*",
+    "there is a discount for *a customer* with rate *a value*"
+  ]
 }

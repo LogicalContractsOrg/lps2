@@ -181,12 +181,16 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["daml/Restrictions.daml" ],
-    "date":"2026-12-13",
+    "date":"2026-12-31",
     "program":"restrictions",
     "source":"a Daml project (Daml 3, Canton)",
     "translator":"the Daml translator"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":0
+  "source_tests":0,
+  "wording_to_review": [
+    "*a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*",
+    "*a party* exercises transfer on the simple iou *a simple iou* with new owner *a value* creating *a second simple iou*"
+  ]
 }

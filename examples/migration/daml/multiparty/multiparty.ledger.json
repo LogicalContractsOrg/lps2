@@ -93,12 +93,22 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["daml/MultiplePartyAgreement.daml", "daml/Utilities.daml" ],
-    "date":"2026-12-13",
+    "date":"2026-12-31",
     "program":"multiparty",
     "source":"a Daml project (Daml 3, Canton)",
     "translator":"the Daml translator"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":0
+  "source_tests":0,
+  "wording_to_review": [
+    "the final contract signatories of *a pending* is *a value*",
+    "the already signed of *a pending* is *a value*",
+    "*a party* creates *an agreement* with signatories party list *a value*",
+    "*a party* creates the pending *a pending* with final contract signatories party list *a final contract signatories party list* and already signed party list *an already signed party list*",
+    "*a party* archives the agreement *an agreement*",
+    "*a party* archives the pending *a pending*",
+    "*a party* exercises sign on the pending *a pending* with signer *a value* creating *a second pending*",
+    "*a party* exercises finalize on the pending *a pending* with signer *a value* creating *an agreement*"
+  ]
 }

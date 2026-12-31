@@ -2,7 +2,7 @@
 
 Source: Solidity — contracts/Airdrop.sol: batch calls, the loops over arrays of Phase 1e (d), contracts/Airdrop.sol
 Translator: the Solidity translator (with solcjs)
-Date: 2026-12-10
+Date: 2026-12-31
 Source licence: MIT
 
 ## Summary
@@ -51,4 +51,4 @@ Contract: Airdrop (contracts/Airdrop.sol).
 
 ## What it costs to deploy
 
-Not measured: the translator or the EVM tools are not installed here
+Not measured: this twin is not translated back to Solidity: a condition calls member(F,C), which is Prolog, not state the contract holds.

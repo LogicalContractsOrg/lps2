@@ -22,7 +22,7 @@ the knowledge base my token extends erc20, pausable.
 the maximum time is 10.
 
 the actions are:
-    *a minter* mints *an amount* for *a recipient*; known as mint.
+    *a caller* mints *an amount* for *a recipient*; known as mint.
 
 the knowledge base my token includes:
 
@@ -33,28 +33,28 @@ initially the name of the token is "MyToken"
 % mint
 % reverts: OwnableUnauthorizedAccount
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the owner of the token is an account
-    and the account is different from the minter.
+    and the account is different from the caller.
 
 % reverts: ERC20InvalidReceiver
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the recipient is equal to the zero address.
 
 % reverts: EnforcedPause
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the token is paused.
 
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the total supply is a second amount
     and the largest whole number is a thing
     and second amount + amount > the thing.
 
-when a minter mints an amount for a recipient
+when a caller mints an amount for a recipient
 then the total supply that is a second amount becomes second amount + amount
     and the balance of the recipient that is a third amount becomes third amount + amount.
 

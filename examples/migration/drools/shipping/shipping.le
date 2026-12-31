@@ -21,11 +21,11 @@ the actions are:
     the order with id *an id* and state *a state* ends; known as order_ends.
     the state of the order with id *an id* becomes *a state*; known as order_state_becomes.
     a shipment starts for *an order*; known as shipment_starts.
-    the level of the stock becomes *a level*; known as stock_level_becomes.
+    the level of the stock becomes *a value*; known as stock_level_becomes.
 
 the fluents are:
     there is an order with id *an id* and state *a state*; known as order.
-    there is a stock with level *a level*; known as stock.
+    there is a stock with level *a value*; known as stock.
     there is a shipment for *an order*; known as shipment.
 
 the knowledge base shipping includes:

@@ -18,12 +18,12 @@ the target language is: lps.
 the maximum time is 10.
 
 the actions are:
-    a discount starts for *a customer* with rate *a rate*; known as discount_starts.
+    a discount starts for *a customer* with rate *a value*; known as discount_starts.
 
 the fluents are:
-    there is a customer called *a name* with tier *a tier*; known as customer.
-    there is an order for *a customer* with size *a size*; known as order.
-    there is a discount for *a customer* with rate *a rate*; known as discount.
+    there is a customer called *a name* with tier *a value*; known as customer.
+    there is an order for *a customer* with size *a value*; known as order.
+    there is a discount for *a customer* with rate *a value*; known as discount.
 
 the knowledge base discount includes:
 
@@ -33,7 +33,7 @@ the text of the rule base is at "sources/discount.drl".
 rule Gold_customers_with_a_large_order_get_the_best_rate:
 if there is an order for a customer with size large
     and there is a customer called the customer with tier gold
-    and it is not the case that there is a discount for the customer with rate a rate
+    and it is not the case that there is a discount for the customer with rate a value
 then a discount starts for the customer with rate best.
 
 when a discount starts for a customer with rate best
@@ -43,7 +43,7 @@ then there is a discount for the customer with rate best.
 rule Everyone_else_with_a_large_order_gets_the_standard_rate:
 if there is an order for a customer with size large
     and it is not the case that there is a customer called the customer with tier gold
-    and it is not the case that there is a discount for the customer with rate a rate
+    and it is not the case that there is a discount for the customer with rate a value
 then a discount starts for the customer with rate standard.
 
 when a discount starts for a customer with rate standard

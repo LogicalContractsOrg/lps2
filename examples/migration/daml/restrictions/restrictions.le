@@ -21,21 +21,21 @@ the target language is: lps.
 the maximum time is 9.
 
 the actions are:
-    *a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as create_simple_iou.
-    *a party* archives the simple iou *a simple iou*; known as archive_simple_iou.
-    *a party* exercises transfer on the simple iou *a simple iou* with new owner *a new owner* creating *a second simple iou*; known as transfer.
+    *a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*; known as create_simple_iou.
+    *a party* archives *a simple iou*; known as archive_simple_iou.
+    *a party* exercises transfer on the simple iou *a simple iou* with new owner *a value* creating *a second simple iou*; known as transfer.
 
 the fluents are:
     *a simple iou* is a simple iou with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *a cash amount*; known as simple_iou.
     *a simple iou* is active; known as simple_iou_active.
     the issuer of *a simple iou* is *a party*; known as simple_iou_issuer.
     the owner of *a simple iou* is *a party*; known as simple_iou_owner.
-    the cash amount of *a simple iou* is *a cash amount*; known as simple_iou_cash_amount.
+    the cash amount of *a simple iou* is *an amount*; known as simple_iou_cash_amount.
 
 the functions are:
     the issuer of *a simple iou* is *a party*; known as simple_iou_issuer.
     the owner of *a simple iou* is *a party*; known as simple_iou_owner.
-    the cash amount of *a simple iou* is *a cash amount*; known as simple_iou_cash_amount.
+    the cash amount of *a simple iou* is *an amount*; known as simple_iou_cash_amount.
 
 the knowledge base restrictions includes:
 
@@ -50,61 +50,61 @@ the issuer of a simple iou is a party at a time if
 the owner of a simple iou is a party at a time if
     the simple iou is a simple iou with issuer an issuer, owner the party, cash currency a cash currency and cash amount a cash amount at the time.
 
-the cash amount of a simple iou is a cash amount at a time if
-    the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount the cash amount at the time.
+the cash amount of a simple iou is an amount at a time if
+    the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount the amount at the time.
 
 % SimpleIou: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-then the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
+when a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+then the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the amount.
 
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
-    and the cash amount <= 0.0.
+    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
+    and the amount <= 0.0.
 
 % ensure of SimpleIou not stated: `T.length cash.currency` is outside the subset
 % ensure of SimpleIou not stated: the condition `T.isUpper cash.currency` has no LE form here
 it must not be true that
-    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+    a party creates the simple iou a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount an amount
     and the simple iou is active.
 
 % SimpleIou: archiving one (Daml's Archive choice) is for its signatories, and it must be active
-when a party archives the simple iou a simple iou
+when a party archives a simple iou
     and the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
 then it is not the case that the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party archives the simple iou a simple iou
+    a party archives a simple iou
     and the party is different from the issuer of the simple iou.
 
 it must not be true that
-    a party archives the simple iou a simple iou
+    a party archives a simple iou
     and it is not the case that the simple iou is active.
 
 % SimpleIou.Transfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
-    and the simple iou is a simple iou with issuer an issuer, owner a second owner, cash currency a cash currency and cash amount a cash amount
-then the second simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount
-    and it is not the case that the simple iou is a simple iou with issuer the issuer, owner the second owner, cash currency the cash currency and cash amount the cash amount.
+when a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
+    and the simple iou is a simple iou with issuer an issuer, owner an owner, cash currency a cash currency and cash amount a cash amount
+then the second simple iou is a simple iou with issuer the issuer, owner the value, cash currency the cash currency and cash amount the cash amount
+    and it is not the case that the simple iou is a simple iou with issuer the issuer, owner the owner, cash currency the cash currency and cash amount the cash amount.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
+    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
     and the party is different from the owner of the simple iou.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
+    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
     and it is not the case that the simple iou is active.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
+    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
     and the owner of the simple iou is a second party
-    and the second party is equal to the owner.
+    and the second party is equal to the value.
 
 it must not be true that
-    a party exercises transfer on the simple iou a simple iou with new owner an owner creating a second simple iou
+    a party exercises transfer on the simple iou a simple iou with new owner a value creating a second simple iou
     and the cash amount of the simple iou <= 0.0.
 
 % RESIDUE simple_iou_choice_1 BEGIN: choice

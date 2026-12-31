@@ -18,8 +18,8 @@ the target language is: lps.
 the maximum time is 6.
 
 the actions are:
-    *an owner* renounces the ownership; known as renounce_ownership.
-    *an owner* hands the ownership to *a new owner*; known as transfer_ownership.
+    *a caller* renounces the ownership; known as renounce_ownership.
+    *a caller* hands the ownership to *a new owner*; known as transfer_ownership.
 
 the fluents are:
     the owner of the token is *an account*; known as owner; the zero address by default.
@@ -31,32 +31,32 @@ initially the owner of the token is alice.
 % renounceOwnership
 % reverts: OwnableUnauthorizedAccount
 it must not be true that
-    an owner renounces the ownership
+    a caller renounces the ownership
     and the owner of the token is an account
-    and the account is different from the owner.
+    and the account is different from the caller.
 
-when an owner renounces the ownership
+when a caller renounces the ownership
     and the owner of the token is an account
 then it is not the case that the owner of the token is the account.
 
 % transferOwnership
 % reverts: OwnableUnauthorizedAccount
 it must not be true that
-    an owner hands the ownership to a second owner
+    a caller hands the ownership to an owner
     and the owner of the token is an account
-    and the account is different from the owner.
+    and the account is different from the caller.
 
 % reverts: OwnableInvalidOwner
 it must not be true that
-    an owner hands the ownership to a second owner
-    and the second owner is equal to the zero address.
+    a caller hands the ownership to an owner
+    and the owner is equal to the zero address.
 
-when an owner hands the ownership to a second owner
+when a caller hands the ownership to an owner
     and the owner of the token is an account
 then it is not the case that the owner of the token is the account.
 
-when an owner hands the ownership to a second owner
-then the owner of the token is the second owner.
+when a caller hands the ownership to an owner
+then the owner of the token is the owner.
 
 % The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run
 % under LPS2 reaches (checked by the translator's tests; the calls the scenario marks

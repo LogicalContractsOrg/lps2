@@ -21,12 +21,18 @@
   "fidelity":null,
   "meta": {
     "artifacts": ["discount.drl" ],
-    "date":"2026-12-09",
+    "date":"2026-12-31",
     "program":"discount",
     "source":"a Drools rule base (DRL)",
     "translator":"LE2 migration/drools (drl_twin.pl, over LPS2's lps_drools.pl)"
   },
   "pending": [],
   "pending_expectations":0,
-  "source_tests":0
+  "source_tests":0,
+  "wording_to_review": [
+    "there is a customer called *a name* with tier *a value*",
+    "there is an order for *a customer* with size *a value*",
+    "there is a discount for *a customer* with rate *a value*",
+    "a discount starts for *a customer* with rate *a value*"
+  ]
 }

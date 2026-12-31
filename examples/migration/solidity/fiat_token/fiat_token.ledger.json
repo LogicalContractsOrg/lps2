@@ -1,5 +1,41 @@
 {
-  "cost": {"measured":false,"reason":"the translator or the EVM tools are not installed here"},
+  "cost": {
+    "calls": [],
+    "estimates": {
+      "creation": {"codeDepositCost":"1282600","executionCost":"infinite","totalCost":"infinite"},
+      "external": {
+	"allowance(address,address)":"infinite",
+	"approve(address,uint256)":"31015",
+	"balance(address)":"2571",
+	"blacklist(address)":"28379",
+	"blacklisted(address)":"2617",
+	"blacklister()":"2403",
+	"burn(uint256)":"infinite",
+	"configureMinter(address,uint256)":"52959",
+	"masterMinter()":"2448",
+	"mint(address,uint256)":"infinite",
+	"minter(address)":"2662",
+	"mintingAllowance(address)":"2528",
+	"owner()":"2403",
+	"pause()":"27711",
+	"paused()":"2415",
+	"pauser()":"2425",
+	"removeMinter(address)":"35660",
+	"totalSupply()":"2329",
+	"transfer(address,uint256)":"infinite",
+	"transferFrom(address,address,uint256)":"infinite",
+	"transferOwnership(address)":"28350",
+	"unblacklist(address)":"30615",
+	"unpause()":"29843",
+	"updateBlacklister(address)":"28307",
+	"updateMasterMinter(address)":"28395",
+	"updatePauser(address)":"28329"
+      }
+    },
+    "optimizer": {"enabled":true,"runs":200},
+    "size": {"creation":6664,"deployed":6413},
+    "solc":"0.8.26"
+  },
   "counts": {"approximated":12,"encoded":29,"residue":0},
   "entries": [
     {
@@ -356,7 +392,7 @@
       "Circle stablecoin-evm contracts/v1 (FiatTokenV1, Ownable, Pausable, Blacklistable), transcribed to Solidity 0.8 in contracts/FiatTokenSubset.sol",
       "contracts/FiatTokenSubset.sol"
     ],
-    "date":"2026-12-10",
+    "date":"2026-12-31",
     "licence":"Apache-2.0 (Circle stablecoin-evm)",
     "program":"fiat_token",
     "source":"Solidity",

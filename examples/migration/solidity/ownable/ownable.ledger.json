@@ -1,5 +1,14 @@
 {
-  "cost": {"measured":false,"reason":"the translator or the EVM tools are not installed here"},
+  "cost": {
+    "calls": [],
+    "estimates": {
+      "creation": {"codeDepositCost":"126200","executionCost":"infinite","totalCost":"infinite"},
+      "external": {"owner()":"2323","renounceOwnership()":"27631","transferOwnership(address)":"28248"}
+    },
+    "optimizer": {"enabled":true,"runs":200},
+    "size": {"creation":765,"deployed":631},
+    "solc":"0.8.26"
+  },
   "counts": {"approximated":2,"encoded":5,"residue":0},
   "entries": [
     {
@@ -67,7 +76,7 @@
   },
   "meta": {
     "artifacts": ["OpenZeppelin Contracts 5.0.2, access/Ownable.sol", "contracts/RefOwnable.sol" ],
-    "date":"2026-12-10",
+    "date":"2026-12-31",
     "licence":"MIT (OpenZeppelin Contracts)",
     "program":"ownable",
     "source":"Solidity",

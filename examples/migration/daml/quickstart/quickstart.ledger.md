@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/Iou.daml, daml/IouTrade.daml, daml/Tests/Iou.daml, daml/Tests/Trade.daml
 Translator: the Daml translator
-Date: 2026-12-13
+Date: 2026-12-31
 
 ## Summary
 
@@ -56,4 +56,27 @@ A source element is **encoded** when a documented mapping rule translated it wit
 ## Residue
 
 - **choice Iou_RemoveObserver : IouCid** (choice) — inside a template, outside the subset; in the program: Iou. 
+
+## Wording to review
+
+18 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+
+- `the currency of *an iou* is *a value*`
+- `the base iou cid of *an iou trade* is *a value*`
+- `the iou issuer of *an iou transfer* is *a party*`
+- `the iou owner of *an iou transfer* is *a party*`
+- `the iou amount of *an iou transfer* is *an amount*`
+- `*a party* creates the iou *an iou* with issuer *an issuer*, owner *an owner*, currency *a currency*, amount *an amount* and observers party list *an observers party list*`
+- `*a party* creates *an iou transfer* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou currency *an iou currency*, iou amount *an amount*, iou observers party list *an iou observers party list* and new owner *a new owner*`
+- `*a party* creates *an iou trade* with buyer *a buyer*, seller *a seller*, base iou cid *a base iou cid*, base issuer *a base issuer*, base currency *a base currency*, base amount *an amount*, quote issuer *a quote issuer*, quote currency *a quote currency* and quote amount *a second amount*`
+- `*a party* archives the iou *an iou*`
+- `*a party* archives the iou transfer *an iou transfer*`
+- `*a party* archives the iou trade *an iou trade*`
+- `*a party* exercises split on the iou *an iou* with split amount *an amount* creating *a second iou* and *a third iou*`
+- `*a party* exercises merge on the iou *an iou* with other cid *a value* creating *a second iou*`
+- `*a party* exercises transfer on the iou *an iou* with new owner *a value* creating *an iou transfer*`
+- `*a party* exercises add observer on *an iou* with new observer *a value* creating *a second iou*`
+- `*a party* exercises accept on the iou transfer *an iou transfer* creating *an iou*`
+- `*a party* exercises accept on *an iou trade* with quote iou cid *a value* creating *an iou* and *a second iou*`
+- `*a party* exercises trade proposal reject on *an iou trade*`
 

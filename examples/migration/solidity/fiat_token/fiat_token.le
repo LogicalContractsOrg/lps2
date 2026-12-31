@@ -20,21 +20,21 @@ the target language is: lps.
 the maximum time is 16.
 
 the actions are:
-    *an owner* hands the ownership to *a new owner*; known as transfer_ownership.
-    *a pauser* pauses the token; known as pause.
-    *a pauser* unpauses the token; known as unpause.
-    *an owner* appoints *an account* pauser; known as update_pauser.
-    *a blacklister* blacklists *an account*; known as blacklist.
-    *a blacklister* clears *an account* from the blacklist; known as unblacklist.
-    *an owner* appoints *an account* blacklister; known as update_blacklister.
-    *a minter* mints *an amount* for *a recipient*; known as mint.
+    *a caller* hands the ownership to *a new owner*; known as transfer_ownership.
+    *a caller* pauses the token; known as pause.
+    *a caller* unpauses the token; known as unpause.
+    *a caller* appoints *an account* as pauser; known as update_pauser.
+    *a caller* blacklists *an account*; known as blacklist.
+    *a caller* clears *an account* from the blacklist; known as unblacklist.
+    *a caller* appoints *an account* as blacklister; known as update_blacklister.
+    *a caller* mints *an amount* for *a recipient*; known as mint.
     *an owner* approves *a spender* for *an amount*; known as approve.
     *a spender* moves *an amount* from *an owner* to *a recipient*; known as transfer_from.
     *a sender* transfers *an amount* to *a recipient*; known as transfer.
-    *a master minter* allows *a minter* to mint up to *an amount*; known as configure_minter.
-    *a master minter* removes the minter *a minter*; known as remove_minter.
-    *a minter* burns *an amount*; known as burn.
-    *an owner* appoints *an account* master minter; known as update_master_minter.
+    *a caller* allows *an account* to mint up to *an amount*; known as configure_minter.
+    *a caller* removes *an account* from the minters; known as remove_minter.
+    *a caller* burns *an amount*; known as burn.
+    *a caller* appoints *an account* as master minter; known as update_master_minter.
 
 the fluents are:
     the owner of the token is *an account*; known as owner; the zero address by default.
@@ -60,155 +60,155 @@ initially the total supply is 0
 % transferOwnership
 % reverts: Ownable: new owner is the zero address
 it must not be true that
-    an owner hands the ownership to a second owner
-    and the second owner is equal to the zero address.
+    a caller hands the ownership to an owner
+    and the owner is equal to the zero address.
 
 % reverts: Ownable: caller is not the owner
 it must not be true that
-    an owner hands the ownership to a second owner
+    a caller hands the ownership to an owner
     and the owner of the token is an account
-    and the owner is different from the account.
+    and the caller is different from the account.
 
-when an owner hands the ownership to a second owner
+when a caller hands the ownership to an owner
     and the owner of the token is an account
 then it is not the case that the owner of the token is the account.
 
-when an owner hands the ownership to a second owner
-then the owner of the token is the second owner.
+when a caller hands the ownership to an owner
+then the owner of the token is the owner.
 
 % pause
 % reverts: Pausable: caller is not the pauser
 it must not be true that
-    a pauser pauses the token
+    a caller pauses the token
     and the pauser of the token is an account
-    and the pauser is different from the account.
+    and the caller is different from the account.
 
-when a pauser pauses the token
+when a caller pauses the token
 then the token is paused.
 
 % unpause
 % reverts: Pausable: caller is not the pauser
 it must not be true that
-    a pauser unpauses the token
+    a caller unpauses the token
     and the pauser of the token is an account
-    and the pauser is different from the account.
+    and the caller is different from the account.
 
-when a pauser unpauses the token
+when a caller unpauses the token
 then it is not the case that the token is paused.
 
 % updatePauser
 % reverts: Pausable: new pauser is the zero address
 it must not be true that
-    an owner appoints an account pauser
+    a caller appoints an account as pauser
     and the account is equal to the zero address.
 
 % reverts: Ownable: caller is not the owner
 it must not be true that
-    an owner appoints an account pauser
+    a caller appoints an account as pauser
     and the owner of the token is a second account
-    and the owner is different from the second account.
+    and the caller is different from the second account.
 
-when an owner appoints an account pauser
+when a caller appoints an account as pauser
     and the pauser of the token is a second account
 then it is not the case that the pauser of the token is the second account.
 
-when an owner appoints an account pauser
+when a caller appoints an account as pauser
 then the pauser of the token is the account.
 
 % blacklist
 % reverts: Blacklistable: caller is not the blacklister
 it must not be true that
-    a blacklister blacklists an account
+    a caller blacklists an account
     and the blacklister of the token is a second account
-    and the blacklister is different from the second account.
+    and the caller is different from the second account.
 
-when a blacklister blacklists an account
+when a caller blacklists an account
 then the account is on the blacklist.
 
 % unBlacklist
 % reverts: Blacklistable: caller is not the blacklister
 it must not be true that
-    a blacklister clears an account from the blacklist
+    a caller clears an account from the blacklist
     and the blacklister of the token is a second account
-    and the blacklister is different from the second account.
+    and the caller is different from the second account.
 
-when a blacklister clears an account from the blacklist
+when a caller clears an account from the blacklist
 then it is not the case that the account is on the blacklist.
 
 % updateBlacklister
 % reverts: Blacklistable: new blacklister is the zero address
 it must not be true that
-    an owner appoints an account blacklister
+    a caller appoints an account as blacklister
     and the account is equal to the zero address.
 
 % reverts: Ownable: caller is not the owner
 it must not be true that
-    an owner appoints an account blacklister
+    a caller appoints an account as blacklister
     and the owner of the token is a second account
-    and the owner is different from the second account.
+    and the caller is different from the second account.
 
-when an owner appoints an account blacklister
+when a caller appoints an account as blacklister
     and the blacklister of the token is a second account
 then it is not the case that the blacklister of the token is the second account.
 
-when an owner appoints an account blacklister
+when a caller appoints an account as blacklister
 then the blacklister of the token is the account.
 
 % mint
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the total supply is a second amount
     and the largest whole number is a thing
     and second amount + amount > the thing.
 
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the balance of the recipient is a second amount
     and the largest whole number is a thing
     and second amount + amount > the thing.
 
 % reverts: FiatToken: mint amount exceeds minterAllowance
 it must not be true that
-    a minter mints an amount for a recipient
-    and the minting allowance of the minter is a second amount
+    a caller mints an amount for a recipient
+    and the minting allowance of the caller is a second amount
     and the amount > the second amount.
 
 % reverts: FiatToken: mint amount not greater than 0
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the amount <= 0.
 
 % reverts: FiatToken: mint to the zero address
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the recipient is equal to the zero address.
 
 % reverts: Blacklistable: account is blacklisted
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the recipient is on the blacklist.
 
 % reverts: Blacklistable: account is blacklisted
 it must not be true that
-    a minter mints an amount for a recipient
-    and the minter is on the blacklist.
+    a caller mints an amount for a recipient
+    and the caller is on the blacklist.
 
 % reverts: FiatToken: caller is not a minter
 it must not be true that
-    a minter mints an amount for a recipient
-    and it is not the case that the minter is a minter of the token.
+    a caller mints an amount for a recipient
+    and it is not the case that the caller is a minter of the token.
 
 % reverts: Pausable: paused
 it must not be true that
-    a minter mints an amount for a recipient
+    a caller mints an amount for a recipient
     and the token is paused.
 
-when a minter mints an amount for a recipient
+when a caller mints an amount for a recipient
 then the total supply that is a second amount becomes second amount + amount
     and the balance of the recipient that is a third amount becomes third amount + amount
-    and the minting allowance of the minter that is a fourth amount becomes fourth amount - amount.
+    and the minting allowance of the caller that is a fourth amount becomes fourth amount - amount.
 
 % approve
 % reverts: ERC20: approve to the zero address
@@ -330,84 +330,84 @@ then the balance of the sender that is a second amount becomes second amount - a
 % configureMinter
 % reverts: FiatToken: caller is not the masterMinter
 it must not be true that
-    a master minter allows a minter to mint up to an amount
-    and the master minter of the token is an account
-    and the master minter is different from the account.
+    a caller allows an account to mint up to an amount
+    and the master minter of the token is a second account
+    and the caller is different from the second account.
 
 % reverts: Pausable: paused
 it must not be true that
-    a master minter allows a minter to mint up to an amount
+    a caller allows an account to mint up to an amount
     and the token is paused.
 
-when a master minter allows a minter to mint up to an amount
-then the minter is a minter of the token
-    and the minting allowance of the minter that is a second amount becomes the amount.
+when a caller allows an account to mint up to an amount
+then the account is a minter of the token
+    and the minting allowance of the account that is a second amount becomes the amount.
 
 % removeMinter
 % reverts: FiatToken: caller is not the masterMinter
 it must not be true that
-    a master minter removes the minter a minter
-    and the master minter of the token is an account
-    and the master minter is different from the account.
+    a caller removes an account from the minters
+    and the master minter of the token is a second account
+    and the caller is different from the second account.
 
-when a master minter removes the minter a minter
-then the minting allowance of the minter that is an amount becomes 0
-    and it is not the case that the minter is a minter of the token.
+when a caller removes an account from the minters
+then the minting allowance of the account that is an amount becomes 0
+    and it is not the case that the account is a minter of the token.
 
 % burn
 % reverts: Panic 0x11 (arithmetic overflow or underflow)
 it must not be true that
-    a minter burns an amount
+    a caller burns an amount
     and the total supply is a second amount
     and the second amount < the amount.
 
 % reverts: FiatToken: burn amount exceeds balance
 it must not be true that
-    a minter burns an amount
-    and the balance of the minter is a second amount
+    a caller burns an amount
+    and the balance of the caller is a second amount
     and the second amount < the amount.
 
 % reverts: FiatToken: burn amount not greater than 0
 it must not be true that
-    a minter burns an amount
+    a caller burns an amount
     and the amount <= 0.
 
 % reverts: Blacklistable: account is blacklisted
 it must not be true that
-    a minter burns an amount
-    and the minter is on the blacklist.
+    a caller burns an amount
+    and the caller is on the blacklist.
 
 % reverts: FiatToken: caller is not a minter
 it must not be true that
-    a minter burns an amount
-    and it is not the case that the minter is a minter of the token.
+    a caller burns an amount
+    and it is not the case that the caller is a minter of the token.
 
 % reverts: Pausable: paused
 it must not be true that
-    a minter burns an amount
+    a caller burns an amount
     and the token is paused.
 
-when a minter burns an amount
+when a caller burns an amount
 then the total supply that is a second amount becomes second amount - amount
-    and the balance of the minter that is a third amount becomes third amount - amount.
+    and the balance of the caller that is a third amount becomes third amount - amount.
 
 % updateMasterMinter
 % reverts: FiatToken: new masterMinter is the zero address
 it must not be true that
-    an owner appoints an account master minter
+    a caller appoints an account as master minter
     and the account is equal to the zero address.
 
 % reverts: Ownable: caller is not the owner
 it must not be true that
-    an owner appoints an account master minter
+    a caller appoints an account as master minter
     and the owner of the token is a second account
-    and the owner is different from the second account.
+    and the caller is different from the second account.
 
-when an owner appoints an account master minter
+when a caller appoints an account as master minter
     and the master minter of the token is a second account
 then it is not the case that the master minter of the token is the second account.
 
-when an owner appoints an account master minter
+when a caller appoints an account as master minter
 then the master minter of the token is the account.
 
 % The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run

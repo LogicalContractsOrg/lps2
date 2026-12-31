@@ -22,8 +22,8 @@ the knowledge base pausable reference model extends ownable.
 the maximum time is 7.
 
 the actions are:
-    *a pauser* pauses the token; known as pause.
-    *a pauser* unpauses the token; known as unpause.
+    *a caller* pauses the token; known as pause.
+    *a caller* unpauses the token; known as unpause.
 
 the fluents are:
     the token is paused; known as paused.
@@ -35,31 +35,31 @@ initially the owner of the token is alice.
 % pause
 % reverts: OwnableUnauthorizedAccount
 it must not be true that
-    a pauser pauses the token
+    a caller pauses the token
     and the owner of the token is an account
-    and the account is different from the pauser.
+    and the account is different from the caller.
 
 % reverts: EnforcedPause
 it must not be true that
-    a pauser pauses the token
+    a caller pauses the token
     and the token is paused.
 
-when a pauser pauses the token
+when a caller pauses the token
 then the token is paused.
 
 % unpause
 % reverts: OwnableUnauthorizedAccount
 it must not be true that
-    a pauser unpauses the token
+    a caller unpauses the token
     and the owner of the token is an account
-    and the account is different from the pauser.
+    and the account is different from the caller.
 
 % reverts: ExpectedPause
 it must not be true that
-    a pauser unpauses the token
+    a caller unpauses the token
     and it is not the case that the token is paused.
 
-when a pauser unpauses the token
+when a caller unpauses the token
 then it is not the case that the token is paused.
 
 % The final state of the scenario below: what Solidity's semantics give for the same calls (worked out by hand), and what the twin's run

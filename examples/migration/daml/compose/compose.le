@@ -21,35 +21,35 @@ the target language is: lps.
 the maximum time is 6.
 
 the actions are:
-    *a party* creates the asset *an asset* with issuer *an issuer*, owner *an owner*, symbol *a symbol*, quantity *a quantity* and observers party list *an observers party list*; known as create_asset.
+    *a party* creates *an asset* with issuer *an issuer*, owner *an owner*, symbol *a symbol*, quantity *a quantity* and observers party list *an observers party list*; known as create_asset.
     *a party* creates the transfer proposal *a transfer proposal* with asset issuer *an asset issuer*, asset owner *an asset owner*, asset symbol *an asset symbol*, asset quantity *an asset quantity*, asset observers party list *an asset observers party list* and new owner *a new owner*; known as create_transfer_proposal.
     *a party* creates the transfer approval *a transfer approval* with asset issuer *an asset issuer*, asset owner *an asset owner*, asset symbol *an asset symbol*, asset quantity *an asset quantity*, asset observers party list *an asset observers party list* and new owner *a new owner*; known as create_transfer_approval.
     *a party* creates the asset holder invite *an asset holder invite* with issuer *an issuer* and owner *an owner*; known as create_asset_holder_invite.
     *a party* creates the asset holder *an asset holder* with issuer *an issuer* and owner *an owner*; known as create_asset_holder.
-    *a party* creates the trade *a trade* with base asset cid *a base asset cid*, base asset issuer *a base asset issuer*, base asset owner *a base asset owner*, base asset symbol *a base asset symbol*, base asset quantity *a base asset quantity*, base asset observers party list *a base asset observers party list*, quote approval cid *a quote approval cid*, quote asset issuer *a quote asset issuer*, quote asset owner *a quote asset owner*, quote asset symbol *a quote asset symbol*, quote asset quantity *a quote asset quantity* and quote asset observers party list *a quote asset observers party list*; known as create_trade.
+    *a party* creates *a trade* with base asset cid *a base asset cid*, base asset issuer *a base asset issuer*, base asset owner *a base asset owner*, base asset symbol *a base asset symbol*, base asset quantity *a base asset quantity*, base asset observers party list *a base asset observers party list*, quote approval cid *a quote approval cid*, quote asset issuer *a quote asset issuer*, quote asset owner *a quote asset owner*, quote asset symbol *a quote asset symbol*, quote asset quantity *a quote asset quantity* and quote asset observers party list *a quote asset observers party list*; known as create_trade.
     *a party* archives the asset *an asset*; known as archive_asset.
     *a party* archives the transfer proposal *a transfer proposal*; known as archive_transfer_proposal.
     *a party* archives the transfer approval *a transfer approval*; known as archive_transfer_approval.
     *a party* archives the asset holder invite *an asset holder invite*; known as archive_asset_holder_invite.
     *a party* archives the asset holder *an asset holder*; known as archive_asset_holder.
     *a party* archives the trade *a trade*; known as archive_trade.
-    *a party* exercises split on the asset *an asset* with split quantity *a split quantity* creating *a second asset* and *a third asset*; known as split.
-    *a party* exercises merge on the asset *an asset* with other cid *an other cid* creating *a second asset*; known as merge.
-    *a party* exercises propose transfer on the asset *an asset* with new owner *a new owner* creating *a transfer proposal*; known as propose_transfer.
-    *a party* exercises set observers on the asset *an asset* with new observers party list *a new observers party list* creating *a second asset*; known as set_observers.
-    *a party* exercises accept on the transfer proposal *a transfer proposal* creating *an asset*; known as transfer_proposal_accept.
-    *a party* exercises cancel on the transfer proposal *a transfer proposal* creating *an asset*; known as transfer_proposal_cancel.
-    *a party* exercises reject on the transfer proposal *a transfer proposal* creating *an asset*; known as transfer_proposal_reject.
+    *a party* exercises split on *an asset* with split quantity *a value* creating *a second asset* and *a third asset*; known as split.
+    *a party* exercises merge on *an asset* with other cid *a value* creating *a second asset*; known as merge.
+    *a party* exercises propose transfer on *an asset* with new owner *a value* creating *a transfer proposal*; known as propose_transfer.
+    *a party* exercises set observers on *an asset* with new observers party list *a value* creating *a second asset*; known as set_observers.
+    *a party* exercises accept on *a transfer proposal* creating *an asset*; known as transfer_proposal_accept.
+    *a party* exercises cancel on *a transfer proposal* creating *an asset*; known as transfer_proposal_cancel.
+    *a party* exercises reject on *a transfer proposal* creating *an asset*; known as transfer_proposal_reject.
     *a party* exercises cancel on the transfer approval *a transfer approval*; known as transfer_approval_cancel.
     *a party* exercises reject on the transfer approval *a transfer approval*; known as transfer_approval_reject.
-    *a party* exercises transfer on the transfer approval *a transfer approval* with asset cid *an asset cid* creating *an asset*; known as transfer_approval_transfer.
+    *a party* exercises transfer on *a transfer approval* with asset cid *a value* creating *an asset*; known as transfer_approval_transfer.
     *a party* exercises accept on the asset holder invite *an asset holder invite* creating *an asset holder*; known as asset_holder_invite_accept.
-    *a party* exercises issue asset on the asset holder *an asset holder* with symbol *a symbol* and quantity *a quantity* creating *an asset*; known as issue_asset.
-    *a party* exercises accept transfer on the asset holder *an asset holder* with transfer proposal cid *a transfer proposal cid* creating *an asset*; known as accept_transfer.
-    *a party* exercises preapprove transfer on the asset holder *an asset holder* with asset issuer *an asset issuer*, asset owner *an asset owner*, asset symbol *an asset symbol*, asset quantity *an asset quantity* and asset observers party list *an asset observers party list* creating *a transfer approval*; known as preapprove_transfer.
+    *a party* exercises issue asset on *an asset holder* with symbol *a value* and quantity *a quantity* creating *an asset*; known as issue_asset.
+    *a party* exercises accept transfer on *an asset holder* with transfer proposal cid *a value* creating *an asset*; known as accept_transfer.
+    *a party* exercises preapprove transfer on *an asset holder* with asset issuer *an asset issuer*, asset owner *an asset owner*, asset symbol *an asset symbol*, asset quantity *an asset quantity* and asset observers party list *an asset observers party list* creating *a transfer approval*; known as preapprove_transfer.
     *a party* exercises cancel on the trade *a trade*; known as trade_cancel.
     *a party* exercises reject on the trade *a trade*; known as trade_reject.
-    *a party* exercises settle on the trade *a trade* with quote asset cid *a quote asset cid* and base approval cid *a base approval cid* creating *an asset* and *a second asset*; known as trade_settle.
+    *a party* exercises settle on *a trade* with quote asset cid *a quote asset cid* and base approval cid *a base approval cid* creating *an asset* and *a second asset*; known as trade_settle.
 
 the fluents are:
     *an asset* is an asset with issuer *an issuer*, owner *an owner*, symbol *a symbol*, quantity *a quantity* and observers party list *an observers party list*; known as asset.
@@ -66,47 +66,47 @@ the fluents are:
     *a trade* is active; known as trade_active.
     the issuer of *an asset* is *a party*; known as asset_issuer.
     the owner of *an asset* is *a party*; known as asset_owner.
-    the symbol of *an asset* is *a symbol*; known as asset_symbol.
+    the symbol of *an asset* is *a value*; known as asset_symbol.
     the quantity of *an asset* is *a quantity*; known as asset_quantity.
     the issuer of *an asset holder* is *a party*; known as asset_holder_issuer.
     the owner of *an asset holder* is *a party*; known as asset_holder_owner.
     the issuer of *an asset holder invite* is *a party*; known as asset_holder_invite_issuer.
     the owner of *an asset holder invite* is *a party*; known as asset_holder_invite_owner.
-    the base asset cid of *a trade* is *a base asset cid*; known as trade_baseassetcid.
+    the base asset cid of *a trade* is *a value*; known as trade_baseassetcid.
     the base asset owner of *a trade* is *a party*; known as trade_baseasset_owner.
     the quote asset owner of *a trade* is *a party*; known as trade_quoteasset_owner.
     the asset issuer of *a transfer approval* is *a party*; known as transfer_approval_asset_issuer.
     the asset owner of *a transfer approval* is *a party*; known as transfer_approval_asset_owner.
-    the asset symbol of *a transfer approval* is *an asset symbol*; known as transfer_approval_asset_symbol.
-    the asset quantity of *a transfer approval* is *an asset quantity*; known as transfer_approval_asset_quantity.
-    the asset observers of *a transfer approval* is *an asset observers party list*; known as transfer_approval_asset_observers.
+    the asset symbol of *a transfer approval* is *a value*; known as transfer_approval_asset_symbol.
+    the asset quantity of *a transfer approval* is *a value*; known as transfer_approval_asset_quantity.
+    the asset observers of *a transfer approval* is *a value*; known as transfer_approval_asset_observers.
     the new owner of *a transfer approval* is *a party*; known as transfer_approval_newowner.
     the asset issuer of *a transfer proposal* is *a party*; known as transfer_proposal_asset_issuer.
     the asset owner of *a transfer proposal* is *a party*; known as transfer_proposal_asset_owner.
-    the asset quantity of *a transfer proposal* is *an asset quantity*; known as transfer_proposal_asset_quantity.
+    the asset quantity of *a transfer proposal* is *a value*; known as transfer_proposal_asset_quantity.
     the new owner of *a transfer proposal* is *a party*; known as transfer_proposal_newowner.
 
 the functions are:
     the issuer of *an asset* is *a party*; known as asset_issuer.
     the owner of *an asset* is *a party*; known as asset_owner.
-    the symbol of *an asset* is *a symbol*; known as asset_symbol.
+    the symbol of *an asset* is *a value*; known as asset_symbol.
     the quantity of *an asset* is *a quantity*; known as asset_quantity.
     the issuer of *an asset holder* is *a party*; known as asset_holder_issuer.
     the owner of *an asset holder* is *a party*; known as asset_holder_owner.
     the issuer of *an asset holder invite* is *a party*; known as asset_holder_invite_issuer.
     the owner of *an asset holder invite* is *a party*; known as asset_holder_invite_owner.
-    the base asset cid of *a trade* is *a base asset cid*; known as trade_baseassetcid.
+    the base asset cid of *a trade* is *a value*; known as trade_baseassetcid.
     the base asset owner of *a trade* is *a party*; known as trade_baseasset_owner.
     the quote asset owner of *a trade* is *a party*; known as trade_quoteasset_owner.
     the asset issuer of *a transfer approval* is *a party*; known as transfer_approval_asset_issuer.
     the asset owner of *a transfer approval* is *a party*; known as transfer_approval_asset_owner.
-    the asset symbol of *a transfer approval* is *an asset symbol*; known as transfer_approval_asset_symbol.
-    the asset quantity of *a transfer approval* is *an asset quantity*; known as transfer_approval_asset_quantity.
-    the asset observers of *a transfer approval* is *an asset observers party list*; known as transfer_approval_asset_observers.
+    the asset symbol of *a transfer approval* is *a value*; known as transfer_approval_asset_symbol.
+    the asset quantity of *a transfer approval* is *a value*; known as transfer_approval_asset_quantity.
+    the asset observers of *a transfer approval* is *a value*; known as transfer_approval_asset_observers.
     the new owner of *a transfer approval* is *a party*; known as transfer_approval_newowner.
     the asset issuer of *a transfer proposal* is *a party*; known as transfer_proposal_asset_issuer.
     the asset owner of *a transfer proposal* is *a party*; known as transfer_proposal_asset_owner.
-    the asset quantity of *a transfer proposal* is *an asset quantity*; known as transfer_proposal_asset_quantity.
+    the asset quantity of *a transfer proposal* is *a value*; known as transfer_proposal_asset_quantity.
     the new owner of *a transfer proposal* is *a party*; known as transfer_proposal_newowner.
 
 the knowledge base compose includes:
@@ -147,8 +147,8 @@ the issuer of an asset is a party at a time if
 the owner of an asset is a party at a time if
     the asset is an asset with issuer an issuer, owner the party, symbol a symbol, quantity a quantity and observers party list an observers party list at the time.
 
-the symbol of an asset is a symbol at a time if
-    the asset is an asset with issuer an issuer, owner an owner, symbol the symbol, quantity a quantity and observers party list an observers party list at the time.
+the symbol of an asset is a value at a time if
+    the asset is an asset with issuer an issuer, owner an owner, symbol the value, quantity a quantity and observers party list an observers party list at the time.
 
 the quantity of an asset is a quantity at a time if
     the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity the quantity and observers party list an observers party list at the time.
@@ -165,8 +165,8 @@ the issuer of an asset is a party at a time if
 the owner of an asset is a party at a time if
     the asset is an asset holder invite with issuer an issuer and owner the party at the time.
 
-the base asset cid of a trade is a base asset cid at a time if
-    the trade is a trade with base asset cid the base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list at the time.
+the base asset cid of a trade is a value at a time if
+    the trade is a trade with base asset cid the value, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list at the time.
 
 the base asset owner of a trade is a party at a time if
     the trade is a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner the party, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list at the time.
@@ -180,14 +180,14 @@ the asset issuer of a transfer approval is a party at a time if
 the asset owner of a transfer approval is a party at a time if
     the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner the party, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner at the time.
 
-the asset symbol of a transfer approval is an asset symbol at a time if
-    the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol the asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner at the time.
+the asset symbol of a transfer approval is a value at a time if
+    the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol the value, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner at the time.
 
-the asset quantity of a transfer approval is an asset quantity at a time if
-    the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity the asset quantity, asset observers party list an asset observers party list and new owner an owner at the time.
+the asset quantity of a transfer approval is a value at a time if
+    the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity the value, asset observers party list an asset observers party list and new owner an owner at the time.
 
-the asset observers of a transfer approval is an asset observers party list at a time if
-    the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list the asset observers party list and new owner an owner at the time.
+the asset observers of a transfer approval is a value at a time if
+    the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list the value and new owner an owner at the time.
 
 the new owner of a transfer approval is a party at a time if
     the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner the party at the time.
@@ -198,30 +198,30 @@ the asset issuer of a transfer approval is a party at a time if
 the asset owner of a transfer approval is a party at a time if
     the transfer approval is a transfer proposal with asset issuer an asset issuer, asset owner the party, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner at the time.
 
-the asset quantity of a transfer approval is an asset quantity at a time if
-    the transfer approval is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity the asset quantity, asset observers party list an asset observers party list and new owner an owner at the time.
+the asset quantity of a transfer approval is a value at a time if
+    the transfer approval is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity the value, asset observers party list an asset observers party list and new owner an owner at the time.
 
 the new owner of a transfer approval is a party at a time if
     the transfer approval is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner the party at the time.
 
 % Asset: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the asset an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+when a party creates an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
 then the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    a party creates an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the party is different from the issuer.
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    a party creates an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the party is different from the owner.
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    a party creates an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the quantity <= 0.0.
 
 it must not be true that
-    a party creates the asset an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    a party creates an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the asset is active.
 
 % Asset: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -242,120 +242,120 @@ it must not be true that
     and it is not the case that the asset is active.
 
 % Asset.Split (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises split on the asset an asset with split quantity a split quantity creating a second asset and a third asset
+when a party exercises split on an asset with split quantity a value creating a second asset and a third asset
     and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-then the second asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the split quantity and observers party list the observers party list
+then the second asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the value and observers party list the observers party list
     and it is not the case that the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
-when a party exercises split on the asset an asset with split quantity a split quantity creating a second asset and a third asset
+when a party exercises split on an asset with split quantity a value creating a second asset and a third asset
     and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a second quantity and observers party list an observers party list
-    and a quantity = second quantity - split quantity
+    and a quantity = second quantity - value
 then the third asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
 it must not be true that
-    a party exercises split on the asset an asset with split quantity a split quantity creating a second asset and a third asset
+    a party exercises split on an asset with split quantity a value creating a second asset and a third asset
     and the party is different from the owner of the asset.
 
 it must not be true that
-    a party exercises split on the asset an asset with split quantity a split quantity creating a second asset and a third asset
+    a party exercises split on an asset with split quantity a value creating a second asset and a third asset
     and it is not the case that the asset is active.
 
 it must not be true that
-    a party exercises split on the asset an asset with split quantity a split quantity creating a second asset and a third asset
+    a party exercises split on an asset with split quantity a value creating a second asset and a third asset
     and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-    and the split quantity <= 0.0.
+    and the value <= 0.0.
 
 it must not be true that
-    a party exercises split on the asset an asset with split quantity a split quantity creating a second asset and a third asset
-    and the quantity of the asset - split quantity <= 0.0.
+    a party exercises split on an asset with split quantity a value creating a second asset and a third asset
+    and the quantity of the asset - value <= 0.0.
 
 % Asset.Merge (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises merge on the asset an asset with other cid a cid creating a second asset
-    and the cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
+when a party exercises merge on an asset with other cid a value creating a second asset
+    and the value is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the asset is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
-    and the cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-then it is not the case that the cid is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
+    and the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+then it is not the case that the value is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
-when a party exercises merge on the asset an asset with other cid a cid creating a second asset
+when a party exercises merge on an asset with other cid a value creating a second asset
     and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
 then it is not the case that the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
-when a party exercises merge on the asset an asset with other cid a cid creating a second asset
-    and the cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
-    and the cid is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
+when a party exercises merge on an asset with other cid a value creating a second asset
+    and the value is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
+    and the value is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
     and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a fourth quantity and observers party list an observers party list
     and a quantity = fourth quantity + third quantity
 then the second asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
+    a party exercises merge on an asset with other cid a value creating a second asset
     and the party is different from the owner of the asset.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
+    a party exercises merge on an asset with other cid a value creating a second asset
     and it is not the case that the asset is active.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
-    and it is not the case that the cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
+    a party exercises merge on an asset with other cid a value creating a second asset
+    and it is not the case that the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
     and the asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
+    a party exercises merge on an asset with other cid a value creating a second asset
     and the issuer of the asset is a third party
-    and the third party is different from the issuer of the cid.
+    and the third party is different from the issuer of the value.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
+    a party exercises merge on an asset with other cid a value creating a second asset
     and the owner of the asset is a third party
-    and the third party is different from the owner of the cid.
+    and the third party is different from the owner of the value.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
-    and the symbol of the asset is a second symbol
-    and the second symbol is different from the symbol of the cid.
+    a party exercises merge on an asset with other cid a value creating a second asset
+    and the symbol of the asset is a third value
+    and the third value is different from the symbol of the value.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
-    and the cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-    and the quantity of the asset + the quantity of the cid <= 0.0.
+    a party exercises merge on an asset with other cid a value creating a second asset
+    and the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    and the quantity of the asset + the quantity of the value <= 0.0.
 
 it must not be true that
-    a party exercises merge on the asset an asset with other cid a cid creating a second asset
-    and the cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    a party exercises merge on an asset with other cid a value creating a second asset
+    and the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
-    and the cid is equal to the asset.
+    and the value is equal to the asset.
 
 % Asset.ProposeTransfer (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises propose transfer on the asset an asset with new owner an owner creating a transfer proposal
-    and the asset is an asset with issuer an issuer, owner a second owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-then the transfer proposal is a transfer proposal with asset issuer the issuer, asset owner the second owner, asset symbol the symbol, asset quantity the quantity, asset observers party list the observers party list and new owner the owner
-    and it is not the case that the asset is an asset with issuer the issuer, owner the second owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
+when a party exercises propose transfer on an asset with new owner a value creating a transfer proposal
+    and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+then the transfer proposal is a transfer proposal with asset issuer the issuer, asset owner the owner, asset symbol the symbol, asset quantity the quantity, asset observers party list the observers party list and new owner the value
+    and it is not the case that the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
 it must not be true that
-    a party exercises propose transfer on the asset an asset with new owner an owner creating a transfer proposal
+    a party exercises propose transfer on an asset with new owner a value creating a transfer proposal
     and the party is different from the owner of the asset.
 
 it must not be true that
-    a party exercises propose transfer on the asset an asset with new owner an owner creating a transfer proposal
+    a party exercises propose transfer on an asset with new owner a value creating a transfer proposal
     and it is not the case that the asset is active.
 
 % Asset.SetObservers (consuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises set observers on the asset an asset with new observers party list an observers party list creating a second asset
-    and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list a second observers party list
-then the second asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list
-    and it is not the case that the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the second observers party list.
+when a party exercises set observers on an asset with new observers party list a value creating a second asset
+    and the asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+then the second asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the value
+    and it is not the case that the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
 it must not be true that
-    a party exercises set observers on the asset an asset with new observers party list an observers party list creating a second asset
+    a party exercises set observers on an asset with new observers party list a value creating a second asset
     and the party is different from the owner of the asset.
 
 it must not be true that
-    a party exercises set observers on the asset an asset with new observers party list an observers party list creating a second asset
+    a party exercises set observers on an asset with new observers party list a value creating a second asset
     and it is not the case that the asset is active.
 
 it must not be true that
-    a party exercises set observers on the asset an asset with new observers party list an observers party list creating a second asset
+    a party exercises set observers on an asset with new observers party list a value creating a second asset
     and the quantity of the asset <= 0.0.
 
 % TransferProposal: a party creates one; its signatories must be the one who submits (Daml's authorization)
@@ -392,61 +392,61 @@ it must not be true that
     and it is not the case that the transfer proposal is active.
 
 % TransferProposal.TransferProposal_Accept (consuming): the controller (asset.issuer, newOwner) must submit it, and the contract must be active
-when a party exercises accept on the transfer proposal a transfer proposal creating an asset
+when a party exercises accept on a transfer proposal creating an asset
     and the transfer proposal is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
 then the asset is an asset with issuer the asset issuer, owner the owner, symbol the asset symbol, quantity the asset quantity and observers party list the asset observers party list
     and it is not the case that the transfer proposal is a transfer proposal with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises accept on the transfer proposal a transfer proposal creating an asset
+    a party exercises accept on a transfer proposal creating an asset
     and the party is different from the asset issuer of the transfer proposal.
 
 it must not be true that
-    a party exercises accept on the transfer proposal a transfer proposal creating an asset
+    a party exercises accept on a transfer proposal creating an asset
     and the party is different from the new owner of the transfer proposal.
 
 it must not be true that
-    a party exercises accept on the transfer proposal a transfer proposal creating an asset
+    a party exercises accept on a transfer proposal creating an asset
     and it is not the case that the transfer proposal is active.
 
 it must not be true that
-    a party exercises accept on the transfer proposal a transfer proposal creating an asset
+    a party exercises accept on a transfer proposal creating an asset
     and the asset quantity of the transfer proposal <= 0.0.
 
 % TransferProposal.TransferProposal_Cancel (consuming): the controller (asset.owner) must submit it, and the contract must be active
-when a party exercises cancel on the transfer proposal a transfer proposal creating an asset
+when a party exercises cancel on a transfer proposal creating an asset
     and the transfer proposal is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
 then the asset is an asset with issuer the asset issuer, owner the asset owner, symbol the asset symbol, quantity the asset quantity and observers party list []
     and it is not the case that the transfer proposal is a transfer proposal with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises cancel on the transfer proposal a transfer proposal creating an asset
+    a party exercises cancel on a transfer proposal creating an asset
     and the party is different from the asset owner of the transfer proposal.
 
 it must not be true that
-    a party exercises cancel on the transfer proposal a transfer proposal creating an asset
+    a party exercises cancel on a transfer proposal creating an asset
     and it is not the case that the transfer proposal is active.
 
 it must not be true that
-    a party exercises cancel on the transfer proposal a transfer proposal creating an asset
+    a party exercises cancel on a transfer proposal creating an asset
     and the asset quantity of the transfer proposal <= 0.0.
 
 % TransferProposal.TransferProposal_Reject (consuming): the controller (newOwner) must submit it, and the contract must be active
-when a party exercises reject on the transfer proposal a transfer proposal creating an asset
+when a party exercises reject on a transfer proposal creating an asset
     and the transfer proposal is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
 then the asset is an asset with issuer the asset issuer, owner the asset owner, symbol the asset symbol, quantity the asset quantity and observers party list the asset observers party list
     and it is not the case that the transfer proposal is a transfer proposal with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises reject on the transfer proposal a transfer proposal creating an asset
+    a party exercises reject on a transfer proposal creating an asset
     and the party is different from the new owner of the transfer proposal.
 
 it must not be true that
-    a party exercises reject on the transfer proposal a transfer proposal creating an asset
+    a party exercises reject on a transfer proposal creating an asset
     and it is not the case that the transfer proposal is active.
 
 it must not be true that
-    a party exercises reject on the transfer proposal a transfer proposal creating an asset
+    a party exercises reject on a transfer proposal creating an asset
     and the asset quantity of the transfer proposal <= 0.0.
 
 % TransferApproval: a party creates one; its signatories must be the one who submits (Daml's authorization)
@@ -501,69 +501,69 @@ it must not be true that
     and it is not the case that the transfer approval is active.
 
 % TransferApproval.TransferApproval_Transfer (consuming): the controller (asset.owner, newOwner) must submit it, and the contract must be active
-when a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and the asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
+when a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and the value is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a third owner
-    and the asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-then it is not the case that the asset cid is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
+    and the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+then it is not the case that the value is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
-when a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
+when a party exercises transfer on a transfer approval with asset cid a value creating an asset
     and the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
 then it is not the case that the transfer approval is a transfer approval with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
-when a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and the asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list an observers party list
-    and the asset cid is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a second observers party list
+when a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and the value is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list an observers party list
+    and the value is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a second observers party list
     and the transfer approval is a transfer approval with asset issuer an issuer, asset owner an asset owner, asset symbol a symbol, asset quantity a quantity, asset observers party list an asset observers party list and new owner an owner
 then the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list [].
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
     and the party is different from the asset owner of the transfer approval.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
     and the party is different from the new owner of the transfer approval.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
     and it is not the case that the transfer approval is active.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and it is not the case that the asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and it is not the case that the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
     and the transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a second owner.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and the asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-    and the asset observers of the transfer approval is an asset observers party list
-    and the asset observers party list is different from the asset observers party list.
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    and the asset observers of the transfer approval is a second value
+    and the second value is different from the second value.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and the asset quantity of the transfer approval is an asset quantity
-    and the asset quantity is different from the quantity of the asset cid.
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and the asset quantity of the transfer approval is a second value
+    and the second value is different from the quantity of the value.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and the asset symbol of the transfer approval is an asset symbol
-    and the asset symbol is different from the symbol of the asset cid.
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and the asset symbol of the transfer approval is a third value
+    and the third value is different from the symbol of the value.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
     and the asset owner of the transfer approval is a third party
-    and the third party is different from the owner of the asset cid.
+    and the third party is different from the owner of the value.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
     and the asset issuer of the transfer approval is a third party
-    and the third party is different from the issuer of the asset cid.
+    and the third party is different from the issuer of the value.
 
 it must not be true that
-    a party exercises transfer on the transfer approval a transfer approval with asset cid an asset cid creating an asset
-    and the asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-    and the asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
+    a party exercises transfer on a transfer approval with asset cid a value creating an asset
+    and the value is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    and the value is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the asset quantity of the transfer approval <= 0.0.
 
 % AssetHolderInvite: a party creates one; its signatories must be the one who submits (Daml's authorization)
@@ -639,73 +639,73 @@ it must not be true that
     and it is not the case that the asset holder is active.
 
 % AssetHolder.Issue_Asset (nonconsuming): the controller (issuer) must submit it, and the contract must be active
-when a party exercises issue asset on the asset holder an asset holder with symbol a symbol and quantity a quantity creating an asset
+when a party exercises issue asset on an asset holder with symbol a value and quantity a quantity creating an asset
     and the asset holder is an asset holder with issuer an issuer and owner an owner
-then the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list [].
+then the asset is an asset with issuer the issuer, owner the owner, symbol the value, quantity the quantity and observers party list [].
 
 it must not be true that
-    a party exercises issue asset on the asset holder an asset holder with symbol a symbol and quantity a quantity creating an asset
+    a party exercises issue asset on an asset holder with symbol a value and quantity a quantity creating an asset
     and the party is different from the issuer of the asset holder.
 
 it must not be true that
-    a party exercises issue asset on the asset holder an asset holder with symbol a symbol and quantity a quantity creating an asset
+    a party exercises issue asset on an asset holder with symbol a value and quantity a quantity creating an asset
     and it is not the case that the asset holder is active.
 
 it must not be true that
-    a party exercises issue asset on the asset holder an asset holder with symbol a symbol and quantity a quantity creating an asset
+    a party exercises issue asset on an asset holder with symbol a value and quantity a quantity creating an asset
     and the asset holder is an asset holder with issuer an issuer and owner an owner
     and the quantity <= 0.0.
 
 % AssetHolder.Accept_Transfer (nonconsuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises accept transfer on the asset holder an asset holder with transfer proposal cid a transfer proposal cid creating an asset
-    and the transfer proposal cid is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
+when a party exercises accept transfer on an asset holder with transfer proposal cid a value creating an asset
+    and the value is a transfer proposal with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
     and the asset holder is an asset holder with issuer an issuer and owner a second owner
 then the asset is an asset with issuer the asset issuer, owner the owner, symbol the asset symbol, quantity the asset quantity and observers party list the asset observers party list
-    and it is not the case that the transfer proposal cid is a transfer proposal with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
+    and it is not the case that the value is a transfer proposal with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises accept transfer on the asset holder an asset holder with transfer proposal cid a transfer proposal cid creating an asset
+    a party exercises accept transfer on an asset holder with transfer proposal cid a value creating an asset
     and the party is different from the owner of the asset holder.
 
 it must not be true that
-    a party exercises accept transfer on the asset holder an asset holder with transfer proposal cid a transfer proposal cid creating an asset
+    a party exercises accept transfer on an asset holder with transfer proposal cid a value creating an asset
     and it is not the case that the asset holder is active.
 
 it must not be true that
-    a party exercises accept transfer on the asset holder an asset holder with transfer proposal cid a transfer proposal cid creating an asset
+    a party exercises accept transfer on an asset holder with transfer proposal cid a value creating an asset
     and the asset holder is an asset holder with issuer an issuer and owner an owner
-    and the asset quantity of the transfer proposal cid <= 0.0.
+    and the asset quantity of the value <= 0.0.
 
 % AssetHolder.Preapprove_Transfer (nonconsuming): the controller (owner) must submit it, and the contract must be active
-when a party exercises preapprove transfer on the asset holder an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
+when a party exercises preapprove transfer on an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
     and the asset holder is an asset holder with issuer an issuer and owner an owner
 then the transfer approval is a transfer approval with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
 it must not be true that
-    a party exercises preapprove transfer on the asset holder an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
+    a party exercises preapprove transfer on an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
     and the party is different from the owner of the asset holder.
 
 it must not be true that
-    a party exercises preapprove transfer on the asset holder an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
+    a party exercises preapprove transfer on an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
     and it is not the case that the asset holder is active.
 
 it must not be true that
-    a party exercises preapprove transfer on the asset holder an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
+    a party exercises preapprove transfer on an asset holder with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity and asset observers party list an asset observers party list creating a transfer approval
     and the asset holder is an asset holder with issuer an issuer and owner an owner
     and the asset issuer is different from the owner
     and the asset issuer is different from the issuer
     and the asset issuer is different from the owner.
 
 % Trade: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the trade a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
+when a party creates a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
 then the trade is a trade with base asset cid the base asset cid, base asset issuer the base asset issuer, base asset owner the base asset owner, base asset symbol the base asset symbol, base asset quantity the base asset quantity, base asset observers party list the base asset observers party list, quote approval cid the quote approval cid, quote asset issuer the quote asset issuer, quote asset owner the quote asset owner, quote asset symbol the quote asset symbol, quote asset quantity the quote asset quantity and quote asset observers party list the quote asset observers party list.
 
 it must not be true that
-    a party creates the trade a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
+    a party creates a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the party is different from the base asset owner.
 
 it must not be true that
-    a party creates the trade a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
+    a party creates a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the trade is active.
 
 % Trade: archiving one (Daml's Archive choice) is for its signatories, and it must be active
@@ -748,7 +748,7 @@ it must not be true that
     and it is not the case that the trade is active.
 
 % Trade.Trade_Settle (consuming): the controller (quoteAsset.owner) must submit it, and the contract must be active
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a third owner
     and the quote asset cid is an asset with issuer a third issuer, owner a fourth owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
@@ -757,14 +757,14 @@ when a party exercises settle on the trade a trade with quote asset cid a quote 
     and the third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
 then it is not the case that the third asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
     and the quote asset cid is an asset with issuer an issuer, owner a second owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and a third asset is an asset with issuer a second issuer, owner a third owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
 then it is not the case that the base approval cid is a transfer approval with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quote asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and a transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a third owner
     and a third asset is an asset with issuer a third issuer, owner a fourth owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
@@ -776,7 +776,7 @@ when a party exercises settle on the trade a trade with quote asset cid a quote 
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
 then it is not the case that the quote asset cid is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list the observers party list.
 
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
     and a third asset is an asset with issuer an issuer, owner a second owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the third asset is an asset with issuer a second issuer, owner a third owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
@@ -786,11 +786,11 @@ when a party exercises settle on the trade a trade with quote asset cid a quote 
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid the transfer approval, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
 then it is not the case that the transfer approval is a transfer approval with asset issuer the asset issuer, asset owner the asset owner, asset symbol the asset symbol, asset quantity the asset quantity, asset observers party list the asset observers party list and new owner the owner.
 
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the trade is a trade with base asset cid a base asset cid, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
 then it is not the case that the trade is a trade with base asset cid the base asset cid, base asset issuer the base asset issuer, base asset owner the base asset owner, base asset symbol the base asset symbol, base asset quantity the base asset quantity, base asset observers party list the base asset observers party list, quote approval cid the quote approval cid, quote asset issuer the quote asset issuer, quote asset owner the quote asset owner, quote asset symbol the quote asset symbol, quote asset quantity the quote asset quantity and quote asset observers party list the quote asset observers party list.
 
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list an observers party list
     and the third asset is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a second observers party list
     and the base approval cid is a transfer approval with asset issuer an issuer, asset owner an asset owner, asset symbol a symbol, asset quantity a quantity, asset observers party list an asset observers party list and new owner an owner
@@ -799,7 +799,7 @@ when a party exercises settle on the trade a trade with quote asset cid a quote 
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
 then the asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list [].
 
-when a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+when a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quote asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list an observers party list
     and the quote asset cid is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a second observers party list
     and a transfer approval is a transfer approval with asset issuer an issuer, asset owner an asset owner, asset symbol a symbol, asset quantity a quantity, asset observers party list an asset observers party list and new owner an owner
@@ -812,87 +812,87 @@ when a party exercises settle on the trade a trade with quote asset cid a quote 
 then the second asset is an asset with issuer the issuer, owner the owner, symbol the symbol, quantity the quantity and observers party list [].
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the party is different from the quote asset owner of the trade.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and it is not the case that the trade is active.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and it is not the case that a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
     and the base asset cid of the trade is the third asset.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the base asset observers party list is different from the base asset observers party list.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quantity of a third asset is a quantity
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the base asset quantity is different from the quantity.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
-    and the symbol of a third asset is a symbol
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    and the symbol of a third asset is a value
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
-    and the base asset symbol is different from the symbol.
+    and the base asset symbol is different from the value.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the owner of a third asset is a second party
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the base asset owner is different from the second party.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the issuer of a third asset is a second party
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the base asset issuer is different from the second party.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and it is not the case that the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
     and a third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the base asset cid of the trade is the third asset.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and a third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the quote asset observers party list is different from the quote asset observers party list.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a second quantity and observers party list an observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the quote asset quantity is different from the quantity of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
-    and a third asset is an asset with issuer an issuer, owner an owner, symbol a second symbol, quantity a quantity and observers party list an observers party list
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the quote asset symbol is different from the symbol of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the quote asset owner is different from the owner of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid a quote approval cid, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
     and the quote asset issuer is different from the issuer of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and it is not the case that a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
     and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a second owner
     and the quote asset cid is an asset with issuer a second issuer, owner a third owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
@@ -900,34 +900,34 @@ it must not be true that
     and the base asset cid of the trade is the third asset.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-    and the asset observers of the base approval cid is an asset observers party list
+    and the asset observers of the base approval cid is a value
     and the quote asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the third asset is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
     and the base asset cid of the trade is the third asset
-    and the asset observers party list is different from the asset observers party list.
+    and the value is different from the value.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quantity of a third asset is a quantity
-    and the asset quantity of the base approval cid is an asset quantity
+    and the asset quantity of the base approval cid is a value
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a second quantity and observers party list an observers party list
     and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a third quantity and observers party list a second observers party list
     and the base asset cid of the trade is the third asset
-    and the asset quantity is different from the quantity.
+    and the value is different from the quantity.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
-    and the symbol of a third asset is a symbol
-    and the asset symbol of the base approval cid is an asset symbol
-    and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a second symbol, quantity a quantity and observers party list an observers party list
-    and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a third symbol, quantity a second quantity and observers party list a second observers party list
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    and the symbol of a third asset is a value
+    and the asset symbol of the base approval cid is a second value
+    and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the base asset cid of the trade is the third asset
-    and the asset symbol is different from the symbol.
+    and the second value is different from the value.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the owner of a third asset is a second party
     and the asset owner of the base approval cid is a third party
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
@@ -936,7 +936,7 @@ it must not be true that
     and the third party is different from the second party.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the issuer of a third asset is a second party
     and the asset issuer of the base approval cid is a third party
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
@@ -945,7 +945,7 @@ it must not be true that
     and the third party is different from the second party.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the quote asset cid is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
@@ -954,7 +954,7 @@ it must not be true that
     and the asset quantity of the base approval cid <= 0.0.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and it is not the case that the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list at a time
     and a transfer approval is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a second owner
     and a third asset is an asset with issuer a second issuer, owner a third owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
@@ -965,41 +965,41 @@ it must not be true that
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid the transfer approval, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
-    and the asset observers of a transfer approval is an asset observers party list
+    and the asset observers of a transfer approval is a value
     and a third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
     and the third asset is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
-    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list a second asset observers party list and new owner a fourth owner
+    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a fourth owner
     and the quote asset cid is an asset with issuer a fourth issuer, owner a fifth owner, symbol a fourth symbol, quantity a fourth quantity and observers party list a fourth observers party list
     and the third asset is an asset with issuer a fifth issuer, owner a sixth owner, symbol a fifth symbol, quantity a fifth quantity and observers party list a fifth observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid the transfer approval, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
-    and the asset observers party list is different from the asset observers party list.
+    and the value is different from the value.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
-    and the asset quantity of a transfer approval is an asset quantity
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    and the asset quantity of a transfer approval is a value
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a second quantity and observers party list an observers party list
     and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a third quantity and observers party list a second observers party list
-    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity a second asset quantity, asset observers party list an asset observers party list and new owner a third owner
+    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a third owner
     and the quote asset cid is an asset with issuer a third issuer, owner a fourth owner, symbol a third symbol, quantity a fourth quantity and observers party list a third observers party list
     and the third asset is an asset with issuer a fourth issuer, owner a fifth owner, symbol a fourth symbol, quantity a fifth quantity and observers party list a fourth observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid the transfer approval, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
-    and the asset quantity is different from the quantity of the quote asset cid.
+    and the value is different from the quantity of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
-    and the asset symbol of a transfer approval is an asset symbol
-    and a third asset is an asset with issuer an issuer, owner an owner, symbol a second symbol, quantity a quantity and observers party list an observers party list
-    and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a third symbol, quantity a second quantity and observers party list a second observers party list
-    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol a second asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a third owner
-    and the quote asset cid is an asset with issuer a third issuer, owner a fourth owner, symbol a fourth symbol, quantity a third quantity and observers party list a third observers party list
-    and the third asset is an asset with issuer a fourth issuer, owner a fifth owner, symbol a fifth symbol, quantity a fourth quantity and observers party list a fourth observers party list
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    and the asset symbol of a transfer approval is a second value
+    and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
+    and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
+    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a third owner
+    and the quote asset cid is an asset with issuer a third issuer, owner a fourth owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
+    and the third asset is an asset with issuer a fourth issuer, owner a fifth owner, symbol a fourth symbol, quantity a fourth quantity and observers party list a fourth observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid the transfer approval, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
-    and the asset symbol is different from the symbol of the quote asset cid.
+    and the second value is different from the symbol of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the asset owner of a transfer approval is a third party
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
@@ -1010,7 +1010,7 @@ it must not be true that
     and the third party is different from the owner of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the asset issuer of a transfer approval is a third party
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the third asset is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
@@ -1021,20 +1021,20 @@ it must not be true that
     and the third party is different from the issuer of the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the quote asset cid is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the quote asset cid is an asset with issuer a second issuer, owner a second owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
-    and the asset quantity of a transfer approval is an asset quantity
+    and the asset quantity of a transfer approval is a value
     and a third asset is an asset with issuer a third issuer, owner a third owner, symbol a third symbol, quantity a third quantity and observers party list a third observers party list
     and the third asset is an asset with issuer a fourth issuer, owner a fourth owner, symbol a fourth symbol, quantity a fourth quantity and observers party list a fourth observers party list
-    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity a second asset quantity, asset observers party list an asset observers party list and new owner a fifth owner
+    and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a fifth owner
     and the quote asset cid is an asset with issuer a fifth issuer, owner a sixth owner, symbol a fifth symbol, quantity a fifth quantity and observers party list a fifth observers party list
     and the third asset is an asset with issuer a sixth issuer, owner a seventh owner, symbol a sixth symbol, quantity a sixth quantity and observers party list a sixth observers party list
     and the trade is a trade with base asset cid the third asset, base asset issuer a base asset issuer, base asset owner a base asset owner, base asset symbol a base asset symbol, base asset quantity a base asset quantity, base asset observers party list a base asset observers party list, quote approval cid the transfer approval, quote asset issuer a quote asset issuer, quote asset owner a quote asset owner, quote asset symbol a quote asset symbol, quote asset quantity a quote asset quantity and quote asset observers party list a quote asset observers party list
-    and the asset quantity <= 0.0.
+    and the value <= 0.0.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and a third asset is an asset with issuer an issuer, owner an owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner a second owner
     and the quote asset cid is an asset with issuer a second issuer, owner a third owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list
@@ -1043,7 +1043,7 @@ it must not be true that
     and the third asset is equal to the quote asset cid.
 
 it must not be true that
-    a party exercises settle on the trade a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
+    a party exercises settle on a trade with quote asset cid a quote asset cid and base approval cid a base approval cid creating an asset and a second asset
     and the base approval cid is a transfer approval with asset issuer an asset issuer, asset owner an asset owner, asset symbol an asset symbol, asset quantity an asset quantity, asset observers party list an asset observers party list and new owner an owner
     and the quote asset cid is an asset with issuer an issuer, owner a second owner, symbol a symbol, quantity a quantity and observers party list an observers party list
     and a third asset is an asset with issuer a second issuer, owner a third owner, symbol a second symbol, quantity a second quantity and observers party list a second observers party list

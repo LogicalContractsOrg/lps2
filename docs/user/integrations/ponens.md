@@ -325,7 +325,7 @@ the trace's lineage.
 A policy whose body looks forward can be decided only when the trace ends, so
 its law fires on `the session ends`:
 
-<!-- from: examples/migration/ponens/ponens_defaults/ponens_defaults.le lines 140-154 -->
+<!-- from: examples/migration/ponens/ponens_defaults/ponens_defaults.le lines 140-153 -->
 ```
 % animation_state_deterministic (info): G(Formalize ∧ animation_state → F(Verify ∧ deterministic))
 % Non-deterministic animations cause visual glitches: elements stuck mid-transition, competing animations, or states that depend on timing. Verifying determinism ensures consistent UX.

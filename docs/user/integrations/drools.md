@@ -113,11 +113,11 @@ the actions are:
     the order with id *an id* and state *a state* ends; known as order_ends.
     the state of the order with id *an id* becomes *a state*; known as order_state_becomes.
     a shipment starts for *an order*; known as shipment_starts.
-    the level of the stock becomes *a level*; known as stock_level_becomes.
+    the level of the stock becomes *a value*; known as stock_level_becomes.
 
 the fluents are:
     there is an order with id *an id* and state *a state*; known as order.
-    there is a stock with level *a level*; known as stock.
+    there is a stock with level *a value*; known as stock.
     there is a shipment for *an order*; known as shipment.
 
 the knowledge base shipping includes:
@@ -272,7 +272,7 @@ To translate a rule base of your own into Logical English:
 
 A file that you open yourself differs from the published twin in three ways: it has
 no `initially` sentence, it has no record of a Drools run, and it keeps the `item` of
-the stock (`there is a stock with item *an item* and level *a level*`), because
+the stock (`there is a stock with item *an item* and level *a value*`), because
 without a working memory the translator cannot see that the field distinguishes no
 two facts. **File ▸ Show the Original…** shows the DRL.
 
@@ -480,16 +480,16 @@ From the discount twin:
 <!-- from: examples/migration/drools/discount/discount_decision.le lines 26-36 -->
 ```
 % Rule "Gold customers with a large order get the best rate" (salience 10)
-there is a discount for a customer with rate a rate if
+there is a discount for a customer with rate a value if
     there is an order for the customer with size large
     and there is a customer called the customer with tier gold
-    and the rate is equal to best.
+    and the value is equal to best.
 
 % Rule "Everyone else with a large order gets the standard rate" (salience 5)
-there is a discount for a customer with rate a rate if
+there is a discount for a customer with rate a value if
     there is an order for the customer with size large
     and it is not the case that there is a customer called the customer with tier gold
-    and the rate is equal to standard.
+    and the value is equal to standard.
 ```
 
 The second rule's DRL already says `not Customer( name == $customer, tier == "gold" )`,

@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/Restrictions.daml
 Translator: the Daml translator
-Date: 2026-12-13
+Date: 2026-12-31
 
 ## Summary
 
@@ -52,4 +52,11 @@ A source element is **encoded** when a documented mapping rule translated it wit
 - **instance Functor CoinGame where** (instance) — a module declaration outside the subset; in the program: Restrictions. 
 - **instance Applicative CoinGame where** (instance) — a module declaration outside the subset; in the program: Restrictions. 
 - **instance Action CoinGame where** (instance) — a module declaration outside the subset; in the program: Restrictions. 
+
+## Wording to review
+
+2 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+
+- `*a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*`
+- `*a party* exercises transfer on the simple iou *a simple iou* with new owner *a value* creating *a second simple iou*`
 

@@ -21,7 +21,7 @@ the target language is: lps.
 the maximum time is 8.
 
 the actions are:
-    *a party* creates the token *a token* with owner *an owner*; known as create_token.
+    *a party* creates the token *a token* with owner *a value*; known as create_token.
     *a party* archives the token *a token*; known as archive_token.
 
 the fluents are:
@@ -36,15 +36,15 @@ a token is active at a time if
     the token is a token with owner an owner at the time.
 
 % Token: a party creates one; its signatories must be the one who submits (Daml's authorization)
-when a party creates the token a token with owner an owner
-then the token is a token with owner the owner.
+when a party creates the token a token with owner a value
+then the token is a token with owner the value.
 
 it must not be true that
-    a party creates the token a token with owner an owner
-    and the party is different from the owner.
+    a party creates the token a token with owner a value
+    and the party is different from the value.
 
 it must not be true that
-    a party creates the token a token with owner an owner
+    a party creates the token a token with owner a value
     and the token is active.
 
 % Token: archiving one (Daml's Archive choice) is for its signatories, and it must be active

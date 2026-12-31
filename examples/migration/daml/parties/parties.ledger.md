@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — daml/Parties.daml
 Translator: the Daml translator
-Date: 2026-12-13
+Date: 2026-12-31
 
 ## Summary
 
@@ -52,4 +52,35 @@ A source element is **encoded** when a documented mapping rule translated it wit
 | script fun(Parties,simple_iou_test,[],do([bind(var(alice),app(var(allocateParty),[str(Alice)])),bind(var(bob),app(var(allocateParty),[str(Bob)])),bind(var(iou),app(var(submit),[var(alice),do([expr(app(var(createCmd),[rec(con(SimpleIou),[issuer-var(alice),owner-var(bob),cash-rec(con(Cash),[amount-num(100.0),currency-str(USD)])])]))])])),expr(app(var(passTime),[app(var(days),[num(1)])])),expr(app(var(passTime),[app(var(minutes),[num(10)])])),expr(app(var(submit),[var(alice),do([expr(app(var(archiveCmd),[var(iou)]))])]))])) | script | encoded | a Daml Script -> a scenario (its commands observed one per cycle) | fun(Parties,simple_iou_test,[],do([bind(var(alice),app(var(allocateParty),[str(Alice)])),bind(var(bob),app(var(allocateParty),[str(Bob)])),bind(var(iou),app(var(submit),[var(alice),do([expr(app(var(createCmd),[rec(con(SimpleIou),[issuer-var(alice),owner-var(bob),cash-rec(con(Cash),[amount-num(100.0),currency-str(USD)])])]))])])),expr(app(var(passTime),[app(var(days),[num(1)])])),expr(app(var(passTime),[app(var(minutes),[num(10)])])),expr(app(var(submit),[var(alice),do([expr(app(var(archiveCmd),[var(iou)]))])]))])) |  |
 | not observed (a query, an assertion, user management or time): passTime days 1 | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | simple_iou_test |  |
 | not observed (a query, an assertion, user management or time): passTime minutes 10 | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | simple_iou_test |  |
+
+## Wording to review
+
+26 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+
+- `the iou issuer of *an iou proposal* is *a party*`
+- `the iou owner of *an iou proposal* is *a party*`
+- `the sender of *an iou sender* is *a party*`
+- `the iou issuer of *an iou transfer proposal* is *a party*`
+- `the iou owner of *an iou transfer proposal* is *a party*`
+- `the party a of *a non transitive* is *a party*`
+- `the party b of *a non transitive* is *a party*`
+- `*a party* creates the simple iou *a simple iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*`
+- `*a party* creates *an iou* with issuer *an issuer*, owner *an owner*, cash currency *a cash currency* and cash amount *an amount*`
+- `*a party* creates *an iou proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency* and iou cash amount *an amount*`
+- `*a party* creates *an iou transfer proposal* with iou issuer *an iou issuer*, iou owner *an iou owner*, iou cash currency *an iou cash currency*, iou cash amount *an amount* and new owner *a new owner*`
+- `*a party* creates *an iou sender* with sender *a sender* and receiver *a receiver*`
+- `*a party* creates *a non transitive* with party a *a party a* and party b *a value*`
+- `*a party* archives the simple iou *a simple iou*`
+- `*a party* archives the iou *an iou*`
+- `*a party* archives the iou proposal *an iou proposal*`
+- `*a party* archives the iou transfer proposal *an iou transfer proposal*`
+- `*a party* archives the iou sender *an iou sender*`
+- `*a party* archives the non transitive *a non transitive*`
+- `*a party* exercises transfer on *an iou* with new owner *a value* creating *a second iou*`
+- `*a party* exercises propose transfer on *an iou* with new owner *a value* creating *an iou transfer proposal*`
+- `*a party* exercises mutual transfer on *an iou* with new owner *a value* creating *a second iou*`
+- `*a party* exercises accept on the iou proposal *an iou proposal* creating *an iou*`
+- `*a party* exercises accept on the iou transfer proposal *an iou transfer proposal* creating *an iou*`
+- `*a party* exercises send iou on *an iou sender* with iou cid *a value* creating *an iou*`
+- `*a party* exercises try b on *a non transitive* with other *a value* creating *a second non transitive*`
 

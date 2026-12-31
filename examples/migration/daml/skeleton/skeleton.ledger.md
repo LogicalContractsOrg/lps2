@@ -2,7 +2,7 @@
 
 Source: a Daml project (Daml 3, Canton) — main/daml/Main.daml, test/daml/Test.daml
 Translator: the Daml translator
-Date: 2026-12-13
+Date: 2026-12-31
 
 ## Summary
 
@@ -31,4 +31,12 @@ A source element is **encoded** when a documented mapping rule translated it wit
 | not observed (a query, an assertion, user management or time): validateUserId "bob" | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | setup |  |
 | not observed (a query, an assertion, user management or time): createUser User aliceId Some alice [CanActAs alice] | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | setup |  |
 | not observed (a query, an assertion, user management or time): createUser User bobId Some bob [CanActAs bob] | script_statement | approximated | a statement with nothing to observe (a query, an assertion, user management, time) | setup |  |
+
+## Wording to review
+
+3 sentence(s) have a place without a good name: it is called *a value* because the source's own name repeats a word of the sentence, or it still repeats one. The meaning is not affected; a better wording is a person's to give.
+
+- `the name of *an asset* is *a value*`
+- `*a party* creates the asset *an asset* with issuer *an issuer*, owner *an owner* and name *a name*`
+- `*a party* exercises give on the asset *an asset* with new owner *a value* creating *a second asset*`
 

@@ -27,7 +27,7 @@ the actions are:
 the fluents are:
     the cell *a thing* by *a second thing* holds *a third thing*; known as cell.
     *a role* has the move; known as control.
-    *a role* is the score of *a score*; known as score.
+    *a role* is the score of *a number*; known as score.
     the game is at step *a thing*; known as step.
     the goal of *a role* is *a number*; known as goal.
     the move jump with *a thing*, *a second thing*, *a third thing*, *a fourth thing*, *a fifth thing* and *a sixth thing* is legal; known as legal_jump.
@@ -150,20 +150,20 @@ then the game is at step the eighth thing
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
     and it is not the case that the home of the thing is the second thing
     and the home of the fifth thing is the sixth thing
-    and a role is the score of a score
-    and the score scoreplus a seventh thing
+    and a role is the score of a number
+    and the number scoreplus a seventh thing
     and a second role has the move
 then the role is the score of the seventh thing
-    and it is not the case that the role is the score of the score.
+    and it is not the case that the role is the score of the number.
 
 when the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
     and the home of the thing is the second thing
     and it is not the case that the home of the fifth thing is the sixth thing
-    and a role is the score of a score
-    and a seventh thing scoreplus the score
+    and a role is the score of a number
+    and a seventh thing scoreplus the number
     and a second role has the move
 then the role is the score of the seventh thing
-    and it is not the case that the role is the score of the score.
+    and it is not the case that the role is the score of the number.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
     and a role has the move
@@ -182,36 +182,36 @@ then the game is at step the sixth thing
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
     and it is not the case that the home of the thing is the second thing
     and the home of the third thing is the fourth thing
-    and a role is the score of a score
-    and the score scoreplus a fifth thing
+    and a role is the score of a number
+    and the number scoreplus a fifth thing
     and a second role has the move
 then the role is the score of the fifth thing
-    and it is not the case that the role is the score of the score.
+    and it is not the case that the role is the score of the number.
 
 when the move move with a thing, a second thing, a third thing and a fourth thing is made
     and the home of the thing is the second thing
     and it is not the case that the home of the third thing is the fourth thing
-    and a role is the score of a score
-    and a fifth thing scoreplus the score
+    and a role is the score of a number
+    and a fifth thing scoreplus the number
     and a second role has the move
 then the role is the score of the fifth thing
-    and it is not the case that the role is the score of the score.
+    and it is not the case that the role is the score of the number.
 
 when the move update with a thing, a second thing, a third thing and a fourth thing is made
     and it is not the case that the home of the thing is the second thing
     and the home of the third thing is the fourth thing
-    and a role is the score of a score
-    and the score scoreplus a fifth thing
+    and a role is the score of a number
+    and the number scoreplus a fifth thing
 then the role is the score of the fifth thing
-    and it is not the case that the role is the score of the score.
+    and it is not the case that the role is the score of the number.
 
 when the move update with a thing, a second thing, a third thing and a fourth thing is made
     and the home of the thing is the second thing
     and it is not the case that the home of the third thing is the fourth thing
-    and a role is the score of a score
-    and a fifth thing scoreplus the score
+    and a role is the score of a number
+    and a fifth thing scoreplus the number
 then the role is the score of the fifth thing
-    and it is not the case that the role is the score of the score.
+    and it is not the case that the role is the score of the number.
 
 it must not be true that
     the move jump with a thing, a second thing, a third thing, a fourth thing, a fifth thing and a sixth thing is made
