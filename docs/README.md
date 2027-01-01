@@ -32,6 +32,19 @@ prose with pronouns that have a clear antecedent, numbers that say what they
 count, examples taken from files, each thing said once, and numbered steps
 for procedures.
 
+Three of its guidelines were added on 1 January 2027, and apply here to new
+text and to any page that is being revised:
+
+- **Connected sentences.** A sentence starts with an idea that the reader
+  already has, often the one that ended the sentence before, and ends with the
+  new one. Short sentences with one idea each are not a goal, because they
+  leave the reader to work out the connections.
+- **One small vocabulary.** Each thing has one name, within a document and
+  across documents. An elegant rewording makes the reader look for a
+  difference that is not there.
+- **Few verbs that bring things to life.** *The table shows* is natural, but a
+  format that *refuses* or numbers that *tell a story* are not.
+
 In LPS2 the glossary that section mentions is
 [`user/reference/glossary.md`](user/reference/glossary.md), and the names of
 LPS's own ideas (fluent, event, action, reactive rule) are what the documents
